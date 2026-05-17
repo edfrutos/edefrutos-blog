@@ -59,9 +59,13 @@ def create_app(config_name=None):
         return {'pending_users_count': 0}
 
     # Filtro Jinja2 para renderizar Markdown
+    # attr_list permite ![alt](url){.center} → <img class="center">
     @app.template_filter('markdown')
     def markdown_filter(text):
-        return Markup(md_lib.markdown(text or '', extensions=['fenced_code', 'tables', 'nl2br']))
+        return Markup(md_lib.markdown(
+            text or '',
+            extensions=['fenced_code', 'tables', 'nl2br', 'attr_list']
+        ))
 
     # Blueprints
     from views.main import main_bp

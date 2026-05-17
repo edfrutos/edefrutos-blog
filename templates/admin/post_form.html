@@ -4,6 +4,97 @@
 
 {% block content %}
 
+<!-- EasyMDE — CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+
+<style>
+    /* ── Ajustes del editor ── */
+    .EasyMDEContainer { border-radius: 8px; overflow: hidden; }
+    .EasyMDEContainer .CodeMirror {
+        font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+        font-size: 0.95em;
+        min-height: 420px;
+        border-radius: 0;
+    }
+    .editor-toolbar {
+        background: #f8fafc;
+        border-bottom: 1px solid var(--border);
+        border-radius: 0;
+    }
+    .editor-toolbar button { color: var(--dark) !important; }
+    .editor-toolbar button:hover,
+    .editor-toolbar button.active { background: #e5e7eb !important; border-radius: 4px; }
+    .editor-preview, .editor-preview-side {
+        background: white;
+        padding: 20px 24px;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+        line-height: 1.8;
+    }
+
+    /* ── Maquetación de imágenes en el editor preview y en el frontend ── */
+    .editor-preview img,
+    .editor-preview-side img,
+    .post-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 6px;
+        display: block;
+        margin: 1em auto;
+    }
+    .editor-preview img.left,
+    .editor-preview-side img.left,
+    .post-content img.left {
+        float: left;
+        margin: 0.5em 1.5em 1em 0;
+        max-width: 45%;
+    }
+    .editor-preview img.right,
+    .editor-preview-side img.right,
+    .post-content img.right {
+        float: right;
+        margin: 0.5em 0 1em 1.5em;
+        max-width: 45%;
+    }
+    .editor-preview img.center,
+    .editor-preview-side img.center,
+    .post-content img.center {
+        display: block;
+        margin: 1em auto;
+        max-width: 80%;
+    }
+    .editor-preview img.full,
+    .editor-preview-side img.full,
+    .post-content img.full {
+        width: 100%;
+        max-width: 100%;
+        margin: 1em 0;
+    }
+    /* Limpiar floats tras imágenes */
+    .editor-preview p:has(img.left),
+    .editor-preview p:has(img.right),
+    .post-content p:has(img.left),
+    .post-content p:has(img.right) {
+        overflow: hidden;
+    }
+
+    /* ── Ayuda de maquetación ── */
+    .img-help {
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 0.82em;
+        color: #0369a1;
+        margin-top: 8px;
+    }
+    .img-help code {
+        background: #e0f2fe;
+        padding: 1px 5px;
+        border-radius: 3px;
+        font-family: monospace;
+    }
+</style>
+
 <div class="flex items-center justify-between" style="margin-bottom: 24px;">
     <h1 style="font-size: 1.6em; color: var(--dark);">
         {{ 'Editar post' if post else 'Nuevo post' }}
@@ -11,7 +102,7 @@
     <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">← Volver</a>
 </div>
 
-<form method="POST">
+<form method="POST" id="postForm">
     <div class="card" style="margin-bottom: 20px;">
         <div class="form-group">
             <label for="title">Título *</label>
@@ -27,7 +118,7 @@
                    placeholder="Breve descripción del artículo">
         </div>
 
-        <div class="form-group">
+        <div class="form-group" style="margin-bottom: 0;">
             <label for="tags">Etiquetas <span class="text-muted">(separadas por comas)</span></label>
             <input type="text" id="tags" name="tags"
                    value="{{ post.tags if post and post.tags else '' }}"
@@ -38,10 +129,19 @@
     <div class="card" style="margin-bottom: 20px;">
         <div class="form-group" style="margin-bottom: 0;">
             <label for="content">
-                Contenido * <span class="text-muted">(Markdown soportado)</span>
+                Contenido * <span class="text-muted">(Markdown con vista previa en tiempo real)</span>
             </label>
-            <textarea id="content" name="content" rows="20"
-                      placeholder="# Título&#10;&#10;Escribe aquí el contenido en **Markdown**...&#10;&#10;## Sección&#10;&#10;Párrafo con `código` inline.">{{ post.content if post else '' }}</textarea>
+            <textarea id="content" name="content">{{ post.content if post else '' }}</textarea>
+
+            <!-- Ayuda de maquetación de imágenes -->
+            <div class="img-help" style="margin-top: 10px;">
+                <strong>Maquetación de imágenes:</strong>
+                usa el botón 📷 para subir o insertar imágenes. Añade una clase al final para posicionarlas:<br>
+                <code>![alt](url){.left}</code> — flota a la izquierda &nbsp;|&nbsp;
+                <code>![alt](url){.right}</code> — flota a la derecha &nbsp;|&nbsp;
+                <code>![alt](url){.center}</code> — centrada &nbsp;|&nbsp;
+                <code>![alt](url){.full}</code> — ancho completo
+            </div>
         </div>
     </div>
 
@@ -67,5 +167,112 @@
         </div>
     </div>
 </form>
+
+<!-- EasyMDE — JS -->
+<script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+<script>
+const uploadUrl = "{{ url_for('admin.upload_image') }}";
+
+const easyMDE = new EasyMDE({
+    element: document.getElementById('content'),
+    autofocus: false,
+    spellChecker: false,
+    autosave: {
+        enabled: true,
+        uniqueId: "post-{{ post.id if post else 'new' }}",
+        delay: 5000,
+        text: "Guardado automáticamente: ",
+    },
+    minHeight: "420px",
+    placeholder: "# Título\n\nEscribe aquí el contenido en **Markdown**...\n\n## Sección\n\nPárrafo con `código` inline.",
+    toolbar: [
+        "bold", "italic", "strikethrough", "|",
+        "heading-1", "heading-2", "heading-3", "|",
+        "unordered-list", "ordered-list", "|",
+        "link",
+        {
+            name: "image-upload",
+            action: uploadImage,
+            className: "fa fa-upload",
+            title: "Subir imagen desde tu equipo",
+        },
+        {
+            name: "image-url",
+            action: EasyMDE.drawImage,
+            className: "fa fa-image",
+            title: "Insertar imagen por URL",
+        },
+        "|",
+        "code", "quote", "table", "horizontal-rule", "|",
+        "preview", "side-by-side", "fullscreen", "|",
+        "guide"
+    ],
+    previewRender: function(plainText) {
+        // Renderizado básico en preview (el real lo hace Flask/Python-Markdown)
+        return this.parent.markdown(plainText);
+    },
+    renderingConfig: {
+        singleLineBreaks: false,
+        codeSyntaxHighlighting: false,
+    },
+    status: ["autosave", "lines", "words", "cursor"],
+    shortcuts: {
+        drawImage: null,  // desactivar Ctrl+Alt+I para no interferir
+    },
+});
+
+// ── Función de upload de imagen ──────────────────────────────────────────────
+function uploadImage() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/jpeg,image/png,image/gif,image/webp';
+
+    input.onchange = function() {
+        const file = input.files[0];
+        if (!file) return;
+
+        // Validación de tamaño en cliente (5 MB)
+        if (file.size > 5 * 1024 * 1024) {
+            alert('La imagen es demasiado grande. Máximo 5 MB.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('image', file);
+
+        // Indicador visual
+        const cm = easyMDE.codemirror;
+        const cursor = cm.getCursor();
+        cm.replaceSelection('![Subiendo imagen...]()');
+
+        fetch(uploadUrl, {
+            method: 'POST',
+            body: formData,
+            credentials: 'same-origin',
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.data && data.data.filePath) {
+                // Reemplazar el placeholder por la imagen real
+                const content = easyMDE.value();
+                const alt = file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
+                const imgMd = `![${alt}](${data.data.filePath})`;
+                easyMDE.value(content.replace('![Subiendo imagen...]()', imgMd));
+            } else {
+                alert('Error al subir: ' + (data.error || 'respuesta inesperada'));
+                const content = easyMDE.value();
+                easyMDE.value(content.replace('![Subiendo imagen...]()', ''));
+            }
+        })
+        .catch(err => {
+            alert('Error de red al subir la imagen: ' + err.message);
+            const content = easyMDE.value();
+            easyMDE.value(content.replace('![Subiendo imagen...]()', ''));
+        });
+    };
+
+    input.click();
+}
+</script>
 
 {% endblock %}

@@ -34,6 +34,9 @@ class Config:
     
     # Upload settings
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max file size
+    UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'static', 'uploads')
+    UPLOAD_MAX_IMAGE_SIZE = 5 * 1024 * 1024  # 5MB por imagen
+    ALLOWED_IMAGE_EXTENSIONS = {'jpg', 'jpeg', 'png', 'gif', 'webp'}
 
 class DevelopmentConfig(Config):
     """Configuración de desarrollo"""

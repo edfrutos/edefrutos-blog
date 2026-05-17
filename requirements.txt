@@ -27,3 +27,6 @@ Flask-Mail>=0.10.0
 # Logging estructurado
 structlog>=24.1.0
 flask-log-request-id>=0.10.1
+
+# Procesamiento de imágenes (upload desde el editor)
+Pillow>=10.0.0

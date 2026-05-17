@@ -1,6 +1,8 @@
+import os
+import uuid
 from datetime import datetime
 from functools import wraps
-from flask import Blueprint, render_template, redirect, url_for, request, flash, abort
+from flask import Blueprint, render_template, redirect, url_for, request, flash, abort, jsonify, current_app
 from flask_login import login_required, current_user
 from models import db
 from models.post import Post
@@ -223,6 +225,53 @@ def user_delete(user_id):
     db.session.commit()
     flash(f'Usuario "{username}" eliminado permanentemente.', 'success')
     return redirect(url_for('admin.users'))
+
+
+# ── Upload de imágenes (EasyMDE) ─────────────────────────────────────────────
+
+@admin_bp.route('/upload-image', methods=['POST'])
+@admin_required
+def upload_image():
+    """Recibe una imagen desde EasyMDE y la guarda en static/uploads/."""
+    if 'image' not in request.files:
+        return jsonify({'error': 'No se recibió ningún fichero'}), 400
+
+    file = request.files['image']
+    if file.filename == '':
+        return jsonify({'error': 'Nombre de fichero vacío'}), 400
+
+    # Validar extensión
+    allowed = current_app.config.get('ALLOWED_IMAGE_EXTENSIONS', {'jpg', 'jpeg', 'png', 'gif', 'webp'})
+    ext = file.filename.rsplit('.', 1)[-1].lower() if '.' in file.filename else ''
+    if ext not in allowed:
+        return jsonify({'error': f'Tipo no permitido. Usa: {", ".join(sorted(allowed))}'}), 400
+
+    # Validar tamaño (leer en memoria y comprobar)
+    max_size = current_app.config.get('UPLOAD_MAX_IMAGE_SIZE', 5 * 1024 * 1024)
+    file.seek(0, 2)  # ir al final
+    size = file.tell()
+    file.seek(0)     # volver al inicio
+    if size > max_size:
+        return jsonify({'error': f'Imagen demasiado grande (máx {max_size // 1024 // 1024} MB)'}), 400
+
+    # Validar que es una imagen real con Pillow
+    try:
+        from PIL import Image
+        img = Image.open(file)
+        img.verify()
+        file.seek(0)
+    except Exception:
+        return jsonify({'error': 'El fichero no es una imagen válida'}), 400
+
+    # Guardar con nombre único
+    filename = f"{uuid.uuid4().hex}.{ext}"
+    upload_folder = current_app.config['UPLOAD_FOLDER']
+    os.makedirs(upload_folder, exist_ok=True)
+    file.save(os.path.join(upload_folder, filename))
+
+    # EasyMDE espera: { "data": { "filePath": "<url>" } }
+    url = url_for('static', filename=f'uploads/{filename}')
+    return jsonify({'data': {'filePath': url}}), 200
 
 
 # ── Exportación WXR (WordPress) ──────────────────────────────────────────────
