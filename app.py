@@ -131,9 +131,14 @@ def create_app(config_name=None):
 
     @app.route('/info')
     def info():
+        import importlib.metadata
+        try:
+            flask_version = importlib.metadata.version('flask')
+        except Exception:
+            flask_version = 'desconocida'
         return render_template('info.html',
                                python_version=sys.version,
-                               flask_version=Flask.__version__,
+                               flask_version=flask_version,
                                app_version=app.config['APP_VERSION'],
                                environment=os.environ.get('FLASK_ENV', 'development'),
                                debug_mode=app.config['DEBUG'],
