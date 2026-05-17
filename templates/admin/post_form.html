@@ -234,7 +234,82 @@ const easyMDE = new EasyMDE({
     },
 });
 
-// ── Función de upload de imagen ──────────────────────────────────────────────
+// ── Modal de posición de imagen ───────────────────────────────────────────────
+function showImagePositionModal(filePath, altText) {
+    // Eliminar modal anterior si existe
+    const old = document.getElementById('imgPosModal');
+    if (old) old.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'imgPosModal';
+    modal.style.cssText = `
+        position:fixed; inset:0; background:rgba(0,0,0,0.55);
+        display:flex; align-items:center; justify-content:center; z-index:9999;
+    `;
+
+    modal.innerHTML = `
+        <div style="background:white; border-radius:14px; padding:28px 32px;
+                    max-width:420px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.25);">
+            <h3 style="margin:0 0 6px; font-size:1.1em; color:#1f2937;">📐 Posición de la imagen</h3>
+            <p style="margin:0 0 20px; font-size:0.85em; color:#6b7280;">
+                Elige cómo quieres colocar <strong>${altText}</strong> en el artículo:
+            </p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
+                ${[
+                    ['none',   '⬜ Sin clase',      'Centrada por defecto, sin clase CSS'],
+                    ['center', '🎯 Centrada',        'Centrada, 80% de ancho, sin texto alrededor'],
+                    ['left',   '⬅️ Izquierda',       'Flota a la izquierda, texto a la derecha'],
+                    ['right',  '➡️ Derecha',          'Flota a la derecha, texto a la izquierda'],
+                    ['full',   '↔️ Ancho completo',   'Ocupa todo el ancho del artículo'],
+                ].map(([val, label, desc]) => `
+                    <button data-pos="${val}" style="
+                        border:2px solid #e5e7eb; border-radius:10px; padding:12px 10px;
+                        background:white; cursor:pointer; text-align:left;
+                        transition:all 0.15s; font-family:inherit;
+                    " onmouseover="this.style.borderColor='#667eea';this.style.background='#f0f4ff'"
+                      onmouseout="this.style.borderColor='#e5e7eb';this.style.background='white'">
+                        <div style="font-weight:600; font-size:0.9em; color:#1f2937;">${label}</div>
+                        <div style="font-size:0.75em; color:#6b7280; margin-top:3px;">${desc}</div>
+                    </button>
+                `).join('')}
+            </div>
+            <div style="text-align:right;">
+                <button id="imgPosCancel" style="
+                    border:1px solid #e5e7eb; border-radius:8px; padding:8px 18px;
+                    background:white; cursor:pointer; font-family:inherit; color:#6b7280;
+                ">Cancelar</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // Botones de posición
+    modal.querySelectorAll('[data-pos]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const pos = btn.dataset.pos;
+            const clase = pos === 'none' ? '' : `{.${pos}}`;
+            const imgMd = `![${altText}](${filePath})${clase}`;
+            // Insertar en el editor
+            const content = easyMDE.value();
+            easyMDE.value(content.replace('![Subiendo imagen...]()', imgMd));
+            modal.remove();
+        });
+    });
+
+    // Cancelar
+    document.getElementById('imgPosCancel').addEventListener('click', () => {
+        const content = easyMDE.value();
+        easyMDE.value(content.replace('![Subiendo imagen...]()', ''));
+        modal.remove();
+    });
+
+    // Cerrar con Escape
+    const onKey = e => { if (e.key === 'Escape') { document.getElementById('imgPosCancel').click(); document.removeEventListener('keydown', onKey); } };
+    document.addEventListener('keydown', onKey);
+}
+
+// ── Función de upload de imagen ───────────────────────────────────────────────
 function uploadImage() {
     const input = document.createElement('input');
     input.type = 'file';
@@ -244,7 +319,6 @@ function uploadImage() {
         const file = input.files[0];
         if (!file) return;
 
-        // Validación de tamaño en cliente (5 MB)
         if (file.size > 5 * 1024 * 1024) {
             alert('La imagen es demasiado grande. Máximo 5 MB.');
             return;
@@ -253,10 +327,8 @@ function uploadImage() {
         const formData = new FormData();
         formData.append('image', file);
 
-        // Indicador visual
-        const cm = easyMDE.codemirror;
-        const cursor = cm.getCursor();
-        cm.replaceSelection('![Subiendo imagen...]()');
+        // Placeholder mientras sube
+        easyMDE.codemirror.replaceSelection('![Subiendo imagen...]()');
 
         fetch(uploadUrl, {
             method: 'POST',
@@ -266,21 +338,17 @@ function uploadImage() {
         .then(r => r.json())
         .then(data => {
             if (data.data && data.data.filePath) {
-                // Reemplazar el placeholder por la imagen real
-                const content = easyMDE.value();
                 const alt = file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
-                const imgMd = `![${alt}](${data.data.filePath})`;
-                easyMDE.value(content.replace('![Subiendo imagen...]()', imgMd));
+                // Mostrar modal para elegir posición
+                showImagePositionModal(data.data.filePath, alt);
             } else {
                 alert('Error al subir: ' + (data.error || 'respuesta inesperada'));
-                const content = easyMDE.value();
-                easyMDE.value(content.replace('![Subiendo imagen...]()', ''));
+                easyMDE.value(easyMDE.value().replace('![Subiendo imagen...]()', ''));
             }
         })
         .catch(err => {
-            alert('Error de red al subir la imagen: ' + err.message);
-            const content = easyMDE.value();
-            easyMDE.value(content.replace('![Subiendo imagen...]()', ''));
+            alert('Error de red: ' + err.message);
+            easyMDE.value(easyMDE.value().replace('![Subiendo imagen...]()', ''));
         });
     };
 
