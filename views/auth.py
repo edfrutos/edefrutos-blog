@@ -1,4 +1,6 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash
+import os
+import uuid
+from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from models import db
 from models.user import User
@@ -148,33 +150,93 @@ def forgot_password():
     return render_template('auth/forgot_password.html')
 
 
+def _save_avatar(file):
+    """Valida, redimensiona y guarda el avatar. Devuelve la ruta relativa o lanza ValueError."""
+    from PIL import Image
+    import io
+
+    allowed = {'jpg', 'jpeg', 'png', 'gif', 'webp'}
+    ext = file.filename.rsplit('.', 1)[-1].lower() if '.' in file.filename else ''
+    if ext not in allowed:
+        raise ValueError(f'Formato no permitido. Usa: {", ".join(sorted(allowed))}')
+
+    # Validar tamaño (2 MB)
+    file.seek(0, 2)
+    size = file.tell()
+    file.seek(0)
+    if size > 2 * 1024 * 1024:
+        raise ValueError('La imagen es demasiado grande (máx 2 MB).')
+
+    # Validar y redimensionar con Pillow
+    try:
+        img = Image.open(file)
+        img.verify()
+        file.seek(0)
+        img = Image.open(file)
+    except Exception:
+        raise ValueError('El fichero no es una imagen válida.')
+
+    # Convertir a RGB (por si es RGBA/P) y redimensionar a máx 400×400
+    img = img.convert('RGB')
+    img.thumbnail((400, 400), Image.LANCZOS)
+
+    # Guardar siempre como JPEG
+    avatar_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], 'avatars')
+    os.makedirs(avatar_dir, exist_ok=True)
+    filename = f"{uuid.uuid4().hex}.jpg"
+    filepath = os.path.join(avatar_dir, filename)
+
+    buf = io.BytesIO()
+    img.save(buf, format='JPEG', quality=88, optimize=True)
+    buf.seek(0)
+    with open(filepath, 'wb') as f:
+        f.write(buf.read())
+
+    return f'uploads/avatars/{filename}'
+
+
+def _delete_avatar_file(avatar_path):
+    """Elimina el fichero de avatar del disco si existe."""
+    if avatar_path:
+        full = os.path.join(current_app.root_path, 'static', avatar_path)
+        if os.path.isfile(full):
+            os.remove(full)
+
+
 @auth_bp.route('/profile', methods=['GET', 'POST'])
 @login_required
 def profile():
-    """Permite al usuario conectado editar sus datos y cambiar contraseña."""
+    """Permite al usuario conectado editar sus datos, contraseña y avatar."""
     if request.method == 'POST':
         first_name = request.form.get('first_name', '').strip()
         last_name  = request.form.get('last_name', '').strip()
         email      = request.form.get('email', '').strip().lower()
         password   = request.form.get('password', '')
         password2  = request.form.get('password2', '')
+        avatar_file = request.files.get('avatar')
 
         errors = []
         if not email or '@' not in email:
             errors.append('Introduce un email válido.')
 
-        # Email único excluyendo el propio usuario
         existing = User.query.filter_by(email=email).first()
         if existing and existing.id != current_user.id:
             errors.append('Ese email ya está en uso por otra cuenta.')
 
-        # Cambio de contraseña (solo si rellena alguno de los campos)
         change_password = bool(password or password2)
         if change_password:
             if len(password) < 8:
                 errors.append('La nueva contraseña debe tener al menos 8 caracteres.')
             if password != password2:
                 errors.append('Las contraseñas no coinciden.')
+
+        # Procesar avatar si se subió uno
+        new_avatar_path = None
+        if avatar_file and avatar_file.filename:
+            try:
+                new_avatar_path = _save_avatar(avatar_file)
+            except ValueError as e:
+                errors.append(str(e))
 
         if errors:
             for e in errors:
@@ -186,12 +248,27 @@ def profile():
         current_user.email      = email
         if change_password:
             current_user.set_password(password)
+        if new_avatar_path:
+            _delete_avatar_file(current_user.avatar)  # borrar el anterior
+            current_user.avatar = new_avatar_path
 
         db.session.commit()
         flash('Perfil actualizado correctamente.', 'success')
         return redirect(url_for('auth.profile'))
 
     return render_template('auth/profile.html')
+
+
+@auth_bp.route('/profile/delete-avatar', methods=['POST'])
+@login_required
+def profile_delete_avatar():
+    """Elimina el avatar del usuario y vuelve a la inicial."""
+    if current_user.avatar:
+        _delete_avatar_file(current_user.avatar)
+        current_user.avatar = None
+        db.session.commit()
+        flash('Foto de perfil eliminada.', 'success')
+    return redirect(url_for('auth.profile'))
 
 
 @auth_bp.route('/reset-password/<token>', methods=['GET', 'POST'])

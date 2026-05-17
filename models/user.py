@@ -17,6 +17,7 @@ class User(UserMixin, db.Model):
     # Perfil
     first_name = db.Column(db.String(50), nullable=True)
     last_name = db.Column(db.String(50), nullable=True)
+    avatar = db.Column(db.String(200), nullable=True)  # ruta relativa: uploads/avatars/uuid.jpg
 
     # Estado de la cuenta
     is_active = db.Column(db.Boolean, default=True, nullable=False)
@@ -56,6 +57,13 @@ class User(UserMixin, db.Model):
         if self.first_name and self.last_name:
             return f"{self.first_name} {self.last_name}"
         return self.username
+
+    @property
+    def avatar_url(self):
+        """URL pública del avatar o None si usa la inicial por defecto."""
+        if self.avatar:
+            return f'/static/{self.avatar}'
+        return None
 
     @property
     def can_login(self):
