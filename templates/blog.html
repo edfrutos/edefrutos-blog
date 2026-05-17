@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Blog{% endblock %}
+
+{% block content %}
+
+<div class="flex items-center justify-between mb-2">
+    <h1 style="font-size: 1.8em; color: var(--dark);">Artículos</h1>
+    {% if current_user.is_authenticated and current_user.is_admin %}
+    <a href="{{ url_for('admin.post_new') }}" class="btn btn-primary btn-sm">+ Nuevo post</a>
+    {% endif %}
+</div>
+
+{% if posts.items %}
+    {% for post in posts.items %}
+    <article class="card mb-2" style="margin-bottom: 20px;">
+        <div class="flex items-center justify-between" style="margin-bottom: 10px;">
+            <div class="flex flex-wrap gap-2 items-center">
+                {% if post.is_featured %}
+                <span class="badge badge-warning">Destacado</span>
+                {% endif %}
+                {% for tag in post.tag_list %}
+                <span class="badge badge-info">{{ tag }}</span>
+                {% endfor %}
+            </div>
+            <span class="text-muted" style="font-size: 0.82em;">
+                {{ post.published_at.strftime('%d %b %Y') if post.published_at else '' }}
+                · {{ post.view_count }} vista{{ 's' if post.view_count != 1 else '' }}
+            </span>
+        </div>
+
+        <h2 style="font-size: 1.3em; margin-bottom: 8px;">
+            <a href="{{ url_for('main.post_detail', slug=post.slug) }}"
+               style="text-decoration: none; color: var(--dark);">
+                {{ post.title }}
+            </a>
+        </h2>
+
+        {% if post.summary %}
+        <p class="text-muted" style="margin-bottom: 14px;">{{ post.summary }}</p>
+        {% endif %}
+
+        <div class="flex items-center justify-between">
+            <span class="text-muted" style="font-size: 0.85em;">
+                Por {{ post.author.full_name if post.author else 'Autor desconocido' }}
+            </span>
+            <a href="{{ url_for('main.post_detail', slug=post.slug) }}"
+               class="btn btn-outline btn-sm">Leer →</a>
+        </div>
+    </article>
+    {% endfor %}
+
+    <!-- Paginación -->
+    {% if posts.pages > 1 %}
+    <div class="pagination">
+        {% if posts.has_prev %}
+        <a href="{{ url_for('main.blog', page=posts.prev_num) }}">← Anterior</a>
+        {% endif %}
+
+        {% for p in posts.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if p %}
+                {% if p == posts.page %}
+                <span class="current">{{ p }}</span>
+                {% else %}
+                <a href="{{ url_for('main.blog', page=p) }}">{{ p }}</a>
+                {% endif %}
+            {% else %}
+            <span>…</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if posts.has_next %}
+        <a href="{{ url_for('main.blog', page=posts.next_num) }}">Siguiente →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+{% else %}
+    <div class="card text-center" style="padding: 60px 20px;">
+        <p style="font-size: 3em; margin-bottom: 16px;">📝</p>
+        <h2 style="color: var(--dark); margin-bottom: 8px;">Aún no hay artículos</h2>
+        <p class="text-muted">
+            {% if current_user.is_authenticated and current_user.is_admin %}
+            Crea el primer post desde el panel de administración.
+            {% else %}
+            Vuelve pronto.
+            {% endif %}
+        </p>
+        {% if current_user.is_authenticated and current_user.is_admin %}
+        <a href="{{ url_for('admin.post_new') }}" class="btn btn-primary mt-2">Crear primer post</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+{% endblock %}

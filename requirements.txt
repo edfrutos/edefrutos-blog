@@ -1,0 +1,29 @@
+# Core Flask
+Flask>=2.3.3
+Werkzeug>=2.3.7
+gunicorn==21.2.0
+
+# Base de datos y migraciones
+Flask-SQLAlchemy>=3.1.1
+Flask-Migrate>=4.0.5
+
+# Autenticación
+Flask-Login>=0.6.3
+Flask-Bcrypt>=1.0.1
+
+# API / JWT
+Flask-JWT-Extended>=4.6.0
+
+# CORS y utilidades
+Flask-CORS>=4.0.0
+python-dotenv>=1.0.0
+
+# Contenido
+Markdown>=3.5.1
+
+# Email
+Flask-Mail>=0.10.0
+
+# Logging estructurado
+structlog>=24.1.0
+flask-log-request-id>=0.10.1

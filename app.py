@@ -1,0 +1,162 @@
+import os
+import sys
+import markdown as md_lib
+from datetime import datetime
+from dotenv import load_dotenv
+
+# Cargar .env antes de leer cualquier variable de entorno.
+# override=True hace que .env tenga prioridad sobre el entorno del sistema.
+load_dotenv(override=True)
+from flask import Flask, jsonify, render_template, request
+from flask_login import LoginManager
+from flask_cors import CORS
+from flask_migrate import Migrate
+from flask_mail import Mail
+from markupsafe import Markup
+
+from config.config import config_by_name
+from models import init_db, db
+from models.user import User
+
+
+def create_app(config_name=None):
+    """Factory function para crear la aplicación Flask."""
+    if config_name is None:
+        config_name = os.environ.get('FLASK_ENV', 'development')
+
+    app = Flask(__name__)
+    app.config.from_object(config_by_name.get(config_name, config_by_name['default']))
+
+    # Extensiones
+    init_db(app)
+    CORS(app)
+
+    # Flask-Mail
+    mail = Mail(app)
+    app.extensions['mail'] = mail
+
+    # Flask-Login
+    login_manager = LoginManager()
+    login_manager.init_app(app)
+    login_manager.login_view = 'auth.login'
+    login_manager.login_message = 'Inicia sesión para acceder a esta página.'
+    login_manager.login_message_category = 'warning'
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        return User.query.get(int(user_id))
+
+    # Inyectar contador de usuarios pendientes en todas las plantillas
+    @app.context_processor
+    def inject_pending_users():
+        try:
+            from flask_login import current_user
+            if current_user.is_authenticated and current_user.is_admin:
+                count = User.query.filter_by(is_approved=False, is_active=True).count()
+                return {'pending_users_count': count}
+        except Exception:
+            pass
+        return {'pending_users_count': 0}
+
+    # Filtro Jinja2 para renderizar Markdown
+    @app.template_filter('markdown')
+    def markdown_filter(text):
+        return Markup(md_lib.markdown(text or '', extensions=['fenced_code', 'tables', 'nl2br']))
+
+    # Blueprints
+    from views.main import main_bp
+    from views.api import api_bp
+    from views.auth import auth_bp
+    from views.admin import admin_bp
+
+    app.register_blueprint(main_bp)
+    app.register_blueprint(api_bp, url_prefix='/api')
+    app.register_blueprint(auth_bp, url_prefix='/auth')
+    app.register_blueprint(admin_bp, url_prefix='/admin')
+
+    # Inicializar DB y crear usuario admin por defecto
+    with app.app_context():
+        db.create_all()
+        _seed_admin()
+
+    # Manejadores de error
+    @app.errorhandler(403)
+    def forbidden(error):
+        if request.path.startswith('/api/'):
+            return jsonify({'error': 'Forbidden', 'status_code': 403}), 403
+        return render_template('error.html', error_code=403,
+                               error_message='No tienes permiso para acceder a esta página'), 403
+
+    @app.errorhandler(404)
+    def not_found(error):
+        if request.path.startswith('/api/'):
+            return jsonify({'error': 'Not Found', 'status_code': 404,
+                            'timestamp': datetime.now().isoformat()}), 404
+        return render_template('error.html', error_code=404,
+                               error_message='Página no encontrada'), 404
+
+    @app.errorhandler(500)
+    def internal_error(error):
+        db.session.rollback()
+        if request.path.startswith('/api/'):
+            return jsonify({'error': 'Internal Server Error', 'status_code': 500,
+                            'timestamp': datetime.now().isoformat()}), 500
+        return render_template('error.html', error_code=500,
+                               error_message='Error interno del servidor'), 500
+
+    # Endpoints de sistema (compatibilidad con versión anterior)
+    @app.route('/health')
+    def health():
+        try:
+            db.session.execute(db.text('SELECT 1'))
+            db_status = 'healthy'
+        except Exception as e:
+            return jsonify({'status': 'unhealthy', 'database': str(e),
+                            'timestamp': datetime.now().isoformat()}), 503
+        return jsonify({'status': 'healthy', 'database': db_status,
+                        'version': app.config['APP_VERSION'],
+                        'timestamp': datetime.now().isoformat()}), 200
+
+    @app.route('/metrics')
+    def metrics():
+        return jsonify({
+            'app': {'name': app.config['APP_NAME'], 'version': app.config['APP_VERSION']},
+            'system': {'python': sys.version.split()[0], 'platform': sys.platform},
+            'timestamp': datetime.now().isoformat(),
+        })
+
+    @app.route('/info')
+    def info():
+        return render_template('info.html',
+                               python_version=sys.version,
+                               flask_version=Flask.__version__,
+                               app_version=app.config['APP_VERSION'],
+                               environment=os.environ.get('FLASK_ENV', 'development'),
+                               debug_mode=app.config['DEBUG'],
+                               secret_key_set=app.config['SECRET_KEY'] != 'dev-secret-key-change-in-production')
+
+    return app
+
+
+def _seed_admin():
+    """Crea el usuario admin por defecto si no existe."""
+    if not User.query.filter_by(username='admin').first():
+        admin = User.create_user(
+            username='admin',
+            email='admin@example.com',
+            password='admin123',
+            first_name='Admin',
+            is_admin=True,
+        )
+        db.session.add(admin)
+        db.session.commit()
+
+
+# Punto de entrada
+app = create_app()
+
+if __name__ == '__main__':
+    port = int(os.environ.get('PORT', 5003))
+    host = os.environ.get('HOST', '0.0.0.0')
+    print(f"🚀 Blog CMS arrancando en http://{host}:{port}")
+    app.run(host=host, port=port, debug=app.config['DEBUG'])

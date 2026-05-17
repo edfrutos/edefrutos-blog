@@ -1,0 +1,651 @@
+# Guía de despliegue en producción — Plesk / Ubuntu
+
+**Entorno objetivo:**
+- Servidor: Ubuntu/Debian con Plesk Obsidian
+- Dominio: `blog.efjdefrutos.com`
+- Base de datos: MariaDB
+- Acceso: SSH como `root`
+- Despliegue: SFTP (sin repositorio git en el servidor)
+
+---
+
+## Índice
+
+1. [Preparar el servidor](#1-preparar-el-servidor)
+2. [Crear el dominio en Plesk](#2-crear-el-dominio-en-plesk)
+3. [Subir el código al servidor](#3-subir-el-código-al-servidor)
+4. [Crear el entorno virtual y dependencias](#4-crear-el-entorno-virtual-y-dependencias)
+5. [Crear la base de datos MariaDB](#5-crear-la-base-de-datos-mariadb)
+6. [Configurar las variables de entorno](#6-configurar-las-variables-de-entorno)
+7. [Inicializar la base de datos](#7-inicializar-la-base-de-datos)
+8. [Configurar Gunicorn como servicio systemd](#8-configurar-gunicorn-como-servicio-systemd)
+9. [Configurar Nginx en Plesk como proxy inverso](#9-configurar-nginx-en-plesk-como-proxy-inverso)
+10. [Activar SSL con Let's Encrypt desde Plesk](#10-activar-ssl-con-lets-encrypt-desde-plesk)
+11. [Verificación final](#11-verificación-final)
+12. [Script de actualización](#12-script-de-actualización)
+13. [Mantenimiento y operación](#13-mantenimiento-y-operación)
+
+---
+
+## 1. Preparar el servidor
+
+Conecta al servidor por SSH como root:
+
+```bash
+ssh root@<ip-del-servidor>
+```
+
+Actualiza el sistema e instala las dependencias del sistema operativo:
+
+```bash
+apt update && apt upgrade -y
+apt install -y python3.11 python3.11-venv python3.11-dev \
+               python3-pip build-essential \
+               libmariadb-dev pkg-config \
+               curl git
+```
+
+> **Nota:** `libmariadb-dev` es necesario para compilar el conector Python de MariaDB (`PyMySQL` no lo necesita, pero `mysqlclient` sí). En esta guía usaremos `PyMySQL` que es puro Python y no requiere compilación.
+
+Verifica la versión de Python:
+
+```bash
+python3.11 --version
+# Python 3.11.x
+```
+
+---
+
+## 2. Crear el dominio en Plesk
+
+1. Entra en el panel de Plesk: `https://<ip-del-servidor>:8443`
+2. Ve a **Sitios web y dominios → Añadir dominio**
+3. Introduce: `blog.efjdefrutos.com`
+4. En **Tipo de alojamiento** selecciona **Sin alojamiento** (lo gestionaremos manualmente con Nginx)
+5. Anota la ruta del directorio raíz que Plesk asigna, normalmente:
+   ```
+   /var/www/vhosts/blog.efjdefrutos.com/httpdocs/
+   ```
+
+Crea la estructura de directorios del proyecto:
+
+```bash
+mkdir -p /var/www/vhosts/blog.efjdefrutos.com/flask-blog
+mkdir -p /var/www/vhosts/blog.efjdefrutos.com/flask-blog/instance
+```
+
+---
+
+## 3. Subir el código al servidor
+
+Desde tu **Mac local**, empaqueta el proyecto excluyendo lo innecesario:
+
+```bash
+cd /Users/edefrutos/edefrutos-blog
+
+tar --exclude='.venv' \
+    --exclude='__pycache__' \
+    --exclude='*.pyc' \
+    --exclude='.git' \
+    --exclude='instance' \
+    --exclude='.env' \
+    --exclude='*.db' \
+    -czf flask-blog.tar.gz .
+```
+
+Sube el paquete al servidor con `scp`:
+
+```bash
+scp flask-blog.tar.gz root@<ip-del-servidor>:/var/www/vhosts/blog.efjdefrutos.com/
+```
+
+En el servidor, descomprime:
+
+```bash
+cd /var/www/vhosts/blog.efjdefrutos.com/flask-blog
+tar -xzf ../flask-blog.tar.gz
+rm ../flask-blog.tar.gz
+```
+
+Verifica la estructura:
+
+```bash
+ls -la /var/www/vhosts/blog.efjdefrutos.com/flask-blog/
+# Debe mostrar: app.py, requirements.txt, config/, models/, views/, templates/, etc.
+```
+
+---
+
+## 4. Crear el entorno virtual y dependencias
+
+```bash
+cd /var/www/vhosts/blog.efjdefrutos.com/flask-blog
+
+# Crear entorno virtual con Python 3.11
+python3.11 -m venv .venv
+
+# Activar
+source .venv/bin/activate
+
+# Actualizar pip
+pip install --upgrade pip
+
+# Instalar dependencias del proyecto
+pip install -r requirements.txt
+
+# Instalar conector MariaDB (PyMySQL — puro Python, sin compilación)
+pip install PyMySQL cryptography
+```
+
+Verifica que Flask arranca (sin DB aún):
+
+```bash
+python -c "import flask; print(flask.__version__)"
+# 2.x.x
+```
+
+---
+
+## 5. Crear la base de datos MariaDB
+
+### Desde Plesk (recomendado)
+
+1. En Plesk: **Bases de datos → Añadir base de datos**
+2. Rellena:
+   - **Nombre de la BD**: `flaskblog`
+   - **Usuario**: `flaskblog_user`
+   - **Contraseña**: genera una segura (guárdala, la necesitarás en el `.env`)
+3. Pulsa **Aceptar**
+
+### Desde la línea de comandos (alternativa)
+
+```bash
+mysql -u root -p
+```
+
+```sql
+CREATE DATABASE flaskblog CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'flaskblog_user'@'localhost' IDENTIFIED BY 'TU_PASSWORD_SEGURA';
+GRANT ALL PRIVILEGES ON flaskblog.* TO 'flaskblog_user'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+```
+
+Verifica la conexión:
+
+```bash
+mysql -u flaskblog_user -p flaskblog -e "SELECT 1;"
+# Debe devolver: 1
+```
+
+---
+
+## 6. Configurar las variables de entorno
+
+Crea el fichero `.env` de producción:
+
+```bash
+nano /var/www/vhosts/blog.efjdefrutos.com/flask-blog/.env
+```
+
+Contenido (ajusta los valores marcados con `<...>`):
+
+```dotenv
+# Entorno
+FLASK_ENV=production
+FLASK_DEBUG=False
+
+# Seguridad — genera con: python3 -c "import secrets; print(secrets.token_hex(32))"
+SECRET_KEY=<pega-aqui-tu-clave-de-64-caracteres>
+JWT_SECRET_KEY=<pega-aqui-otra-clave-diferente>
+
+# Base de datos MariaDB
+# PyMySQL como driver: mysql+pymysql://
+DATABASE_URL=mysql+pymysql://flaskblog_user:TU_PASSWORD_SEGURA@localhost/flaskblog?charset=utf8mb4
+
+# Servidor
+HOST=127.0.0.1
+PORT=5000
+
+# Email (Gmail App Password)
+MAIL_SERVER=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USE_TLS=true
+MAIL_USERNAME=tu_cuenta@gmail.com
+MAIL_PASSWORD=abcdefghijklmnop
+MAIL_DEFAULT_SENDER=tu_cuenta@gmail.com
+```
+
+Genera las claves seguras directamente en el servidor:
+
+```bash
+source .venv/bin/activate
+python3 -c "import secrets; print('SECRET_KEY=' + secrets.token_hex(32))"
+python3 -c "import secrets; print('JWT_SECRET_KEY=' + secrets.token_hex(32))"
+```
+
+Protege el fichero `.env` (solo lecible por root):
+
+```bash
+chmod 600 /var/www/vhosts/blog.efjdefrutos.com/flask-blog/.env
+```
+
+---
+
+## 7. Inicializar la base de datos
+
+Con el `.env` configurado, crea las tablas y el usuario admin inicial:
+
+```bash
+cd /var/www/vhosts/blog.efjdefrutos.com/flask-blog
+source .venv/bin/activate
+
+# Crear todas las tablas
+python3 -c "from app import create_app; app = create_app('production'); print('DB inicializada OK')"
+```
+
+Deberías ver:
+
+```
+DB inicializada OK
+```
+
+Verifica que las tablas se crearon en MariaDB:
+
+```bash
+mysql -u flaskblog_user -p flaskblog -e "SHOW TABLES;"
+# users, posts, ...
+```
+
+Cambia la contraseña del admin por defecto:
+
+```bash
+python3 create_admin.py
+# Sigue el asistente interactivo para crear tu admin de producción
+```
+
+> El usuario `admin` con contraseña `admin123` se crea automáticamente. **Cámbiala inmediatamente** o crea un nuevo admin y elimina el de por defecto desde el panel.
+
+---
+
+## 8. Configurar Gunicorn como servicio systemd
+
+Crea el fichero de servicio:
+
+```bash
+nano /etc/systemd/system/flask-blog.service
+```
+
+Contenido:
+
+```ini
+[Unit]
+Description=Flask Blog CMS — Gunicorn
+After=network.target mariadb.service
+Wants=mariadb.service
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/vhosts/blog.efjdefrutos.com/flask-blog
+EnvironmentFile=/var/www/vhosts/blog.efjdefrutos.com/flask-blog/.env
+ExecStart=/var/www/vhosts/blog.efjdefrutos.com/flask-blog/.venv/bin/gunicorn \
+    --workers 2 \
+    --worker-class sync \
+    --bind 127.0.0.1:5000 \
+    --timeout 120 \
+    --access-logfile /var/log/flask-blog/access.log \
+    --error-logfile /var/log/flask-blog/error.log \
+    --log-level info \
+    "app:create_app('production')"
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=5
+PrivateTmp=true
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Crea el directorio de logs y ajusta permisos:
+
+```bash
+mkdir -p /var/log/flask-blog
+chown www-data:www-data /var/log/flask-blog
+
+# Dar permisos a www-data sobre el directorio del proyecto
+chown -R www-data:www-data /var/www/vhosts/blog.efjdefrutos.com/flask-blog
+chmod -R 755 /var/www/vhosts/blog.efjdefrutos.com/flask-blog
+chmod 600 /var/www/vhosts/blog.efjdefrutos.com/flask-blog/.env
+```
+
+Activa e inicia el servicio:
+
+```bash
+systemctl daemon-reload
+systemctl enable flask-blog
+systemctl start flask-blog
+systemctl status flask-blog
+```
+
+Deberías ver `Active: active (running)`. Verifica que Gunicorn escucha:
+
+```bash
+curl -s http://127.0.0.1:5000/health | python3 -m json.tool
+# {"status": "healthy", "database": "healthy", ...}
+```
+
+---
+
+## 9. Configurar Nginx en Plesk como proxy inverso
+
+### Desde el panel de Plesk
+
+1. Ve a **blog.efjdefrutos.com → Configuración de Apache y Nginx**
+2. En la sección **Directivas adicionales de Nginx**, pega:
+
+```nginx
+location /static/ {
+    alias /var/www/vhosts/blog.efjdefrutos.com/flask-blog/static/;
+    expires 30d;
+    add_header Cache-Control "public, immutable";
+    access_log off;
+}
+
+location / {
+    proxy_pass http://127.0.0.1:5000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_connect_timeout 60s;
+    proxy_send_timeout 120s;
+    proxy_read_timeout 120s;
+    proxy_buffering on;
+    proxy_buffer_size 8k;
+    proxy_buffers 8 8k;
+    client_max_body_size 16M;
+}
+```
+
+3. Pulsa **Aceptar** — Plesk recargará Nginx automáticamente.
+
+### Verificar que Nginx redirige correctamente
+
+```bash
+curl -s http://blog.efjdefrutos.com/health
+# {"status": "healthy", ...}
+```
+
+---
+
+## 10. Activar SSL con Let's Encrypt desde Plesk
+
+1. En Plesk: **blog.efjdefrutos.com → Certificados SSL/TLS**
+2. Pulsa **Obtener gratis → Let's Encrypt**
+3. Marca:
+   - ✅ `blog.efjdefrutos.com`
+   - ✅ Redirigir de HTTP a HTTPS
+4. Introduce tu email de contacto
+5. Pulsa **Obtener gratis**
+
+Plesk gestiona la renovación automática cada 90 días.
+
+Verifica HTTPS:
+
+```bash
+curl -s https://blog.efjdefrutos.com/health
+# {"status": "healthy", ...}
+```
+
+> **Importante:** Una vez activo HTTPS, la configuración de producción activa `SESSION_COOKIE_SECURE=True` automáticamente (ya está en `ProductionConfig`). Las cookies de sesión solo se enviarán por HTTPS.
+
+---
+
+## 11. Verificación final
+
+Ejecuta estas comprobaciones desde el servidor:
+
+```bash
+# 1. Servicio activo
+systemctl is-active flask-blog
+# active
+
+# 2. Health check interno
+curl -s http://127.0.0.1:5000/health | python3 -m json.tool
+
+# 3. Health check externo (HTTPS)
+curl -s https://blog.efjdefrutos.com/health | python3 -m json.tool
+
+# 4. API pública
+curl -s https://blog.efjdefrutos.com/api/status | python3 -m json.tool
+
+# 5. Logs de Gunicorn
+tail -f /var/log/flask-blog/error.log
+
+# 6. Logs del servicio systemd
+journalctl -u flask-blog -f
+```
+
+Lista de comprobación:
+
+- [ ] `https://blog.efjdefrutos.com` carga el blog
+- [ ] `https://blog.efjdefrutos.com/auth/login` muestra el formulario de login
+- [ ] Login con el admin funciona
+- [ ] Panel de admin accesible en `/admin/`
+- [ ] `/health` devuelve `"database": "healthy"`
+- [ ] Certificado SSL válido (candado verde en el navegador)
+- [ ] HTTP redirige automáticamente a HTTPS
+
+---
+
+## 12. Script de actualización
+
+Cuando necesites subir una nueva versión del código, usa este flujo:
+
+### En tu Mac local — empaquetar
+
+```bash
+cd /Users/edefrutos/edefrutos-blog
+
+tar --exclude='.venv' \
+    --exclude='__pycache__' \
+    --exclude='*.pyc' \
+    --exclude='.git' \
+    --exclude='instance' \
+    --exclude='.env' \
+    --exclude='*.db' \
+    -czf flask-blog-update.tar.gz .
+
+scp flask-blog-update.tar.gz root@<ip-del-servidor>:/tmp/
+```
+
+### En el servidor — script de actualización
+
+Crea el script una sola vez:
+
+```bash
+nano /usr/local/bin/update-flask-blog.sh
+```
+
+Contenido:
+
+```bash
+#!/bin/bash
+set -e
+
+APP_DIR="/var/www/vhosts/blog.efjdefrutos.com/flask-blog"
+PACKAGE="/tmp/flask-blog-update.tar.gz"
+LOG="/var/log/flask-blog/deploy.log"
+
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] Iniciando actualización..." | tee -a "$LOG"
+
+# Verificar que el paquete existe
+if [ ! -f "$PACKAGE" ]; then
+    echo "ERROR: No se encontró $PACKAGE" | tee -a "$LOG"
+    exit 1
+fi
+
+# Parar el servicio
+echo "Parando flask-blog..." | tee -a "$LOG"
+systemctl stop flask-blog
+
+# Backup del .env (por seguridad)
+cp "$APP_DIR/.env" /tmp/.env.backup
+
+# Descomprimir (sobreescribe el código, respeta instance/ y .env)
+echo "Desplegando código..." | tee -a "$LOG"
+tar -xzf "$PACKAGE" -C "$APP_DIR" \
+    --exclude='.env' \
+    --exclude='instance'
+
+# Restaurar .env si se sobreescribió
+cp /tmp/.env.backup "$APP_DIR/.env"
+chmod 600 "$APP_DIR/.env"
+
+# Actualizar dependencias
+echo "Actualizando dependencias..." | tee -a "$LOG"
+source "$APP_DIR/.venv/bin/activate"
+pip install -r "$APP_DIR/requirements.txt" --quiet
+
+# Ajustar permisos
+chown -R www-data:www-data "$APP_DIR"
+chmod 600 "$APP_DIR/.env"
+
+# Reiniciar servicio
+echo "Reiniciando flask-blog..." | tee -a "$LOG"
+systemctl start flask-blog
+sleep 2
+
+# Verificar que arrancó
+if systemctl is-active --quiet flask-blog; then
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] ✅ Actualización completada OK" | tee -a "$LOG"
+    curl -s http://127.0.0.1:5000/health | python3 -m json.tool
+else
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] ❌ ERROR: el servicio no arrancó" | tee -a "$LOG"
+    journalctl -u flask-blog --no-pager -n 20
+    exit 1
+fi
+
+# Limpiar paquete
+rm -f "$PACKAGE"
+```
+
+Dale permisos de ejecución:
+
+```bash
+chmod +x /usr/local/bin/update-flask-blog.sh
+```
+
+### Flujo completo de actualización
+
+```bash
+# 1. En tu Mac: empaquetar y subir
+tar --exclude='.venv' --exclude='__pycache__' --exclude='*.pyc' \
+    --exclude='.git' --exclude='instance' --exclude='.env' --exclude='*.db' \
+    -czf flask-blog-update.tar.gz . && \
+scp flask-blog-update.tar.gz root@<ip-del-servidor>:/tmp/
+
+# 2. En el servidor: ejecutar el script
+ssh root@<ip-del-servidor> "update-flask-blog.sh"
+```
+
+---
+
+## 13. Mantenimiento y operación
+
+### Comandos habituales
+
+```bash
+# Estado del servicio
+systemctl status flask-blog
+
+# Reiniciar (tras cambios de configuración)
+systemctl restart flask-blog
+
+# Recargar sin downtime (solo recarga workers)
+systemctl reload flask-blog
+
+# Ver logs en tiempo real
+journalctl -u flask-blog -f
+
+# Ver últimas 50 líneas de log de acceso
+tail -50 /var/log/flask-blog/access.log
+
+# Ver errores recientes
+tail -50 /var/log/flask-blog/error.log
+```
+
+### Backup de la base de datos
+
+```bash
+# Backup manual
+mysqldump -u flaskblog_user -p flaskblog > /root/backups/flaskblog_$(date +%Y%m%d).sql
+
+# Restaurar
+mysql -u flaskblog_user -p flaskblog < /root/backups/flaskblog_20260517.sql
+```
+
+Automatizar con cron (backup diario a las 3:00):
+
+```bash
+crontab -e
+```
+
+```cron
+0 3 * * * mysqldump -u flaskblog_user -pTU_PASSWORD flaskblog > /root/backups/flaskblog_$(date +\%Y\%m\%d).sql 2>/dev/null
+```
+
+### Rotación de logs
+
+```bash
+nano /etc/logrotate.d/flask-blog
+```
+
+```
+/var/log/flask-blog/*.log {
+    daily
+    missingok
+    rotate 14
+    compress
+    delaycompress
+    notifempty
+    create 0640 www-data www-data
+    postrotate
+        systemctl reload flask-blog > /dev/null 2>&1 || true
+    endscript
+}
+```
+
+### Monitoreo del health check desde Plesk
+
+Plesk permite configurar alertas de disponibilidad:
+
+1. **Extensiones → Watchdog** (si está instalado)
+2. O usa el endpoint `/health` con cualquier monitor externo (UptimeRobot, etc.):
+   - URL: `https://blog.efjdefrutos.com/health`
+   - Método: GET
+   - Texto esperado: `"healthy"`
+   - Intervalo: 5 minutos
+
+---
+
+## Resumen de rutas importantes
+
+| Elemento | Ruta |
+|---|---|
+| Código de la app | `/var/www/vhosts/blog.efjdefrutos.com/flask-blog/` |
+| Variables de entorno | `/var/www/vhosts/blog.efjdefrutos.com/flask-blog/.env` |
+| Base de datos SQLite (si aplica) | `/var/www/vhosts/blog.efjdefrutos.com/flask-blog/instance/app.db` |
+| Entorno virtual Python | `/var/www/vhosts/blog.efjdefrutos.com/flask-blog/.venv/` |
+| Logs de Gunicorn | `/var/log/flask-blog/` |
+| Servicio systemd | `/etc/systemd/system/flask-blog.service` |
+| Script de actualización | `/usr/local/bin/update-flask-blog.sh` |
+| Logs de rotación | `/etc/logrotate.d/flask-blog` |
+
+---
+
+*Guía generada para edefrutos-blog v2.1.0 — mayo 2026*

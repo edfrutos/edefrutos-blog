@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Admin — Panel{% endblock %}
+
+{% block content %}
+
+<div class="flex items-center justify-between mb-2" style="margin-bottom: 24px;">
+    <div>
+        <h1 style="font-size: 1.6em; color: var(--dark);">Panel de administración</h1>
+        <p class="text-muted" style="font-size: 0.9em;">
+            {{ published }} publicado{{ 's' if published != 1 else '' }} ·
+            {{ posts|length - published }} borrador{{ 'es' if (posts|length - published) != 1 else '' }}
+        </p>
+    </div>
+    <div class="flex gap-2">
+    <a href="{{ url_for('admin.export') }}" class="btn btn-outline btn-sm">⬇ Exportar WP</a>
+    <a href="{{ url_for('admin.post_new') }}" class="btn btn-primary">+ Nuevo post</a>
+  </div>
+</div>
+
+{% if posts %}
+<div class="card" style="padding: 0; overflow: hidden;">
+    <table>
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Estado</th>
+                <th>Vistas</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for post in posts %}
+            <tr>
+                <td>
+                    <strong>{{ post.title }}</strong>
+                    {% if post.tag_list %}
+                    <br>
+                    {% for tag in post.tag_list %}
+                    <span class="badge badge-info" style="margin-top: 4px;">{{ tag }}</span>
+                    {% endfor %}
+                    {% endif %}
+                </td>
+                <td>
+                    {% if post.is_published %}
+                    <span class="badge badge-success">Publicado</span>
+                    {% else %}
+                    <span class="badge badge-warning">Borrador</span>
+                    {% endif %}
+                </td>
+                <td>{{ post.view_count }}</td>
+                <td style="font-size: 0.85em; color: var(--text-light);">
+                    {{ post.published_at.strftime('%d/%m/%Y') if post.published_at else post.created_at.strftime('%d/%m/%Y') }}
+                </td>
+                <td>
+                    <div class="flex gap-2 flex-wrap">
+                        {% if post.is_published %}
+                        <a href="{{ url_for('main.post_detail', slug=post.slug) }}"
+                           class="btn btn-outline btn-sm" target="_blank">Ver</a>
+                        {% endif %}
+                        <a href="{{ url_for('admin.post_edit', post_id=post.id) }}"
+                           class="btn btn-primary btn-sm">Editar</a>
+                        <form method="POST" action="{{ url_for('admin.post_toggle', post_id=post.id) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-warning btn-sm">
+                                {{ 'Despublicar' if post.is_published else 'Publicar' }}
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin.post_delete', post_id=post.id) }}"
+                              style="display:inline;"
+                              onsubmit="return confirm('¿Eliminar «{{ post.title }}»? Esta acción no se puede deshacer.')">
+                            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% else %}
+<div class="card text-center" style="padding: 60px 20px;">
+    <p style="font-size: 3em; margin-bottom: 16px;">📝</p>
+    <h2 style="color: var(--dark); margin-bottom: 8px;">Sin posts todavía</h2>
+    <p class="text-muted">Crea el primer artículo del blog.</p>
+    <a href="{{ url_for('admin.post_new') }}" class="btn btn-primary mt-2">Crear primer post</a>
+</div>
+{% endif %}
+
+{% endblock %}

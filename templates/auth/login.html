@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+
+{% block content %}
+<div style="max-width:420px;margin:60px auto;">
+  <div class="card">
+    <h1 style="font-size:1.5em;color:var(--dark);margin-bottom:6px;text-align:center;">Iniciar sesión</h1>
+    <p class="text-muted text-center" style="margin-bottom:28px;font-size:0.9em;">
+      Accede con tu usuario o email
+    </p>
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <div class="form-group">
+        <label for="username">Usuario o email</label>
+        <input type="text" id="username" name="username"
+               value="{{ request.form.get('username', '') }}"
+               placeholder="admin o tu@email.com" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        <div style="position:relative;">
+          <input type="password" id="password" name="password"
+                 placeholder="••••••••" required style="padding-right:44px;">
+          <button type="button" onclick="togglePwd()"
+                  style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-light);font-size:1.1em;" id="eyeBtn">👁</button>
+        </div>
+      </div>
+
+      <div class="form-group" style="display:flex;align-items:center;justify-content:space-between;">
+        <label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:400;cursor:pointer;">
+          <input type="checkbox" name="remember" style="width:auto;">
+          Mantener sesión
+        </label>
+        <a href="{{ url_for('auth.forgot_password') }}" style="font-size:0.85em;color:var(--primary);">
+          ¿Olvidaste tu contraseña?
+        </a>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+        Entrar
+      </button>
+    </form>
+
+    <p class="text-center text-muted mt-2" style="font-size:0.85em;">
+      ¿No tienes cuenta?
+      <a href="{{ url_for('auth.register') }}" style="color:var(--primary);">Solicitar acceso</a>
+    </p>
+  </div>
+</div>
+
+<script>
+function togglePwd() {
+  const input = document.getElementById('password');
+  const btn   = document.getElementById('eyeBtn');
+  if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; }
+  else { input.type = 'password'; btn.textContent = '👁'; }
+}
+</script>
+{% endblock %}

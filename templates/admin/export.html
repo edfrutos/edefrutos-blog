@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Admin — Exportar a WordPress{% endblock %}
+
+{% block content %}
+
+<div class="flex items-center justify-between" style="margin-bottom:24px;">
+  <div>
+    <h1 style="font-size:1.6em;color:var(--dark);">Exportar a WordPress</h1>
+    <p class="text-muted" style="font-size:0.9em;margin-top:4px;">
+      Genera un fichero <strong>.xml</strong> en formato WXR 1.2 listo para importar en
+      <em>WordPress → Herramientas → Importar → WordPress</em>.
+    </p>
+  </div>
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">← Posts</a>
+</div>
+
+<!-- Resumen de contenido disponible -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;">
+  <div class="card text-center" style="padding:20px;">
+    <div style="font-size:2em;font-weight:700;color:var(--primary);">{{ total }}</div>
+    <div class="text-muted" style="font-size:0.88em;">Total posts</div>
+  </div>
+  <div class="card text-center" style="padding:20px;">
+    <div style="font-size:2em;font-weight:700;color:var(--success);">{{ published }}</div>
+    <div class="text-muted" style="font-size:0.88em;">Publicados</div>
+  </div>
+  <div class="card text-center" style="padding:20px;">
+    <div style="font-size:2em;font-weight:700;color:var(--warning);">{{ drafts }}</div>
+    <div class="text-muted" style="font-size:0.88em;">Borradores</div>
+  </div>
+</div>
+
+<!-- Formulario de exportación -->
+<div class="card">
+  <h2 style="font-size:1.15em;color:var(--dark);margin-bottom:20px;">Opciones de exportación</h2>
+
+  <form method="GET" action="{{ url_for('admin.export_download') }}" id="exportForm">
+
+    <!-- Qué exportar -->
+    <div class="form-group">
+      <label>¿Qué posts exportar?</label>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+
+        <label style="display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer;
+                      padding:12px 16px;border:1px solid var(--border);border-radius:8px;
+                      transition:border-color .2s;" id="opt-published">
+          <input type="radio" name="filter" value="published" checked
+                 onchange="updatePreview()" style="width:auto;accent-color:var(--primary);">
+          <div>
+            <strong>Solo publicados</strong>
+            <span class="text-muted" style="font-size:0.85em;display:block;">
+              {{ published }} post{{ 's' if published != 1 else '' }} · Recomendado para migración de contenido activo
+            </span>
+          </div>
+        </label>
+
+        <label style="display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer;
+                      padding:12px 16px;border:1px solid var(--border);border-radius:8px;
+                      transition:border-color .2s;" id="opt-all">
+          <input type="radio" name="filter" value="all"
+                 onchange="updatePreview()" style="width:auto;accent-color:var(--primary);">
+          <div>
+            <strong>Todos (publicados + borradores)</strong>
+            <span class="text-muted" style="font-size:0.85em;display:block;">
+              {{ total }} post{{ 's' if total != 1 else '' }} · Copia de seguridad completa
+            </span>
+          </div>
+        </label>
+
+        <label style="display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer;
+                      padding:12px 16px;border:1px solid var(--border);border-radius:8px;
+                      transition:border-color .2s;" id="opt-drafts">
+          <input type="radio" name="filter" value="drafts"
+                 onchange="updatePreview()" style="width:auto;accent-color:var(--primary);">
+          <div>
+            <strong>Solo borradores</strong>
+            <span class="text-muted" style="font-size:0.85em;display:block;">
+              {{ drafts }} borrador{{ 'es' if drafts != 1 else '' }}
+            </span>
+          </div>
+        </label>
+
+      </div>
+    </div>
+
+    <!-- URL del sitio destino -->
+    <div class="form-group">
+      <label for="site_url">
+        URL del sitio WordPress de destino
+        <span class="text-muted" style="font-weight:400;">(se incrusta en el XML)</span>
+      </label>
+      <input type="url" id="site_url" name="site_url"
+             placeholder="https://miblog.com"
+             value="https://"
+             style="font-family:monospace;">
+      <p class="text-muted" style="font-size:0.82em;margin-top:6px;">
+        WordPress la usa para reconstruir los permalinks. Puedes cambiarla después de importar.
+      </p>
+    </div>
+
+    <!-- Título del sitio -->
+    <div class="form-group">
+      <label for="site_title">Título del sitio</label>
+      <input type="text" id="site_title" name="site_title"
+             placeholder="Mi blog personal">
+    </div>
+
+    <!-- Vista previa del fichero -->
+    <div style="background:var(--light);border:1px solid var(--border);border-radius:8px;
+                padding:14px 18px;margin-bottom:24px;font-size:0.88em;">
+      <strong>Fichero que se generará:</strong>
+      <code id="filename-preview" style="margin-left:8px;color:var(--primary);">
+        wordpress-export-[timestamp].xml
+      </code>
+      <span class="text-muted" style="margin-left:12px;">·</span>
+      <span class="text-muted" style="margin-left:8px;">
+        Formato WXR 1.2 · UTF-8 · Compatible con WordPress 4.x – 6.x
+      </span>
+    </div>
+
+    <!-- Instrucciones de importación -->
+    <details style="margin-bottom:24px;border:1px solid var(--border);border-radius:8px;padding:14px 18px;">
+      <summary style="cursor:pointer;font-weight:600;color:var(--dark);">
+        ¿Cómo importar en WordPress?
+      </summary>
+      <ol style="margin:14px 0 0 18px;line-height:2;">
+        <li>Descarga el fichero <code>.xml</code> con el botón de abajo.</li>
+        <li>En tu WordPress de destino ve a <strong>Herramientas → Importar</strong>.</li>
+        <li>Haz clic en <strong>WordPress</strong> e instala el plugin si te lo pide.</li>
+        <li>Sube el fichero <code>.xml</code> y sigue el asistente.</li>
+        <li>Asigna los autores y marca <em>"Descargar y adjuntar archivos multimedia"</em> si procede.</li>
+      </ol>
+      <p class="text-muted" style="font-size:0.85em;margin-top:10px;">
+        ⚠️ El contenido se convierte de Markdown a HTML automáticamente.
+        Las imágenes externas se mantienen como URLs; las imágenes locales
+        deberán subirse manualmente al WordPress de destino.
+      </p>
+    </details>
+
+    {% if total == 0 %}
+    <div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;
+                padding:14px 18px;margin-bottom:20px;color:#92400e;font-size:0.9em;">
+      ⚠️ No hay posts en el blog todavía. Crea al menos uno antes de exportar.
+    </div>
+    {% endif %}
+
+    <div class="flex gap-2 items-center flex-wrap">
+      <button type="submit" class="btn btn-primary"
+              {% if total == 0 %}disabled style="opacity:.5;cursor:not-allowed;"{% endif %}>
+        ⬇ Descargar XML para WordPress
+      </button>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Cancelar</a>
+    </div>
+
+  </form>
+</div>
+
+<script>
+// Resaltar la opción seleccionada
+document.querySelectorAll('input[name="filter"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    document.querySelectorAll('label[id^="opt-"]').forEach(l => {
+      l.style.borderColor = 'var(--border)';
+      l.style.background  = 'white';
+    });
+    const selected = document.querySelector('input[name="filter"]:checked');
+    if (selected) {
+      const lbl = selected.closest('label');
+      lbl.style.borderColor = 'var(--primary)';
+      lbl.style.background  = 'rgba(102,126,234,.05)';
+    }
+  });
+});
+
+// Marcar la opción inicial
+document.querySelector('input[name="filter"]:checked')?.dispatchEvent(new Event('change'));
+
+function updatePreview() {
+  // Solo actualiza el nombre visual; el timestamp real lo pone el servidor
+  const now = new Date();
+  const ts = now.toISOString().slice(0,10).replace(/-/g,'') + '-' +
+             now.toTimeString().slice(0,5).replace(':','');
+  document.getElementById('filename-preview').textContent =
+    `wordpress-export-${ts}.xml`;
+}
+updatePreview();
+</script>
+
+{% endblock %}

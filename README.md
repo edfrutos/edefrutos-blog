@@ -1,0 +1,529 @@
+# Flask Blog CMS
+
+Blog personal con panel de administración, autenticación, recuperación de contraseña por email y exportación a WordPress. Construido con Flask, SQLite y Docker.
+
+---
+
+## Índice
+
+1. [Descripción](#descripción)
+2. [Requisitos](#requisitos)
+3. [Instalación](#instalación)
+4. [Configuración](#configuración)
+5. [Primer arranque](#primer-arranque)
+6. [Uso](#uso)
+7. [Estructura del proyecto](#estructura-del-proyecto)
+8. [API REST](#api-rest)
+9. [Exportación a WordPress](#exportación-a-wordpress)
+10. [Docker](#docker)
+11. [Solución de problemas](#solución-de-problemas)
+12. [Despliegue en producción](#despliegue-en-producción)
+
+---
+
+## Despliegue en producción
+
+Para desplegar en un servidor con **Plesk Obsidian + Ubuntu + MariaDB**, consulta la guía completa:
+
+📄 **[DEPLOY.md](DEPLOY.md)**
+
+Cubre: estructura de directorios, virtualenv, Gunicorn como servicio systemd, Nginx como proxy inverso en Plesk, SSL con Let's Encrypt y script de actualización.
+
+---
+
+## Descripción
+
+Aplicación web completa que funciona como blog personal con CMS integrado. Las entradas se escriben en **Markdown** y se renderizan en HTML. El acceso de nuevos usuarios requiere aprobación explícita por parte de un administrador.
+
+**Funcionalidades principales:**
+
+- Blog público con paginación, etiquetas y contador de vistas
+- Panel de administración para gestionar posts y usuarios
+- Registro de usuarios con flujo de aprobación por admin
+- Recuperación de contraseña por email (Gmail App Password)
+- Exportación de posts a formato WXR para importar en WordPress
+- API REST pública para listar y consultar posts
+- Health check y métricas del sistema
+- Dockerizada y lista para producción con Gunicorn
+
+---
+
+## Requisitos
+
+### Desarrollo local
+
+| Requisito | Versión mínima |
+|---|---|
+| Python | 3.11 |
+| pip | cualquiera |
+
+### Producción (Docker)
+
+| Requisito | Versión mínima |
+|---|---|
+| Docker | 20.x |
+
+### Cuenta de email (opcional pero recomendado)
+
+Cuenta de Gmail con **verificación en dos pasos** activada para generar un App Password. Necesario para el envío de emails de aprobación y recuperación de contraseña.
+
+---
+
+## Instalación
+
+### Opción A — Desarrollo local (recomendado para empezar)
+
+```bash
+# 1. Clonar o descargar el proyecto
+git clone <url-del-repositorio>
+cd edefrutos-blog
+
+# 2. Crear entorno virtual
+python3 -m venv .venv
+source .venv/bin/activate          # macOS / Linux
+# .venv\Scripts\activate           # Windows
+
+# 3. Instalar dependencias
+pip install -r requirements.txt
+```
+
+### Opción B — Docker
+
+```bash
+# Construir imagen local
+docker build -t flask-blog .
+
+# O usar la imagen publicada en Docker Hub
+docker pull edefrutos/edefrutos-blog:latest
+```
+
+---
+
+## Configuración
+
+### 1. Crear el fichero `.env`
+
+Copia la plantilla y edítala:
+
+```bash
+cp .env.example .env
+```
+
+Contenido mínimo para desarrollo local:
+
+```dotenv
+FLASK_ENV=development
+FLASK_DEBUG=True
+SECRET_KEY=<genera-una-clave-segura>
+DATABASE_URL=sqlite:///app.db
+HOST=0.0.0.0
+PORT=5003
+```
+
+### 2. Generar la SECRET\_KEY
+
+```bash
+source .venv/bin/activate
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Copia el resultado en `SECRET_KEY` del `.env`.
+
+### 3. Configurar email con Gmail (App Password)
+
+1. Ve a [myaccount.google.com/security](https://myaccount.google.com/security)
+2. Activa **Verificación en dos pasos** si no la tienes
+3. Ve a [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
+4. Nombre: `flask-blog` → **Crear**
+5. Copia la contraseña de 16 caracteres que aparece
+
+Añade al `.env`:
+
+```dotenv
+MAIL_USERNAME=tu_cuenta@gmail.com
+MAIL_PASSWORD=abcdefghijklmnop     # sin espacios
+MAIL_DEFAULT_SENDER=tu_cuenta@gmail.com
+```
+
+> Sin estas variables el blog funciona igualmente, pero no se enviarán emails de aprobación ni de recuperación de contraseña.
+
+---
+
+## Primer arranque
+
+### 1. Iniciar el servidor
+
+```bash
+source .venv/bin/activate
+python app.py
+```
+
+La aplicación estará disponible en `http://localhost:5003`.
+
+La base de datos SQLite (`instance/app.db`) se crea automáticamente en el primer arranque junto con un usuario `admin` con contraseña `admin123`.
+
+> **Cambia la contraseña del admin** en cuanto puedas desde el panel o usando el script `create_admin.py`.
+
+### 2. Crear un administrador adicional (opcional)
+
+El script interactivo pide los datos por teclado y oculta la contraseña:
+
+```bash
+source .venv/bin/activate
+python create_admin.py
+```
+
+Solicita: usuario, email, contraseña (con confirmación), nombre y apellidos opcionales.
+
+---
+
+## Uso
+
+### Acceso público
+
+| URL | Descripción |
+|---|---|
+| `/blog` | Listado de posts publicados con paginación |
+| `/post/<slug>` | Post individual (Markdown renderizado a HTML) |
+| `/auth/register` | Formulario de registro (queda pendiente de aprobación) |
+| `/auth/login` | Inicio de sesión (usuario o email + contraseña) |
+| `/auth/forgot-password` | Solicitar recuperación de contraseña por email |
+
+### Panel de administración (solo admins)
+
+| URL | Descripción |
+|---|---|
+| `/admin/` | Dashboard de posts |
+| `/admin/post/new` | Crear nuevo post en Markdown |
+| `/admin/post/<id>/edit` | Editar post existente |
+| `/admin/users` | Lista de usuarios con filtros y acciones |
+| `/admin/export` | Exportar posts a WordPress (WXR) |
+
+### Flujo de registro de usuarios
+
+```
+Usuario se registra en /auth/register
+        ↓
+Cuenta creada con estado "pendiente"
+        ↓
+Admin recibe email de notificación
+        ↓
+Admin aprueba o rechaza en /admin/users
+        ↓
+Usuario recibe email con el resultado
+        ↓
+Si aprobado → puede iniciar sesión
+```
+
+### Recuperación de contraseña
+
+```
+Usuario va a /auth/forgot-password e introduce su email
+        ↓
+Recibe email con enlace válido durante 1 hora
+        ↓
+Accede al enlace → introduce nueva contraseña
+        ↓
+Puede iniciar sesión con la nueva contraseña
+```
+
+### Escritura de posts (Markdown)
+
+El editor acepta Markdown estándar con extensiones:
+
+```markdown
+# Título H1
+## Sección H2
+
+Párrafo con **negrita**, *cursiva* y `código inline`.
+
+- Lista
+- de elementos
+
+```python
+print("bloque de código con resaltado")
+```
+
+| Columna 1 | Columna 2 |
+|---|---|
+| Dato | Dato |
+
+> Cita en bloque
+```
+
+Los posts se pueden guardar como **borrador** o **publicar** directamente desde el formulario.
+
+---
+
+## Estructura del proyecto
+
+```
+edefrutos-blog/
+├── app.py                  # Punto de entrada — factory create_app()
+├── create_admin.py         # Script CLI para crear administradores
+├── requirements.txt        # Dependencias Python
+├── Dockerfile              # Imagen Alpine, Gunicorn, usuario no-root
+├── .env                    # Variables de entorno locales (no subir a git)
+├── .env.example            # Plantilla de variables de entorno
+├── .dockerignore
+├── start.sh                # Script de inicio con detección de puerto libre
+├── run_flask.sh            # Script de arranque alternativo
+│
+├── config/
+│   └── config.py           # Clases Config: Development, Production, Testing
+│
+├── models/
+│   ├── __init__.py         # Inicialización SQLAlchemy + Flask-Migrate
+│   ├── user.py             # Modelo User (auth, aprobación, reset token)
+│   └── post.py             # Modelo Post (Markdown, slug, tags, vistas)
+│
+├── views/
+│   ├── __init__.py         # Registro de blueprints
+│   ├── main.py             # Rutas públicas: /, /blog, /post/<slug>
+│   ├── auth.py             # Login, logout, registro, reset contraseña
+│   ├── admin.py            # Dashboard, CRUD posts, usuarios, exportación
+│   └── api.py              # API REST pública
+│
+├── utils/
+│   ├── mail.py             # Helpers de email (aprobación, reset)
+│   ├── wxr.py              # Generador de XML WXR para WordPress
+│   └── logging_config.py   # Configuración de structlog
+│
+└── templates/
+    ├── base.html           # Layout base con navbar y flash messages
+    ├── blog.html           # Listado de posts
+    ├── post_detail.html    # Post individual
+    ├── index.html          # Página raíz (redirige a /blog)
+    ├── info.html           # Info técnica del sistema
+    ├── error.html          # Página de error (403, 404, 500)
+    ├── auth/
+    │   ├── login.html
+    │   ├── register.html
+    │   ├── pending.html    # "Cuenta pendiente de aprobación"
+    │   ├── forgot_password.html
+    │   └── reset_password.html
+    ├── admin/
+    │   ├── dashboard.html  # Lista de posts
+    │   ├── post_form.html  # Crear / editar post
+    │   ├── users.html      # Gestión de usuarios
+    │   └── export.html     # Opciones de exportación WXR
+    └── email/
+        ├── approval_pending.html   # Notificación al admin
+        ├── approved.html           # Notificación al usuario aprobado
+        ├── rejected.html           # Notificación al usuario rechazado
+        └── reset_password.html     # Enlace de recuperación
+```
+
+---
+
+## API REST
+
+Base URL: `http://localhost:5003/api`
+
+| Método | Endpoint | Descripción | Auth |
+|---|---|---|---|
+| GET | `/api/status` | Estado de la aplicación | No |
+| GET | `/api/posts` | Lista de posts publicados | No |
+| GET | `/api/posts/<slug>` | Post individual con contenido | No |
+| GET/POST | `/api/data` | Endpoint genérico de datos | No |
+
+### Parámetros de `/api/posts`
+
+| Parámetro | Tipo | Descripción |
+|---|---|---|
+| `page` | int | Número de página (default: 1) |
+| `per_page` | int | Posts por página (default: 10) |
+| `tag` | string | Filtrar por etiqueta |
+
+### Ejemplo
+
+```bash
+# Listar posts publicados
+curl http://localhost:5003/api/posts
+
+# Filtrar por etiqueta
+curl "http://localhost:5003/api/posts?tag=flask&page=1"
+
+# Post individual
+curl http://localhost:5003/api/posts/mi-primer-post
+```
+
+---
+
+## Exportación a WordPress
+
+Genera un fichero `.xml` en formato **WXR 1.2** compatible con el importador nativo de WordPress.
+
+### Desde el panel
+
+1. Inicia sesión como admin
+2. Ve a **Exportar** en el menú superior (o botón **⬇ Exportar WP** en el dashboard)
+3. Elige qué exportar: solo publicados / todos / solo borradores
+4. Introduce la URL del WordPress de destino y el título del sitio
+5. Pulsa **Descargar XML**
+
+### Importar en WordPress
+
+1. En WordPress: **Herramientas → Importar → WordPress**
+2. Instala el plugin importador si te lo pide
+3. Sube el fichero `.xml` descargado
+4. Asigna los autores y sigue el asistente
+
+### Qué incluye el XML
+
+| Campo del blog | Campo WXR |
+|---|---|
+| Título | `<title>` |
+| Contenido (Markdown → HTML) | `<content:encoded>` |
+| Resumen | `<excerpt:encoded>` |
+| Slug | `<wp:post_name>` |
+| Estado (publicado/borrador) | `<wp:status>` publish / draft |
+| Etiquetas | `<category domain="post_tag">` |
+| Autor | `<dc:creator>` + `<wp:author>` |
+| Fechas | `<wp:post_date>` |
+
+---
+
+## Docker
+
+### Desarrollo con Docker
+
+```bash
+# Construir imagen
+docker build -t flask-blog .
+
+# Ejecutar con variables de entorno
+docker run -d \
+  -p 5003:5000 \
+  -e SECRET_KEY=mi-clave-segura \
+  -e DATABASE_URL=sqlite:///app.db \
+  -e MAIL_USERNAME=tu@gmail.com \
+  -e MAIL_PASSWORD=apppassword16chars \
+  --name flask-blog \
+  flask-blog
+
+# Ver logs
+docker logs -f flask-blog
+
+# Parar y eliminar
+docker stop flask-blog && docker rm flask-blog
+```
+
+### Imagen pública en Docker Hub
+
+```bash
+docker run -d -p 5003:5000 --name flask-blog edefrutos/edefrutos-blog:latest
+```
+
+### Variables de entorno disponibles
+
+| Variable | Valor por defecto | Descripción |
+|---|---|---|
+| `FLASK_ENV` | `development` | `development` \| `production` \| `testing` |
+| `FLASK_DEBUG` | `False` | Activar modo debug |
+| `SECRET_KEY` | *(inseguro)* | **Cambiar siempre en producción** |
+| `DATABASE_URL` | `sqlite:///app.db` | URL de conexión a la base de datos |
+| `HOST` | `0.0.0.0` | Interfaz de escucha |
+| `PORT` | `5000` | Puerto interno (Gunicorn) |
+| `MAIL_SERVER` | `smtp.gmail.com` | Servidor SMTP |
+| `MAIL_PORT` | `587` | Puerto SMTP |
+| `MAIL_USERNAME` | — | Cuenta de Gmail |
+| `MAIL_PASSWORD` | — | App Password de Google |
+| `MAIL_DEFAULT_SENDER` | = `MAIL_USERNAME` | Dirección remitente |
+
+### Detalles de la imagen Docker
+
+| Característica | Valor |
+|---|---|
+| Base | `python:3.11-alpine` |
+| Servidor WSGI | Gunicorn (2 workers, timeout 120s) |
+| Puerto interno | 5000 |
+| Puerto externo por defecto | 5003 |
+| Usuario | `appuser` (no-root, UID 1001) |
+| Health check | `GET /health` cada 30s |
+
+---
+
+## Solución de problemas
+
+### La app no arranca — error de base de datos
+
+Si la DB ya existía antes de añadir nuevas columnas al modelo, aplica la migración manual:
+
+```bash
+source .venv/bin/activate
+python3 -c "
+import sqlite3
+conn = sqlite3.connect('instance/app.db')
+cur = conn.cursor()
+# Añadir columnas nuevas si no existen
+for col, sql in [
+    ('is_approved', 'ALTER TABLE users ADD COLUMN is_approved BOOLEAN NOT NULL DEFAULT 0'),
+    ('reset_token', 'ALTER TABLE users ADD COLUMN reset_token VARCHAR(100)'),
+    ('reset_token_expires', 'ALTER TABLE users ADD COLUMN reset_token_expires DATETIME'),
+]:
+    try:
+        cur.execute(sql)
+        print(f'Añadida: {col}')
+    except Exception as e:
+        print(f'Ya existe: {col}')
+cur.execute('UPDATE users SET is_approved=1 WHERE is_admin=1')
+conn.commit()
+conn.close()
+"
+```
+
+### Conflicto con DATABASE\_URL del sistema
+
+Si tienes una variable `DATABASE_URL` definida globalmente en tu entorno (por ejemplo de Prisma u otro proyecto), el `.env` local la sobreescribe gracias a `load_dotenv(override=True)`. Asegúrate de que `.env` contiene:
+
+```dotenv
+DATABASE_URL=sqlite:///app.db
+```
+
+### El email no se envía
+
+1. Verifica que `MAIL_USERNAME` y `MAIL_PASSWORD` están en `.env`
+2. Comprueba que el App Password es correcto (16 caracteres, sin espacios)
+3. Asegúrate de que la verificación en dos pasos está activa en tu cuenta Google
+4. Revisa los logs del servidor para ver el error exacto
+
+### Puerto 5003 ocupado
+
+```bash
+# Ver qué proceso usa el puerto
+lsof -i :5003
+
+# Cambiar el puerto en .env
+PORT=5004
+```
+
+### Permisos en los scripts de shell
+
+```bash
+chmod +x start.sh run_flask.sh
+```
+
+---
+
+## Endpoints de sistema
+
+```bash
+# Estado de salud (para Docker health check y monitoreo)
+curl http://localhost:5003/health
+
+# Métricas básicas
+curl http://localhost:5003/metrics
+
+# Estado de la API
+curl http://localhost:5003/api/status
+
+# Info técnica del sistema
+curl http://localhost:5003/info
+```
+
+---
+
+## Licencia
+
+MIT — libre para uso personal y comercial.

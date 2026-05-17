@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Información Técnica - edefrutos-blog{% endblock %}
+
+{% block content %}
+<div class="text-center" style="margin-bottom: 30px;">
+    <h2 style="color: var(--dark);">🛠️ Información Técnica del Sistema</h2>
+    <p class="timestamp">Detalles completos de la configuración actual</p>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h3 style="color: var(--primary);">🐍 Python</h3>
+        <p><strong>Versión:</strong> <span class="text-info">{{ python_version.split()[0] }}</span></p>
+        <p><strong>Plataforma:</strong> {{ python_version.split()[2] if python_version.split()|length > 2 else 'N/A' }}</p>
+        <button onclick="showPythonDetails()" class="btn btn-secondary">Ver Detalles Completos</button>
+    </div>
+    
+    <div class="card">
+        <h3 style="color: var(--success);">🌶️ Flask</h3>
+        <p><strong>Versión:</strong> <span class="text-success">{{ flask_version }}</span></p>
+        <p><strong>Aplicación:</strong> {{ app_version or '2.0.0' }}</p>
+        <p><strong>Entorno:</strong> 
+            <span class="{% if environment == 'production' %}text-success{% else %}text-warning{% endif %}">
+                {{ environment|title }}
+            </span>
+        </p>
+    </div>
+    
+    <div class="card">
+        <h3 style="color: var(--warning);">🐳 Docker</h3>
+        <p><strong>Base:</strong> Python 3.11 Alpine Linux</p>
+        <p><strong>Puerto:</strong> 5003 (por defecto)</p>
+        <p><strong>Servidor:</strong> Gunicorn (2 workers)</p>
+        <p><strong>Usuario:</strong> appuser (no-root)</p>
+    </div>
+    
+    <div class="card">
+        <h3 style="color: var(--info);">⚙️ Configuración</h3>
+        <p><strong>Debug Mode:</strong> 
+            <span class="{% if debug_mode %}text-warning{% else %}text-success{% endif %}">
+                {{ 'Activado' if debug_mode else 'Desactivado' }}
+            </span>
+        </p>
+        <p><strong>Secret Key:</strong> 
+            <span class="{% if secret_key_set %}text-success{% else %}text-warning{% endif %}">
+                {{ 'Configurada' if secret_key_set else 'Por defecto' }}
+            </span>
+        </p>
+        <p><strong>CORS:</strong> <span class="text-success">Habilitado</span></p>
+    </div>
+</div>
+
+<div class="api-section">
+    <h3>📊 Características Técnicas</h3>
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+        <div>
+            <h4>🚀 Rendimiento</h4>
+            <ul>
+                <li>✅ Gunicorn con múltiples workers</li>
+                <li>✅ Cacheo optimizado</li>
+                <li>✅ Compresión de respuestas</li>
+                <li>✅ Health checks automáticos</li>
+            </ul>
+        </div>
+        <div>
+            <h4>🔒 Seguridad</h4>
+            <ul>
+                <li>✅ Usuario no-root en contenedor</li>
+                <li>✅ Variables de entorno seguras</li>
+                <li>✅ CORS configurado</li>
+                <li>✅ Manejo de errores estructurado</li>
+            </ul>
+        </div>
+        <div>
+            <h4>🔍 Monitoreo</h4>
+            <ul>
+                <li>✅ Health endpoint (/health)</li>
+                <li>✅ Métricas del sistema (/metrics)</li>
+                <li>✅ Logging estructurado</li>
+                <li>✅ Estados de la API</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="api-section">
+    <h3>🌐 Endpoints Disponibles</h3>
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+        <div>
+            <h4>🔌 API Principales</h4>
+            <code>/api/status</code> - Estado de la aplicación<br>
+            <code>/api/data</code> - Procesamiento de datos<br>
+            <code>/health</code> - Health check<br>
+            <code>/metrics</code> - Métricas del sistema
+        </div>
+        <div>
+            <h4>📱 Páginas Web</h4>
+            <code>/</code> - Dashboard principal<br>
+            <code>/info</code> - Información técnica<br>
+            <code>/404</code> - Página no encontrada<br>
+            <code>/500</code> - Error del servidor
+        </div>
+    </div>
+</div>
+
+<div style="text-center; margin-top: 30px;">
+    <a href="/" class="btn">
+        🏠 Volver al Dashboard
+    </a>
+    <button onclick="openModal('Estado Completo del Sistema', '/health')" class="btn btn-success">
+        🩺 Verificar Estado
+    </button>
+</div>
+
+<script>
+function showPythonDetails() {
+    openModal('Información Completa de Python', 'data:text/plain,' + encodeURIComponent(`{{ python_version }}`));
+}
+</script>
+{% endblock %}

@@ -1,0 +1,12 @@
+# Falsos positivos permitidos — ninguno de estos es un secreto real
+
+# .gitignore menciona .env.test como patrón de archivo a ignorar
+\.env\.test
+
+# BLACKBOX.md menciona JWT_SECRET_KEY como ejemplo de variable de entorno
+JWT_SECRET_KEY=<clave-jwt>
+JWT_SECRET_KEY.*jwt-secret-string
+GitHub Actions.*CI/CD
+
+# app_simple.py usa 'test' como dato de prueba en un endpoint de ejemplo
+test_data.*test.*True

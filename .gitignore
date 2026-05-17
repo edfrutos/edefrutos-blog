@@ -1,0 +1,219 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# VARIABLES DE ENTORNO Y SECRETOS
+# ══════════════════════════════════════════════════════════════════════════════
+.env
+.env.local
+.env.development
+.env.production
+.env.staging
+.env.test
+# .env.example NO se ignora — es la plantilla pública del proyecto
+
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# ══════════════════════════════════════════════════════════════════════════════
+# BASE DE DATOS
+# ══════════════════════════════════════════════════════════════════════════════
+instance/              # Carpeta de Flask con app.db y configuración local
+*.db
+*.sqlite
+*.sqlite3
+
+# Volcados y backups de base de datos
+*.sql
+*.dump
+*.bak
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PYTHON
+# ══════════════════════════════════════════════════════════════════════════════
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# Entorno virtual
+.venv/
+venv/
+env/
+ENV/
+.Python
+
+# Distribución y empaquetado
+dist/
+build/
+*.egg-info/
+*.egg
+.eggs/
+MANIFEST
+
+# Instaladores
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Pytest y cobertura
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+nosetests.xml
+*.cover
+
+# mypy / pyright / ruff
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.ruff_cache/
+.pytype/
+
+# Profiling
+*.prof
+
+# ══════════════════════════════════════════════════════════════════════════════
+# FLASK / WERKZEUG
+# ══════════════════════════════════════════════════════════════════════════════
+flask_session/         # Sesiones del lado del servidor si se activan
+.webassets-cache
+
+# ══════════════════════════════════════════════════════════════════════════════
+# MIGRACIONES (solo si no quieres versionar el historial de migraciones)
+# Comenta estas líneas si decides versionar las migraciones de Flask-Migrate
+# ══════════════════════════════════════════════════════════════════════════════
+# migrations/
+
+# ══════════════════════════════════════════════════════════════════════════════
+# LOGS
+# ══════════════════════════════════════════════════════════════════════════════
+*.log
+*.log.*
+logs/
+log/
+
+# ══════════════════════════════════════════════════════════════════════════════
+# EXPORTACIONES GENERADAS
+# ══════════════════════════════════════════════════════════════════════════════
+wordpress-export-*.xml
+*.wxr
+
+# ══════════════════════════════════════════════════════════════════════════════
+# UPLOADS Y FICHEROS DE USUARIO
+# ══════════════════════════════════════════════════════════════════════════════
+static/uploads/
+static/media/
+uploads/
+media/
+
+# ══════════════════════════════════════════════════════════════════════════════
+# DOCKER
+# ══════════════════════════════════════════════════════════════════════════════
+# No ignorar Dockerfile ni .dockerignore (son parte del proyecto)
+docker-compose.override.yml   # Overrides locales con credenciales
+
+# ══════════════════════════════════════════════════════════════════════════════
+# SISTEMA OPERATIVO
+# ══════════════════════════════════════════════════════════════════════════════
+
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.AppleDouble
+.LSOverride
+Icon?
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ══════════════════════════════════════════════════════════════════════════════
+# EDITORES E IDEs
+# ══════════════════════════════════════════════════════════════════════════════
+
+# VS Code
+.vscode/
+!.vscode/extensions.json    # Recomendaciones de extensiones sí se pueden subir
+
+# JetBrains (PyCharm, WebStorm…)
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim / Neovim
+*.swp
+*.swo
+*~
+.netrwhist
+Session.vim
+
+# Emacs
+*#
+.#*
+\#*\#
+
+# Cursor / Windsurf / Zed
+.cursor/
+.zed/
+
+# ══════════════════════════════════════════════════════════════════════════════
+# HERRAMIENTAS DE DESARROLLO
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Node (si se usa para assets o scripts de build)
+node_modules/
+npm-debug.log*
+yarn-error.log
+.pnpm-debug.log*
+package-lock.json      # Opcional: comenta si quieres versionarlo
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Terraform (si se usa para infraestructura)
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+
+# ══════════════════════════════════════════════════════════════════════════════
+# FICHEROS TEMPORALES Y DE CACHÉ
+# ══════════════════════════════════════════════════════════════════════════════
+*.tmp
+*.temp
+*.cache
+.cache/
+tmp/
+temp/
+
+# ══════════════════════════════════════════════════════════════════════════════
+# CONTEXTO DE IA (información del proyecto para asistentes)
+# ══════════════════════════════════════════════════════════════════════════════
+# BLACKBOX.md y PromptBase.md se versionan — son documentación del proyecto,
+# no contienen secretos y son útiles para cualquier colaborador o sesión nueva.

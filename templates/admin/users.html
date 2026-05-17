@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Admin — Usuarios{% endblock %}
+
+{% block content %}
+
+<div class="flex items-center justify-between" style="margin-bottom:24px;">
+  <div>
+    <h1 style="font-size:1.6em;color:var(--dark);">Usuarios</h1>
+    {% if pending_count > 0 %}
+    <p style="color:var(--error);font-size:0.9em;margin-top:4px;">
+      ⚠️ {{ pending_count }} usuario{{ 's' if pending_count != 1 else '' }} pendiente{{ 's' if pending_count != 1 else '' }} de aprobación
+    </p>
+    {% endif %}
+  </div>
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">← Posts</a>
+</div>
+
+<!-- Filtros -->
+<div class="flex gap-2 flex-wrap" style="margin-bottom:20px;">
+  {% for label, value in [('Todos','all'),('Pendientes','pending'),('Activos','active'),('Desactivados','inactive')] %}
+  <a href="{{ url_for('admin.users', filter=value) }}"
+     class="btn btn-sm {{ 'btn-primary' if filter_status == value else 'btn-outline' }}">
+    {{ label }}
+    {% if value == 'pending' and pending_count > 0 %}
+    <span style="background:white;color:var(--error);border-radius:10px;padding:0 6px;font-size:0.8em;margin-left:2px;">{{ pending_count }}</span>
+    {% endif %}
+  </a>
+  {% endfor %}
+</div>
+
+{% if users %}
+<div class="card" style="padding:0;overflow:hidden;">
+  <table>
+    <thead>
+      <tr>
+        <th>Usuario</th>
+        <th>Email</th>
+        <th>Estado</th>
+        <th>Rol</th>
+        <th>Registro</th>
+        <th>Último acceso</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>
+          <strong>{{ user.username }}</strong>
+          {% if user.full_name != user.username %}
+          <br><span class="text-muted" style="font-size:0.82em;">{{ user.full_name }}</span>
+          {% endif %}
+        </td>
+        <td style="font-size:0.88em;">{{ user.email }}</td>
+        <td>
+          {% if not user.is_active %}
+            <span class="badge" style="background:#fee2e2;color:#991b1b;">Desactivado</span>
+          {% elif not user.is_approved %}
+            <span class="badge badge-warning">Pendiente</span>
+          {% else %}
+            <span class="badge badge-success">Activo</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if user.is_admin %}
+            <span class="badge badge-info">Admin</span>
+          {% else %}
+            <span class="text-muted" style="font-size:0.85em;">Usuario</span>
+          {% endif %}
+        </td>
+        <td style="font-size:0.82em;color:var(--text-light);">
+          {{ user.created_at.strftime('%d/%m/%Y') }}
+        </td>
+        <td style="font-size:0.82em;color:var(--text-light);">
+          {{ user.last_login.strftime('%d/%m/%Y %H:%M') if user.last_login else '—' }}
+        </td>
+        <td>
+          {% if user.id != current_user.id %}
+          <div class="flex gap-2 flex-wrap">
+
+            {% if not user.is_approved or not user.is_active %}
+            <form method="POST" action="{{ url_for('admin.user_approve', user_id=user.id) }}" style="display:inline;">
+              <button type="submit" class="btn btn-success btn-sm">Aprobar</button>
+            </form>
+            {% endif %}
+
+            {% if user.is_approved and user.is_active %}
+            <form method="POST" action="{{ url_for('admin.user_reject', user_id=user.id) }}" style="display:inline;"
+                  onsubmit="return confirm('¿Desactivar a {{ user.username }}?')">
+              <button type="submit" class="btn btn-warning btn-sm">Desactivar</button>
+            </form>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('admin.user_toggle_admin', user_id=user.id) }}" style="display:inline;">
+              <button type="submit" class="btn btn-outline btn-sm">
+                {{ 'Quitar admin' if user.is_admin else 'Hacer admin' }}
+              </button>
+            </form>
+
+            <form method="POST" action="{{ url_for('admin.user_delete', user_id=user.id) }}" style="display:inline;"
+                  onsubmit="return confirm('¿Eliminar permanentemente a {{ user.username }}? Esta acción no se puede deshacer.')">
+              <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+            </form>
+
+          </div>
+          {% else %}
+          <span class="text-muted" style="font-size:0.82em;">Tú</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% else %}
+<div class="card text-center" style="padding:50px 20px;">
+  <p style="font-size:2.5em;margin-bottom:12px;">👥</p>
+  <p class="text-muted">No hay usuarios con este filtro.</p>
+</div>
+{% endif %}
+
+{% endblock %}

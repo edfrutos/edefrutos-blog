@@ -1,0 +1,67 @@
+import os
+from datetime import timedelta
+
+class Config:
+    """Configuración base"""
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
+    _db_url = os.environ.get('DATABASE_URL') or 'sqlite:///app.db'
+    # SQLAlchemy moderno requiere postgresql:// en lugar del antiguo postgres://
+    SQLALCHEMY_DATABASE_URI = _db_url.replace('postgres://', 'postgresql://', 1)
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    
+    # JWT Configuration
+    JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY') or 'jwt-secret-string'
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
+    
+    # Flask-Mail — Gmail con App Password
+    MAIL_SERVER = os.environ.get('MAIL_SERVER', 'smtp.gmail.com')
+    MAIL_PORT = int(os.environ.get('MAIL_PORT') or 587)
+    MAIL_USE_TLS = os.environ.get('MAIL_USE_TLS', 'true').lower() in ['true', 'on', '1']
+    MAIL_USE_SSL = False
+    MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
+    MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
+    MAIL_DEFAULT_SENDER = os.environ.get('MAIL_DEFAULT_SENDER') or os.environ.get('MAIL_USERNAME')
+    MAIL_MAX_EMAILS = None
+    MAIL_ASCII_ATTACHMENTS = False
+    
+    # Application settings
+    APP_NAME = 'edefrutos-blog'
+    APP_VERSION = '2.0.0'
+    DEFAULT_PORT = 5003
+    
+    # Pagination
+    POSTS_PER_PAGE = 10
+    
+    # Upload settings
+    MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max file size
+
+class DevelopmentConfig(Config):
+    """Configuración de desarrollo"""
+    DEBUG = True
+    TESTING = False
+    LOG_LEVEL = 'DEBUG'
+
+class ProductionConfig(Config):
+    """Configuración de producción"""
+    DEBUG = False
+    TESTING = False
+    LOG_LEVEL = 'INFO'
+    
+    # Seguridad adicional para producción
+    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = 'Lax'
+
+class TestingConfig(Config):
+    """Configuración para tests"""
+    TESTING = True
+    DEBUG = True
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
+    WTF_CSRF_ENABLED = False
+    
+config_by_name = {
+    'development': DevelopmentConfig,
+    'production': ProductionConfig,
+    'testing': TestingConfig,
+    'default': DevelopmentConfig
+}

@@ -1,0 +1,281 @@
+from datetime import datetime
+from functools import wraps
+from flask import Blueprint, render_template, redirect, url_for, request, flash, abort
+from flask_login import login_required, current_user
+from models import db
+from models.post import Post
+from models.user import User
+
+admin_bp = Blueprint('admin', __name__)
+
+
+def admin_required(f):
+    """Decorador: requiere usuario autenticado y con is_admin=True."""
+    @wraps(f)
+    @login_required
+    def decorated(*args, **kwargs):
+        if not current_user.is_admin:
+            abort(403)
+        return f(*args, **kwargs)
+    return decorated
+
+
+# ── Dashboard de posts ───────────────────────────────────────────────────────
+
+@admin_bp.route('/')
+@admin_required
+def dashboard():
+    posts = Post.query.order_by(Post.created_at.desc()).all()
+    published = sum(1 for p in posts if p.is_published)
+    pending_users = User.query.filter_by(is_approved=False, is_active=True).count()
+    return render_template('admin/dashboard.html',
+                           posts=posts,
+                           published=published,
+                           pending_users=pending_users)
+
+
+@admin_bp.route('/post/new', methods=['GET', 'POST'])
+@admin_required
+def post_new():
+    if request.method == 'POST':
+        title = request.form.get('title', '').strip()
+        content = request.form.get('content', '').strip()
+        summary = request.form.get('summary', '').strip()
+        tags = request.form.get('tags', '').strip()
+        action = request.form.get('action', 'draft')
+
+        if not title or not content:
+            flash('El título y el contenido son obligatorios.', 'error')
+            return render_template('admin/post_form.html', post=None)
+
+        slug = Post.create_slug(title)
+        post = Post(
+            title=title,
+            content=content,
+            summary=summary or None,
+            slug=slug,
+            tags=tags or None,
+            user_id=current_user.id,
+        )
+        if action == 'publish':
+            post.publish()
+
+        db.session.add(post)
+        db.session.commit()
+        flash(f'Post "{title}" {"publicado" if post.is_published else "guardado como borrador"}.', 'success')
+        return redirect(url_for('admin.dashboard'))
+
+    return render_template('admin/post_form.html', post=None)
+
+
+@admin_bp.route('/post/<int:post_id>/edit', methods=['GET', 'POST'])
+@admin_required
+def post_edit(post_id):
+    post = Post.query.get_or_404(post_id)
+
+    if request.method == 'POST':
+        title = request.form.get('title', '').strip()
+        content = request.form.get('content', '').strip()
+        summary = request.form.get('summary', '').strip()
+        tags = request.form.get('tags', '').strip()
+        action = request.form.get('action', 'draft')
+
+        if not title or not content:
+            flash('El título y el contenido son obligatorios.', 'error')
+            return render_template('admin/post_form.html', post=post)
+
+        post.title = title
+        post.content = content
+        post.summary = summary or None
+        post.tags = tags or None
+        post.updated_at = datetime.utcnow()
+
+        if action == 'publish' and not post.is_published:
+            post.publish()
+        elif action == 'draft' and post.is_published:
+            post.unpublish()
+
+        db.session.commit()
+        flash(f'Post "{title}" actualizado.', 'success')
+        return redirect(url_for('admin.dashboard'))
+
+    return render_template('admin/post_form.html', post=post)
+
+
+@admin_bp.route('/post/<int:post_id>/delete', methods=['POST'])
+@admin_required
+def post_delete(post_id):
+    post = Post.query.get_or_404(post_id)
+    title = post.title
+    db.session.delete(post)
+    db.session.commit()
+    flash(f'Post "{title}" eliminado.', 'success')
+    return redirect(url_for('admin.dashboard'))
+
+
+@admin_bp.route('/post/<int:post_id>/toggle', methods=['POST'])
+@admin_required
+def post_toggle(post_id):
+    post = Post.query.get_or_404(post_id)
+    if post.is_published:
+        post.unpublish()
+        flash(f'"{post.title}" despublicado.', 'success')
+    else:
+        post.publish()
+        flash(f'"{post.title}" publicado.', 'success')
+    db.session.commit()
+    return redirect(url_for('admin.dashboard'))
+
+
+# ── Gestión de usuarios ──────────────────────────────────────────────────────
+
+@admin_bp.route('/users')
+@admin_required
+def users():
+    filter_status = request.args.get('filter', 'all')
+
+    query = User.query.order_by(User.created_at.desc())
+    if filter_status == 'pending':
+        query = query.filter_by(is_approved=False, is_active=True)
+    elif filter_status == 'active':
+        query = query.filter_by(is_approved=True, is_active=True)
+    elif filter_status == 'inactive':
+        query = query.filter_by(is_active=False)
+
+    all_users = query.all()
+    pending_count = User.query.filter_by(is_approved=False, is_active=True).count()
+
+    return render_template('admin/users.html',
+                           users=all_users,
+                           filter_status=filter_status,
+                           pending_count=pending_count)
+
+
+@admin_bp.route('/users/<int:user_id>/approve', methods=['POST'])
+@admin_required
+def user_approve(user_id):
+    user = User.query.get_or_404(user_id)
+    if user.id == current_user.id:
+        flash('No puedes modificar tu propia cuenta desde aquí.', 'warning')
+        return redirect(url_for('admin.users'))
+
+    user.is_approved = True
+    user.is_active = True
+    db.session.commit()
+
+    try:
+        from utils.mail import send_approved_email
+        send_approved_email(user)
+    except Exception:
+        pass
+
+    flash(f'Usuario "{user.username}" aprobado. Se le ha notificado por email.', 'success')
+    return redirect(url_for('admin.users', filter='pending'))
+
+
+@admin_bp.route('/users/<int:user_id>/reject', methods=['POST'])
+@admin_required
+def user_reject(user_id):
+    user = User.query.get_or_404(user_id)
+    if user.id == current_user.id:
+        flash('No puedes modificar tu propia cuenta desde aquí.', 'warning')
+        return redirect(url_for('admin.users'))
+
+    user.is_approved = False
+    user.is_active = False
+    db.session.commit()
+
+    try:
+        from utils.mail import send_rejected_email
+        send_rejected_email(user)
+    except Exception:
+        pass
+
+    flash(f'Usuario "{user.username}" rechazado/desactivado.', 'success')
+    return redirect(url_for('admin.users'))
+
+
+@admin_bp.route('/users/<int:user_id>/toggle-admin', methods=['POST'])
+@admin_required
+def user_toggle_admin(user_id):
+    user = User.query.get_or_404(user_id)
+    if user.id == current_user.id:
+        flash('No puedes cambiar tu propio rol de administrador.', 'warning')
+        return redirect(url_for('admin.users'))
+
+    user.is_admin = not user.is_admin
+    db.session.commit()
+    role = 'administrador' if user.is_admin else 'usuario'
+    flash(f'"{user.username}" ahora es {role}.', 'success')
+    return redirect(url_for('admin.users'))
+
+
+@admin_bp.route('/users/<int:user_id>/delete', methods=['POST'])
+@admin_required
+def user_delete(user_id):
+    user = User.query.get_or_404(user_id)
+    if user.id == current_user.id:
+        flash('No puedes eliminar tu propia cuenta.', 'warning')
+        return redirect(url_for('admin.users'))
+
+    username = user.username
+    db.session.delete(user)
+    db.session.commit()
+    flash(f'Usuario "{username}" eliminado permanentemente.', 'success')
+    return redirect(url_for('admin.users'))
+
+
+# ── Exportación WXR (WordPress) ──────────────────────────────────────────────
+
+@admin_bp.route('/export')
+@admin_required
+def export():
+    """Página de opciones de exportación."""
+    total = Post.query.count()
+    published = Post.query.filter_by(is_published=True).count()
+    drafts = total - published
+    return render_template('admin/export.html',
+                           total=total,
+                           published=published,
+                           drafts=drafts)
+
+
+@admin_bp.route('/export/download')
+@admin_required
+def export_download():
+    """Genera y descarga el fichero WXR."""
+    from flask import Response
+    from utils.wxr import generate_wxr
+
+    # Parámetros del formulario
+    filter_type = request.args.get('filter', 'published')   # all | published | drafts
+    site_url    = request.args.get('site_url', '').strip() or 'https://example.com'
+    site_title  = request.args.get('site_title', '').strip() or 'Blog exportado'
+
+    # Selección de posts
+    query = Post.query.order_by(Post.published_at.desc(), Post.created_at.desc())
+    if filter_type == 'published':
+        query = query.filter_by(is_published=True)
+    elif filter_type == 'drafts':
+        query = query.filter_by(is_published=False)
+    # 'all' → sin filtro adicional
+
+    posts = query.all()
+
+    if not posts:
+        flash('No hay posts que exportar con ese filtro.', 'warning')
+        return redirect(url_for('admin.export'))
+
+    xml_bytes = generate_wxr(posts, site_url=site_url, site_title=site_title)
+
+    timestamp = datetime.utcnow().strftime('%Y%m%d-%H%M%S')
+    filename  = f'wordpress-export-{timestamp}.xml'
+
+    return Response(
+        xml_bytes,
+        mimetype='application/xml; charset=utf-8',
+        headers={
+            'Content-Disposition': f'attachment; filename="{filename}"',
+            'Content-Length': str(len(xml_bytes)),
+        }
+    )

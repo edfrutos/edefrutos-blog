@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar post' if post else 'Nuevo post' }}{% endblock %}
+
+{% block content %}
+
+<div class="flex items-center justify-between" style="margin-bottom: 24px;">
+    <h1 style="font-size: 1.6em; color: var(--dark);">
+        {{ 'Editar post' if post else 'Nuevo post' }}
+    </h1>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">← Volver</a>
+</div>
+
+<form method="POST">
+    <div class="card" style="margin-bottom: 20px;">
+        <div class="form-group">
+            <label for="title">Título *</label>
+            <input type="text" id="title" name="title"
+                   value="{{ post.title if post else '' }}"
+                   placeholder="Título del artículo" required>
+        </div>
+
+        <div class="form-group">
+            <label for="summary">Resumen <span class="text-muted">(opcional — aparece en el listado)</span></label>
+            <input type="text" id="summary" name="summary"
+                   value="{{ post.summary if post and post.summary else '' }}"
+                   placeholder="Breve descripción del artículo">
+        </div>
+
+        <div class="form-group">
+            <label for="tags">Etiquetas <span class="text-muted">(separadas por comas)</span></label>
+            <input type="text" id="tags" name="tags"
+                   value="{{ post.tags if post and post.tags else '' }}"
+                   placeholder="flask, python, tutorial">
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="content">
+                Contenido * <span class="text-muted">(Markdown soportado)</span>
+            </label>
+            <textarea id="content" name="content" rows="20"
+                      placeholder="# Título&#10;&#10;Escribe aquí el contenido en **Markdown**...&#10;&#10;## Sección&#10;&#10;Párrafo con `código` inline.">{{ post.content if post else '' }}</textarea>
+        </div>
+    </div>
+
+    <!-- Acciones -->
+    <div class="card">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="text-muted" style="font-size: 0.85em;">
+                {% if post %}
+                Última actualización: {{ post.updated_at.strftime('%d/%m/%Y %H:%M') }}
+                {% else %}
+                El slug se generará automáticamente desde el título.
+                {% endif %}
+            </div>
+            <div class="flex gap-2 flex-wrap">
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Cancelar</a>
+                <button type="submit" name="action" value="draft" class="btn btn-warning">
+                    💾 Guardar borrador
+                </button>
+                <button type="submit" name="action" value="publish" class="btn btn-success">
+                    🚀 {{ 'Actualizar y publicar' if post and post.is_published else 'Publicar' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+{% endblock %}
