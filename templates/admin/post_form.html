@@ -6,6 +6,8 @@
 
 <!-- EasyMDE — CSS -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+<!-- Font Awesome para los iconos de la barra de herramientas -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
 
 <style>
     /* ── Ajustes del editor ── */
@@ -77,6 +79,15 @@
         overflow: hidden;
     }
 
+    /* ── Botones de imagen en la toolbar ── */
+    .editor-toolbar button[title*="Subir imagen"]::before,
+    .editor-toolbar button[title*="Insertar imagen"]::before {
+        font-family: inherit;
+    }
+    /* Fallback visible si Font Awesome no carga */
+    .editor-toolbar .fa-upload:before  { content: "📤"; font-style: normal; }
+    .editor-toolbar .fa-image:before   { content: "🖼"; font-style: normal; }
+
     /* ── Ayuda de maquetación ── */
     .img-help {
         background: #f0f9ff;
@@ -135,12 +146,14 @@
 
             <!-- Ayuda de maquetación de imágenes -->
             <div class="img-help" style="margin-top: 10px;">
-                <strong>Maquetación de imágenes:</strong>
-                usa el botón 📷 para subir o insertar imágenes. Añade una clase al final para posicionarlas:<br>
-                <code>![alt](url){.left}</code> — flota a la izquierda &nbsp;|&nbsp;
-                <code>![alt](url){.right}</code> — flota a la derecha &nbsp;|&nbsp;
-                <code>![alt](url){.center}</code> — centrada &nbsp;|&nbsp;
-                <code>![alt](url){.full}</code> — ancho completo
+                <strong>Cómo insertar imágenes:</strong><br>
+                &nbsp;• <strong>📤 Subir desde tu equipo</strong> — pulsa el botón con flecha hacia arriba en la barra. Se abre el selector de ficheros, elige la imagen y se sube automáticamente al servidor.<br>
+                &nbsp;• <strong>🖼 Insertar por URL</strong> — pulsa el botón de imagen para pegar una URL externa.<br><br>
+                <strong>Maquetación</strong> — añade una clase al final del Markdown generado:<br>
+                <code>![descripción](url){.left}</code> — flota a la izquierda &nbsp;|&nbsp;
+                <code>![descripción](url){.right}</code> — flota a la derecha &nbsp;|&nbsp;
+                <code>![descripción](url){.center}</code> — centrada &nbsp;|&nbsp;
+                <code>![descripción](url){.full}</code> — ancho completo
             </div>
         </div>
     </div>
@@ -194,13 +207,13 @@ const easyMDE = new EasyMDE({
             name: "image-upload",
             action: uploadImage,
             className: "fa fa-upload",
-            title: "Subir imagen desde tu equipo",
+            title: "Subir imagen desde tu equipo (JPG, PNG, GIF, WEBP · máx 5MB)",
         },
         {
             name: "image-url",
             action: EasyMDE.drawImage,
             className: "fa fa-image",
-            title: "Insertar imagen por URL",
+            title: "Insertar imagen por URL externa",
         },
         "|",
         "code", "quote", "table", "horizontal-rule", "|",
