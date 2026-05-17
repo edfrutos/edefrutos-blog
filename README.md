@@ -38,8 +38,13 @@ Aplicación web completa que funciona como blog personal con CMS integrado. Las 
 **Funcionalidades principales:**
 
 - Blog público con paginación, etiquetas y contador de vistas
+- Editor Markdown enriquecido (EasyMDE) con vista previa en tiempo real
+- Subida de imágenes al servidor desde el editor (JPG, PNG, GIF, WEBP)
+- Maquetación de imágenes con clases CSS: izquierda, derecha, centrada, ancho completo
 - Panel de administración para gestionar posts y usuarios
+- Perfil de usuario con foto de avatar (subida, preview y eliminación)
 - Registro de usuarios con flujo de aprobación por admin
+- Edición completa de usuarios desde el panel de administración
 - Recuperación de contraseña por email (Gmail App Password)
 - Exportación de posts a formato WXR para importar en WordPress
 - API REST pública para listar y consultar posts
@@ -194,10 +199,19 @@ Solicita: usuario, email, contraseña (con confirmación), nombre y apellidos op
 | URL | Descripción |
 |---|---|
 | `/admin/` | Dashboard de posts |
-| `/admin/post/new` | Crear nuevo post en Markdown |
+| `/admin/post/new` | Crear nuevo post con editor EasyMDE |
 | `/admin/post/<id>/edit` | Editar post existente |
 | `/admin/users` | Lista de usuarios con filtros y acciones |
+| `/admin/users/<id>/edit` | Edición completa de un usuario |
 | `/admin/export` | Exportar posts a WordPress (WXR) |
+| `/admin/upload-image` | Endpoint de subida de imágenes (POST, uso interno del editor) |
+
+### Perfil de usuario (cualquier usuario autenticado)
+
+| URL | Descripción |
+|---|---|
+| `/auth/profile` | Editar nombre, email, contraseña y foto de avatar |
+| `/auth/profile/delete-avatar` | Eliminar foto de perfil (POST) |
 
 ### Flujo de registro de usuarios
 
@@ -227,9 +241,19 @@ Accede al enlace → introduce nueva contraseña
 Puede iniciar sesión con la nueva contraseña
 ```
 
-### Escritura de posts (Markdown)
+### Editor de posts (EasyMDE)
 
-El editor acepta Markdown estándar con extensiones:
+El editor es **EasyMDE** con barra de herramientas completa y vista previa en tiempo real:
+
+| Función | Cómo usarla |
+|---|---|
+| Vista previa | Botón `side-by-side` — Markdown a la izquierda, resultado a la derecha |
+| Pantalla completa | Botón `fullscreen` |
+| Autoguardado | Cada 5 segundos en localStorage (no requiere acción) |
+| **Subir imagen** | Botón 📤 → selector de ficheros → se sube y se inserta automáticamente |
+| **Imagen por URL** | Botón 🖼 → pegar URL externa |
+
+#### Markdown soportado
 
 ```markdown
 # Título H1
@@ -249,6 +273,32 @@ print("bloque de código con resaltado")
 | Dato | Dato |
 
 > Cita en bloque
+```
+
+#### Imágenes — subida y maquetación
+
+1. Pulsa el botón **📤** en la barra del editor
+2. Elige la imagen (JPG, PNG, GIF, WEBP · máx 5 MB)
+3. Se sube al servidor y aparece en el editor:
+   ```markdown
+   ![nombre](/static/uploads/abc123.jpg)
+   ```
+4. Añade una clase al final para maquetar:
+
+| Clase | Efecto |
+|---|---|
+| `{.left}` | Flota a la izquierda, el texto rodea por la derecha (45% ancho) |
+| `{.right}` | Flota a la derecha, el texto rodea por la izquierda (45% ancho) |
+| `{.center}` | Centrada, sin texto alrededor (80% ancho) |
+| `{.full}` | Ancho completo del artículo (100%) |
+
+**Ejemplo:**
+```markdown
+![Foto del proyecto](/static/uploads/abc123.jpg){.center}
+
+![Logo](/static/uploads/logo.jpg){.left}
+
+Este texto fluye a la derecha de la imagen flotante.
 ```
 
 Los posts se pueden guardar como **borrador** o **publicar** directamente desde el formulario.
@@ -289,8 +339,14 @@ edefrutos-blog/
 │   ├── wxr.py              # Generador de XML WXR para WordPress
 │   └── logging_config.py   # Configuración de structlog
 │
+├── static/
+│   └── uploads/            # Imágenes subidas desde el editor
+│       └── avatars/        # Fotos de perfil de usuarios
+│
+├── test_functional.py      # Batería de 29 tests funcionales automatizados
+│
 └── templates/
-    ├── base.html           # Layout base con navbar y flash messages
+    ├── base.html           # Layout base con navbar, avatar y flash messages
     ├── blog.html           # Listado de posts
     ├── post_detail.html    # Post individual
     ├── index.html          # Página raíz (redirige a /blog)
@@ -299,14 +355,16 @@ edefrutos-blog/
     ├── auth/
     │   ├── login.html
     │   ├── register.html
-    │   ├── pending.html    # "Cuenta pendiente de aprobación"
+    │   ├── pending.html        # "Cuenta pendiente de aprobación"
     │   ├── forgot_password.html
-    │   └── reset_password.html
+    │   ├── reset_password.html
+    │   └── profile.html        # Perfil de usuario (datos + avatar)
     ├── admin/
-    │   ├── dashboard.html  # Lista de posts
-    │   ├── post_form.html  # Crear / editar post
-    │   ├── users.html      # Gestión de usuarios
-    │   └── export.html     # Opciones de exportación WXR
+    │   ├── dashboard.html      # Lista de posts
+    │   ├── post_form.html      # Crear / editar post (editor EasyMDE)
+    │   ├── users.html          # Gestión de usuarios
+    │   ├── user_edit.html      # Edición completa de un usuario
+    │   └── export.html         # Opciones de exportación WXR
     └── email/
         ├── approval_pending.html   # Notificación al admin
         ├── approved.html           # Notificación al usuario aprobado
