@@ -212,7 +212,6 @@
         /* ── Post content ── */
         .post-content { line-height: 1.8; }
         .post-content h1, .post-content h2, .post-content h3 { margin: 1.4em 0 0.6em; color: var(--dark); }
-        .post-content p  { margin-bottom: 1em; }
         .post-content ul, .post-content ol { margin: 0.8em 0 0.8em 1.5em; }
         .post-content li { margin-bottom: 0.3em; }
         .post-content code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
@@ -221,6 +220,8 @@
         .post-content blockquote { border-left: 4px solid var(--primary); padding-left: 16px; color: var(--text-light); margin: 1em 0; }
 
         /* ── Imágenes en posts (maquetación con attr_list) ── */
+        /* attr_list genera: <p><img class="center" ...></p>
+           El CSS apunta tanto al img como al <p> contenedor */
         .post-content img {
             max-width: 100%;
             height: auto;
@@ -228,29 +229,42 @@
             display: block;
             margin: 1em auto;
         }
+        /* Flotar izquierda */
         .post-content img.left {
             float: left;
             margin: 0.4em 1.5em 1em 0;
             max-width: 45%;
         }
+        .post-content p:has(img.left) {
+            overflow: hidden; /* clearfix */
+        }
+        /* Flotar derecha */
         .post-content img.right {
             float: right;
             margin: 0.4em 0 1em 1.5em;
             max-width: 45%;
         }
+        .post-content p:has(img.right) {
+            overflow: hidden; /* clearfix */
+        }
+        /* Centrada */
         .post-content img.center {
             display: block;
             margin: 1em auto;
             max-width: 80%;
         }
+        .post-content p:has(img.center) {
+            text-align: center;
+        }
+        /* Ancho completo */
         .post-content img.full {
             width: 100%;
             max-width: 100%;
             margin: 1em 0;
             border-radius: 8px;
         }
-        /* Clearfix para párrafos con imágenes flotantes */
-        .post-content p { overflow: hidden; }
+        /* Párrafos normales (sin imagen flotante) */
+        .post-content p { margin-bottom: 1em; }
 
         /* ── Paginación ── */
         .pagination { display: flex; gap: 8px; justify-content: center; margin-top: 30px; }
