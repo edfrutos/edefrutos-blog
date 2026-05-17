@@ -153,6 +153,71 @@ def users():
                            pending_count=pending_count)
 
 
+@admin_bp.route('/users/<int:user_id>/edit', methods=['GET', 'POST'])
+@admin_required
+def user_edit(user_id):
+    """Edición completa de un usuario por parte del admin."""
+    user = User.query.get_or_404(user_id)
+
+    if request.method == 'POST':
+        username   = request.form.get('username', '').strip()
+        first_name = request.form.get('first_name', '').strip()
+        last_name  = request.form.get('last_name', '').strip()
+        email      = request.form.get('email', '').strip().lower()
+        is_admin   = request.form.get('is_admin') == 'on'
+        is_approved = request.form.get('is_approved') == 'on'
+        is_active  = request.form.get('is_active') == 'on'
+        password   = request.form.get('password', '')
+        password2  = request.form.get('password2', '')
+
+        errors = []
+        if not username or len(username) < 3:
+            errors.append('El nombre de usuario debe tener al menos 3 caracteres.')
+        if not email or '@' not in email:
+            errors.append('Introduce un email válido.')
+
+        # Unicidad excluyendo el propio usuario
+        dup_user = User.query.filter_by(username=username).first()
+        if dup_user and dup_user.id != user.id:
+            errors.append('Ese nombre de usuario ya está en uso.')
+        dup_email = User.query.filter_by(email=email).first()
+        if dup_email and dup_email.id != user.id:
+            errors.append('Ese email ya está en uso por otra cuenta.')
+
+        # Cambio de contraseña opcional
+        change_password = bool(password or password2)
+        if change_password:
+            if len(password) < 8:
+                errors.append('La contraseña debe tener al menos 8 caracteres.')
+            if password != password2:
+                errors.append('Las contraseñas no coinciden.')
+
+        # Evitar que el admin se quite a sí mismo el rol de admin
+        if user.id == current_user.id and not is_admin:
+            errors.append('No puedes quitarte el rol de administrador a ti mismo.')
+
+        if errors:
+            for e in errors:
+                flash(e, 'error')
+            return render_template('admin/user_edit.html', user=user)
+
+        user.username   = username
+        user.first_name = first_name or None
+        user.last_name  = last_name or None
+        user.email      = email
+        user.is_admin   = is_admin
+        user.is_approved = is_approved
+        user.is_active  = is_active
+        if change_password:
+            user.set_password(password)
+
+        db.session.commit()
+        flash(f'Usuario "{user.username}" actualizado correctamente.', 'success')
+        return redirect(url_for('admin.users'))
+
+    return render_template('admin/user_edit.html', user=user)
+
+
 @admin_bp.route('/users/<int:user_id>/approve', methods=['POST'])
 @admin_required
 def user_approve(user_id):

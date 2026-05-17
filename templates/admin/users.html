@@ -75,8 +75,14 @@
           {{ user.last_login.strftime('%d/%m/%Y %H:%M') if user.last_login else '—' }}
         </td>
         <td>
-          {% if user.id != current_user.id %}
           <div class="flex gap-2 flex-wrap">
+
+            <!-- Editar siempre disponible (incluso para el propio usuario) -->
+            <a href="{{ url_for('admin.user_edit', user_id=user.id) }}" class="btn btn-outline btn-sm">
+              ✏️ Editar
+            </a>
+
+            {% if user.id != current_user.id %}
 
             {% if not user.is_approved or not user.is_active %}
             <form method="POST" action="{{ url_for('admin.user_approve', user_id=user.id) }}" style="display:inline;">
@@ -102,10 +108,8 @@
               <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
             </form>
 
+            {% endif %}
           </div>
-          {% else %}
-          <span class="text-muted" style="font-size:0.82em;">Tú</span>
-          {% endif %}
         </td>
       </tr>
       {% endfor %}

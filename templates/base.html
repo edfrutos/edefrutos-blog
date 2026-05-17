@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Blog Personal{% endblock %}</title>
+    <title>{% block title %}EdeFrutos Blog{% endblock %}</title>
     <style>
         :root {
             --primary: #667eea;
@@ -309,12 +309,61 @@
 
         pre { background: #1f2937; color: #f3f4f6; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 0.88em; }
         code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+
+        /* ── Avatar + menú de perfil ── */
+        .profile-menu { position: relative; }
+        .profile-avatar {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            border: 2px solid rgba(255,255,255,0.5);
+            color: white;
+            font-weight: 700;
+            font-size: 0.9em;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            user-select: none;
+        }
+        .profile-avatar:hover { background: rgba(255,255,255,0.35); border-color: white; }
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            right: 0; top: calc(100% + 10px);
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border: 1px solid var(--border);
+            min-width: 200px;
+            z-index: 200;
+            overflow: hidden;
+        }
+        .profile-dropdown.open { display: block; }
+        .profile-dropdown-header {
+            padding: 14px 16px 10px;
+            border-bottom: 1px solid var(--border);
+            background: #f8fafc;
+        }
+        .profile-dropdown-header strong { display: block; color: var(--dark); font-size: 0.95em; }
+        .profile-dropdown-header span { color: var(--text-light); font-size: 0.8em; }
+        .profile-dropdown a {
+            display: block;
+            padding: 10px 16px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: background 0.15s;
+        }
+        .profile-dropdown a:hover { background: #f0f4ff; color: var(--primary); }
+        .profile-dropdown a.danger:hover { background: #fff0f0; color: var(--error); }
+        .profile-dropdown hr { border: none; border-top: 1px solid var(--border); margin: 0; }
     </style>
 </head>
 <body>
 
 <nav>
-    <a href="{{ url_for('main.blog') }}" class="brand">✍️ Mi Blog</a>
+    <a href="{{ url_for('main.blog') }}" class="brand">✍️ EdeFrutos Blog</a>
     <ul class="nav-links">
         <li><a href="{{ url_for('main.blog') }}">Inicio</a></li>
         {% if current_user.is_authenticated %}
@@ -324,14 +373,26 @@
             <li>
                 <a href="{{ url_for('admin.users') }}">
                     Usuarios
-                    {%- set pending = namespace(count=0) %}
                     {%- if pending_users_count is defined and pending_users_count > 0 %}
                     <span style="background:#ef4444;color:white;border-radius:10px;padding:1px 7px;font-size:0.75em;margin-left:4px;">{{ pending_users_count }}</span>
                     {%- endif %}
                 </a>
             </li>
             {% endif %}
-            <li><a href="{{ url_for('auth.logout') }}" class="btn-nav">Cerrar sesión</a></li>
+            <li class="profile-menu">
+                <div class="profile-avatar" id="profileBtn" title="{{ current_user.full_name }}">
+                    {{ (current_user.first_name or current_user.username)[0] | upper }}
+                </div>
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="profile-dropdown-header">
+                        <strong>{{ current_user.full_name }}</strong>
+                        <span>{{ current_user.email }}</span>
+                    </div>
+                    <a href="{{ url_for('auth.profile') }}">👤 Mi perfil</a>
+                    <hr>
+                    <a href="{{ url_for('auth.logout') }}" class="danger">🚪 Cerrar sesión</a>
+                </div>
+            </li>
         {% else %}
             <li><a href="{{ url_for('auth.register') }}">Registrarse</a></li>
             <li><a href="{{ url_for('auth.login') }}" class="btn-nav">Entrar</a></li>
@@ -379,6 +440,22 @@ function openModal(title, url) {
 }
 window.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('infoModal').classList.remove('show'); });
 window.addEventListener('click', e => { if (e.target.id === 'infoModal') document.getElementById('infoModal').classList.remove('show'); });
+
+// ── Menú de perfil ──────────────────────────────────────────────────────────
+const profileBtn = document.getElementById('profileBtn');
+const profileDropdown = document.getElementById('profileDropdown');
+if (profileBtn && profileDropdown) {
+    profileBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        profileDropdown.classList.toggle('open');
+    });
+    document.addEventListener('click', function() {
+        profileDropdown.classList.remove('open');
+    });
+    profileDropdown.addEventListener('click', function(e) {
+        e.stopPropagation();
+    });
+}
 </script>
 
 </body>

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Mi perfil — EdeFrutos Blog{% endblock %}
+
+{% block content %}
+
+<div class="flex items-center justify-between" style="margin-bottom: 24px;">
+    <h1 style="font-size: 1.6em; color: var(--dark);">👤 Mi perfil</h1>
+    <a href="{{ url_for('main.blog') }}" class="btn btn-outline btn-sm">← Volver</a>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px; align-items: start;">
+
+    <!-- Tarjeta de resumen -->
+    <div class="card" style="text-align: center;">
+        <div style="width: 72px; height: 72px; border-radius: 50%;
+                    background: linear-gradient(135deg, var(--primary), var(--secondary));
+                    color: white; font-size: 2em; font-weight: 700;
+                    display: flex; align-items: center; justify-content: center;
+                    margin: 0 auto 16px;">
+            {{ (current_user.first_name or current_user.username)[0] | upper }}
+        </div>
+        <strong style="font-size: 1.1em; color: var(--dark);">{{ current_user.full_name }}</strong>
+        <p class="text-muted" style="font-size: 0.85em; margin-top: 4px;">{{ current_user.email }}</p>
+        <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 6px; font-size: 0.82em;">
+            {% if current_user.is_admin %}
+            <span class="badge badge-info" style="align-self: center;">Administrador</span>
+            {% endif %}
+            <span class="text-muted">Miembro desde {{ current_user.created_at.strftime('%B %Y') }}</span>
+            {% if current_user.last_login %}
+            <span class="text-muted">Último acceso: {{ current_user.last_login.strftime('%d/%m/%Y %H:%M') }}</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Formulario de edición -->
+    <div class="card">
+        <form method="POST">
+            <h2 style="font-size: 1.1em; color: var(--dark); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+                Datos personales
+            </h2>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label for="first_name">Nombre</label>
+                    <input type="text" id="first_name" name="first_name"
+                           value="{{ current_user.first_name or '' }}"
+                           placeholder="Tu nombre">
+                </div>
+                <div class="form-group">
+                    <label for="last_name">Apellidos</label>
+                    <input type="text" id="last_name" name="last_name"
+                           value="{{ current_user.last_name or '' }}"
+                           placeholder="Tus apellidos">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email"
+                       value="{{ current_user.email }}" required>
+            </div>
+
+            <div class="form-group">
+                <label style="color: var(--text-light); font-size: 0.85em;">Nombre de usuario</label>
+                <input type="text" value="{{ current_user.username }}" disabled
+                       style="background: #f3f4f6; color: var(--text-light); cursor: not-allowed;">
+                <small class="text-muted">El nombre de usuario no se puede cambiar.</small>
+            </div>
+
+            <h2 style="font-size: 1.1em; color: var(--dark); margin: 24px 0 16px; padding-top: 16px; border-top: 1px solid var(--border);">
+                Cambiar contraseña <span class="text-muted" style="font-size: 0.8em; font-weight: 400;">(opcional)</span>
+            </h2>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label for="password">Nueva contraseña</label>
+                    <input type="password" id="password" name="password"
+                           placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label for="password2">Confirmar contraseña</label>
+                    <input type="password" id="password2" name="password2"
+                           placeholder="Repite la contraseña" autocomplete="new-password">
+                </div>
+            </div>
+            <small class="text-muted">Deja estos campos vacíos si no quieres cambiar la contraseña.</small>
+
+            <div class="flex justify-between items-center" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);">
+                <a href="{{ url_for('main.blog') }}" class="btn btn-outline">Cancelar</a>
+                <button type="submit" class="btn btn-primary">💾 Guardar cambios</button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<!-- Responsive: en móvil, columna única -->
+<style>
+@media (max-width: 640px) {
+    div[style*="grid-template-columns: 1fr 2fr"] {
+        grid-template-columns: 1fr !important;
+    }
+    div[style*="grid-template-columns: 1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
+
+{% endblock %}

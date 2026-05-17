@@ -148,6 +148,52 @@ def forgot_password():
     return render_template('auth/forgot_password.html')
 
 
+@auth_bp.route('/profile', methods=['GET', 'POST'])
+@login_required
+def profile():
+    """Permite al usuario conectado editar sus datos y cambiar contraseña."""
+    if request.method == 'POST':
+        first_name = request.form.get('first_name', '').strip()
+        last_name  = request.form.get('last_name', '').strip()
+        email      = request.form.get('email', '').strip().lower()
+        password   = request.form.get('password', '')
+        password2  = request.form.get('password2', '')
+
+        errors = []
+        if not email or '@' not in email:
+            errors.append('Introduce un email válido.')
+
+        # Email único excluyendo el propio usuario
+        existing = User.query.filter_by(email=email).first()
+        if existing and existing.id != current_user.id:
+            errors.append('Ese email ya está en uso por otra cuenta.')
+
+        # Cambio de contraseña (solo si rellena alguno de los campos)
+        change_password = bool(password or password2)
+        if change_password:
+            if len(password) < 8:
+                errors.append('La nueva contraseña debe tener al menos 8 caracteres.')
+            if password != password2:
+                errors.append('Las contraseñas no coinciden.')
+
+        if errors:
+            for e in errors:
+                flash(e, 'error')
+            return render_template('auth/profile.html')
+
+        current_user.first_name = first_name or None
+        current_user.last_name  = last_name or None
+        current_user.email      = email
+        if change_password:
+            current_user.set_password(password)
+
+        db.session.commit()
+        flash('Perfil actualizado correctamente.', 'success')
+        return redirect(url_for('auth.profile'))
+
+    return render_template('auth/profile.html')
+
+
 @auth_bp.route('/reset-password/<token>', methods=['GET', 'POST'])
 def reset_password(token):
     if current_user.is_authenticated:
