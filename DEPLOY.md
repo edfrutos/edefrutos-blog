@@ -257,6 +257,19 @@ mysql -u flaskblog_user -p flaskblog -e "SHOW TABLES;"
 # users, posts, ...
 ```
 
+### Columnas añadidas tras el despliegue inicial
+
+Si actualizas una instalación existente (en lugar de hacer un despliegue limpio), algunas columnas nuevas no se crean automáticamente. Aplícalas manualmente:
+
+```bash
+mysql -u flaskblog_user -p flaskblog <<'SQL'
+-- Avatar de usuario (añadido en v2.1.0)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar VARCHAR(200) NULL;
+SQL
+```
+
+> `ADD COLUMN IF NOT EXISTS` es seguro: no falla si la columna ya existe (MariaDB 10.3+).
+
 Cambia la contraseña del admin por defecto:
 
 ```bash
@@ -320,7 +333,15 @@ chown www-data:www-data /var/log/flask-blog
 chown -R www-data:www-data /var/www/vhosts/blog.efjdefrutos.com/flask-blog
 chmod -R 755 /var/www/vhosts/blog.efjdefrutos.com/flask-blog
 chmod 600 /var/www/vhosts/blog.efjdefrutos.com/flask-blog/.env
+
+# Directorios de uploads — deben ser escribibles por www-data (Gunicorn)
+mkdir -p /var/www/vhosts/blog.efjdefrutos.com/flask-blog/static/uploads/avatars
+mkdir -p /var/www/vhosts/blog.efjdefrutos.com/flask-blog/static/uploads
+chown -R www-data:www-data /var/www/vhosts/blog.efjdefrutos.com/flask-blog/static/uploads
+chmod -R 775 /var/www/vhosts/blog.efjdefrutos.com/flask-blog/static/uploads
 ```
+
+> **Importante:** si `static/uploads/` no es escribible por `www-data`, la subida de imágenes (avatares y fotos en posts) fallará silenciosamente.
 
 Activa e inicia el servicio:
 
@@ -641,6 +662,8 @@ Plesk permite configurar alertas de disponibilidad:
 | Variables de entorno | `/var/www/vhosts/blog.efjdefrutos.com/flask-blog/.env` |
 | Base de datos SQLite (si aplica) | `/var/www/vhosts/blog.efjdefrutos.com/flask-blog/instance/app.db` |
 | Entorno virtual Python | `/var/www/vhosts/blog.efjdefrutos.com/flask-blog/.venv/` |
+| Imágenes subidas (posts) | `/var/www/vhosts/blog.efjdefrutos.com/flask-blog/static/uploads/` |
+| Avatares de usuario | `/var/www/vhosts/blog.efjdefrutos.com/flask-blog/static/uploads/avatars/` |
 | Logs de Gunicorn | `/var/log/flask-blog/` |
 | Servicio systemd | `/etc/systemd/system/flask-blog.service` |
 | Script de actualización | `/usr/local/bin/update-flask-blog.sh` |
