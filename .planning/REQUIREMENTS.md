@@ -24,6 +24,14 @@
 - [ ] **TEST-08**: Email: mock SMTP o `mail.capture` — verificar enqueue sin envío real
 - [ ] **TEST-09**: Health endpoints (`/health`, `/health/email`) con configuración válida e inválida
 
+## Type Safety debt (v1.0 carry-over → v1.1+)
+
+Cumplido en CI (TYPE-05), pendiente de endurecimiento estricto en capas web:
+
+- [ ] **TYPE-06**: `views/` y `utils/mail.py`, `utils/wxr.py` pasan Pyright **sin** reglas relajadas en `executionEnvironments` (ver `.planning/intel/PYRIGHT-ROLLOUT.md`)
+
+**Olas sugeridas:** utils (Ola A) → views (Ola B) → quitar relajaciones en `pyrightconfig.json` (Ola C).
+
 ## v2 Requirements (deferred)
 
 ### E2E & Performance
@@ -55,12 +63,13 @@
 | TEST-07 | Phase 6 | Pending |
 | TEST-08 | Phase 6 | Pending |
 | TEST-09 | Phase 6 | Pending |
+| TYPE-06 | Phase 5–6 (o decimal) | Pending |
 
 **Coverage:**
-- v1.1 requirements: 9 total
-- Mapped to phases: 9
+- v1.1 requirements: 10 total (9 TEST + 1 TYPE debt)
+- Mapped to phases: 10
 - Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-05-20*
-*Last updated: 2026-05-20 — traceability completada (Phases 4-6)*
+*Last updated: 2026-05-20 — TYPE-06 Pyright rollout documentado*

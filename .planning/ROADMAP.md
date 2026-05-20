@@ -39,6 +39,8 @@ Ver detalles completos en `.planning/milestones/v1.0-ROADMAP.md`.
   4. `pytest`, `pytest-cov` y dependencias están declaradas en `requirements.txt`
 **Plans**: TBD
 
+**Nota (tipado):** CI Pyright está en verde con strict en `models/`; `views/` y parte de `utils/` usan reglas relajadas hasta TYPE-06. Ver `.planning/intel/PYRIGHT-ROLLOUT.md`.
+
 ### Phase 5: Cobertura unitaria
 **Goal**: Los métodos críticos de models y utils tienen tests unitarios con cobertura verificable
 **Depends on**: Phase 4
@@ -48,6 +50,7 @@ Ver detalles completos en `.planning/milestones/v1.0-ROADMAP.md`.
   2. `markdown_helpers`, `image_helpers` y `rate_limit` tienen tests unitarios aislados sin cliente HTTP
   3. Reporte de `coverage.py` muestra ≥70% de cobertura en `models/` y `utils/`
   4. Desarrollador puede ejecutar `pytest --cov=models --cov=utils` y ver el umbral cumplido
+  5. *(Opcional TYPE-06 Ola A)* `utils/mail.py` y `utils/wxr.py` endurecidos en Pyright (sin `executionEnvironments` relajado)
 **Plans**: TBD
 
 ### Phase 6: Integración y CI
@@ -59,6 +62,7 @@ Ver detalles completos en `.planning/milestones/v1.0-ROADMAP.md`.
   2. Tests verifican que el email se encola sin envío SMTP real (mock o `mail.capture`)
   3. `/health` y `/health/email` responden correctamente con configuración válida e inválida
   4. GitHub Actions ejecuta pytest en cada PR y falla el check si alguna comprobación falla
+  5. *(Opcional TYPE-06 Ola B–C)* `views/` en strict Pyright; workflow Type Checking sin relajaciones por carpeta
 **Plans**: TBD
 
 ## Progress
@@ -73,4 +77,4 @@ Ver detalles completos en `.planning/milestones/v1.0-ROADMAP.md`.
 | 6. Integración y CI | v1.1 | 0/TBD | Not started | - |
 
 ---
-*Last updated: 2026-05-20 — milestone v1.1 roadmap created*
+*Last updated: 2026-05-20 — Pyright rollout gradual documentado (intel/PYRIGHT-ROLLOUT.md)*
