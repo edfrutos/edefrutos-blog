@@ -16,12 +16,36 @@ admin_bp = Blueprint('admin', __name__)
 F = TypeVar('F', bound=Callable[..., Any])
 
 
+def _app_cfg() -> dict[str, Any]:
+    return cast(dict[str, Any], current_app.config)
+
+
+def _cfg_str(key: str) -> str:
+    return str(_app_cfg()[key])
+
+
+def _cfg_int(key: str, default: int) -> int:
+    raw = _app_cfg().get(key, default)
+    return int(raw) if isinstance(raw, (int, float)) else default
+
+
+def _cfg_set_str(key: str, default: set[str]) -> set[str]:
+    raw = _app_cfg().get(key, default)
+    if isinstance(raw, set):
+        return cast(set[str], raw)
+    return default
+
+
+def _current_admin() -> User:
+    return cast(User, current_user)
+
+
 def admin_required(func: F) -> F:
     """Decorador: requiere usuario autenticado y con is_admin=True."""
     @wraps(func)
     @login_required
     def wrapper(*args: Any, **kwargs: Any) -> Any:
-        if not current_user.is_admin:
+        if not _current_admin().is_admin:
             abort(403)
         return func(*args, **kwargs)
     return cast(F, wrapper)
@@ -32,7 +56,7 @@ def admin_required(func: F) -> F:
 @admin_bp.route('/')
 @admin_required
 def dashboard() -> ResponseReturnValue:
-    posts = Post.query.order_by(Post.created_at.desc()).all()
+    posts = cast(list[Post], Post.query.order_by(Post.created_at.desc()).all())
     published = sum(1 for p in posts if p.is_published)
     pending_users = User.query.filter_by(is_approved=False, is_active=True).count()
     return render_template('admin/dashboard.html',
@@ -62,7 +86,7 @@ def post_new() -> ResponseReturnValue:
             summary=summary or None,
             slug=slug,
             tags=tags or None,
-            user_id=current_user.id,
+            user_id=_current_admin().id,
         )
         if action == 'publish':
             post.publish()
@@ -149,7 +173,7 @@ def users() -> ResponseReturnValue:
     elif filter_status == 'inactive':
         query = query.filter_by(is_active=False)
 
-    all_users = query.all()
+    all_users = cast(list[User], query.all())
     pending_count = User.query.filter_by(is_approved=False, is_active=True).count()
 
     return render_template('admin/users.html',
@@ -175,17 +199,17 @@ def user_edit(user_id: int) -> ResponseReturnValue:
         password   = request.form.get('password', '')
         password2  = request.form.get('password2', '')
 
-        errors = []
+        errors: list[str] = []
         if not username or len(username) < 3:
             errors.append('El nombre de usuario debe tener al menos 3 caracteres.')
         if not email or '@' not in email:
             errors.append('Introduce un email válido.')
 
         # Unicidad excluyendo el propio usuario
-        dup_user = User.query.filter_by(username=username).first()
+        dup_user = cast(User | None, User.query.filter_by(username=username).first())
         if dup_user and dup_user.id != user.id:
             errors.append('Ese nombre de usuario ya está en uso.')
-        dup_email = User.query.filter_by(email=email).first()
+        dup_email = cast(User | None, User.query.filter_by(email=email).first())
         if dup_email and dup_email.id != user.id:
             errors.append('Ese email ya está en uso por otra cuenta.')
 
@@ -198,7 +222,7 @@ def user_edit(user_id: int) -> ResponseReturnValue:
                 errors.append('Las contraseñas no coinciden.')
 
         # Evitar que el admin se quite a sí mismo el rol de admin
-        if user.id == current_user.id and not is_admin:
+        if user.id == _current_admin().id and not is_admin:
             errors.append('No puedes quitarte el rol de administrador a ti mismo.')
 
         if errors:
@@ -227,7 +251,7 @@ def user_edit(user_id: int) -> ResponseReturnValue:
 @admin_required
 def user_approve(user_id: int) -> ResponseReturnValue:
     user = User.query.get_or_404(user_id)
-    if user.id == current_user.id:
+    if user.id == _current_admin().id:
         flash('No puedes modificar tu propia cuenta desde aquí.', 'warning')
         return redirect(url_for('admin.users'))
 
@@ -249,7 +273,7 @@ def user_approve(user_id: int) -> ResponseReturnValue:
 @admin_required
 def user_reject(user_id: int) -> ResponseReturnValue:
     user = User.query.get_or_404(user_id)
-    if user.id == current_user.id:
+    if user.id == _current_admin().id:
         flash('No puedes modificar tu propia cuenta desde aquí.', 'warning')
         return redirect(url_for('admin.users'))
 
@@ -271,7 +295,7 @@ def user_reject(user_id: int) -> ResponseReturnValue:
 @admin_required
 def user_toggle_admin(user_id: int) -> ResponseReturnValue:
     user = User.query.get_or_404(user_id)
-    if user.id == current_user.id:
+    if user.id == _current_admin().id:
         flash('No puedes cambiar tu propio rol de administrador.', 'warning')
         return redirect(url_for('admin.users'))
 
@@ -286,7 +310,7 @@ def user_toggle_admin(user_id: int) -> ResponseReturnValue:
 @admin_required
 def user_delete(user_id: int) -> ResponseReturnValue:
     user = User.query.get_or_404(user_id)
-    if user.id == current_user.id:
+    if user.id == _current_admin().id:
         flash('No puedes eliminar tu propia cuenta.', 'warning')
         return redirect(url_for('admin.users'))
 
@@ -312,13 +336,13 @@ def upload_image() -> ResponseReturnValue:
         return jsonify({'error': 'Nombre de fichero vacío'}), 400
 
     # Validar extensión
-    allowed = current_app.config.get('ALLOWED_IMAGE_EXTENSIONS', {'jpg', 'jpeg', 'png', 'gif', 'webp'})
+    allowed = _cfg_set_str('ALLOWED_IMAGE_EXTENSIONS', {'jpg', 'jpeg', 'png', 'gif', 'webp'})
     ext = filename.rsplit('.', 1)[-1].lower() if '.' in filename else ''
     if ext not in allowed:
         return jsonify({'error': f'Tipo no permitido. Usa: {", ".join(sorted(allowed))}'}), 400
 
     # Validar tamaño (leer en memoria y comprobar)
-    max_size = current_app.config.get('UPLOAD_MAX_IMAGE_SIZE', 5 * 1024 * 1024)
+    max_size = _cfg_int('UPLOAD_MAX_IMAGE_SIZE', 5 * 1024 * 1024)
     file.seek(0, 2)  # ir al final
     size = file.tell()
     file.seek(0)     # volver al inicio
@@ -335,7 +359,7 @@ def upload_image() -> ResponseReturnValue:
     except Exception:
         return jsonify({'error': 'El fichero no es una imagen válida'}), 400
 
-    max_optimized = current_app.config.get('UPLOAD_OPTIMIZED_MAX_BYTES', 200_000)
+    max_optimized = _cfg_int('UPLOAD_OPTIMIZED_MAX_BYTES', 200_000)
     try:
         optimized = optimize_image_bytes_for_upload(raw_bytes, max_bytes=max_optimized)
     except Exception as e:
@@ -348,7 +372,7 @@ def upload_image() -> ResponseReturnValue:
         )
 
     filename = f"{uuid.uuid4().hex}.jpg"
-    upload_folder = current_app.config['UPLOAD_FOLDER']
+    upload_folder = _cfg_str('UPLOAD_FOLDER')
     os.makedirs(upload_folder, exist_ok=True)
     filepath = os.path.join(upload_folder, filename)
     with open(filepath, 'wb') as out:
@@ -394,7 +418,7 @@ def export_download() -> ResponseReturnValue:
         query = query.filter_by(is_published=False)
     # 'all' → sin filtro adicional
 
-    posts = query.all()
+    posts = cast(list[Post], query.all())
 
     if not posts:
         flash('No hay posts que exportar con ese filtro.', 'warning')

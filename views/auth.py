@@ -2,6 +2,8 @@ import os
 import uuid
 from datetime import datetime, timezone
 
+from typing import Any, cast
+
 from werkzeug.datastructures import FileStorage
 from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app
 from flask_login import login_user, logout_user, login_required, current_user
@@ -11,6 +13,18 @@ from models.user import User
 from utils.mail import send_approval_pending_email, send_reset_email
 
 auth_bp = Blueprint('auth', __name__)
+
+
+def _app_cfg() -> dict[str, Any]:
+    return cast(dict[str, Any], current_app.config)
+
+
+def _cfg_str(key: str) -> str:
+    return str(_app_cfg()[key])
+
+
+def _current_user() -> User:
+    return cast(User, current_user)
 
 
 # ── Login / Logout ───────────────────────────────────────────────────────────
@@ -25,9 +39,10 @@ def login() -> ResponseReturnValue:
         password = request.form.get('password', '')
         remember = request.form.get('remember') == 'on'
 
-        user = User.query.filter(
-            (User.username == username) | (User.email == username)
-        ).first()
+        user = cast(
+            User | None,
+            User.query.filter((User.username == username) | (User.email == username)).first(),
+        )
 
         if not user or not user.check_password(password):
             flash('Usuario/email o contraseña incorrectos.', 'error')
@@ -77,7 +92,7 @@ def register() -> ResponseReturnValue:
         last_name = request.form.get('last_name', '').strip()
 
         # Validaciones
-        errors = []
+        errors: list[str] = []
         if not username or len(username) < 3:
             errors.append('El nombre de usuario debe tener al menos 3 caracteres.')
         if not email or '@' not in email:
@@ -135,7 +150,7 @@ def forgot_password() -> ResponseReturnValue:
 
     if request.method == 'POST':
         email = request.form.get('email', '').strip().lower()
-        user = User.query.filter_by(email=email).first()
+        user = cast(User | None, User.query.filter_by(email=email).first())
 
         # Siempre mostrar el mismo mensaje para no revelar si el email existe
         flash('Si ese email está registrado, recibirás un enlace de recuperación en breve.', 'info')
@@ -182,7 +197,7 @@ def _save_avatar(file: FileStorage) -> str:
     img.thumbnail((400, 400), Image.Resampling.LANCZOS)
 
     # Guardar siempre como JPEG
-    avatar_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], 'avatars')
+    avatar_dir = os.path.join(_cfg_str('UPLOAD_FOLDER'), 'avatars')
     os.makedirs(avatar_dir, exist_ok=True)
     filename = f"{uuid.uuid4().hex}.jpg"
     filepath = os.path.join(avatar_dir, filename)
@@ -216,12 +231,13 @@ def profile() -> ResponseReturnValue:
         password2  = request.form.get('password2', '')
         avatar_file = request.files.get('avatar')
 
-        errors = []
+        errors: list[str] = []
         if not email or '@' not in email:
             errors.append('Introduce un email válido.')
 
-        existing = User.query.filter_by(email=email).first()
-        if existing and existing.id != current_user.id:
+        me = _current_user()
+        existing = cast(User | None, User.query.filter_by(email=email).first())
+        if existing and existing.id != me.id:
             errors.append('Ese email ya está en uso por otra cuenta.')
 
         change_password = bool(password or password2)
@@ -244,14 +260,14 @@ def profile() -> ResponseReturnValue:
                 flash(e, 'error')
             return render_template('auth/profile.html')
 
-        current_user.first_name = first_name or None
-        current_user.last_name  = last_name or None
-        current_user.email      = email
+        me.first_name = first_name or None
+        me.last_name  = last_name or None
+        me.email      = email
         if change_password:
-            current_user.set_password(password)
+            me.set_password(password)
         if new_avatar_path:
-            _delete_avatar_file(current_user.avatar)  # borrar el anterior
-            current_user.avatar = new_avatar_path
+            _delete_avatar_file(me.avatar)  # borrar el anterior
+            me.avatar = new_avatar_path
 
         db.session.commit()
         flash('Perfil actualizado correctamente.', 'success')
@@ -264,9 +280,10 @@ def profile() -> ResponseReturnValue:
 @login_required
 def profile_delete_avatar() -> ResponseReturnValue:
     """Elimina el avatar del usuario y vuelve a la inicial."""
-    if current_user.avatar:
-        _delete_avatar_file(current_user.avatar)
-        current_user.avatar = None
+    me = _current_user()
+    if me.avatar:
+        _delete_avatar_file(me.avatar)
+        me.avatar = None
         db.session.commit()
         flash('Foto de perfil eliminada.', 'success')
     return redirect(url_for('auth.profile'))
@@ -278,7 +295,7 @@ def reset_password(token: str) -> ResponseReturnValue:
         return redirect(url_for('main.blog'))
 
     # Buscar usuario por token
-    user = User.query.filter_by(reset_token=token).first()
+    user = cast(User | None, User.query.filter_by(reset_token=token).first())
 
     if not user or not user.verify_reset_token(token):
         flash('El enlace de recuperación no es válido o ha expirado.', 'error')

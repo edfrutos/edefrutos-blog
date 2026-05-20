@@ -1,3 +1,5 @@
+from typing import Any, cast
+
 from flask import Blueprint, flash, current_app, render_template, request, redirect, url_for
 from flask.typing import ResponseReturnValue
 
@@ -7,6 +9,17 @@ from utils.mail import enqueue_contact_email_to_admin
 from utils.rate_limit import rate_limited
 
 main_bp = Blueprint('main', __name__)
+
+
+def _form_str(value: str | None) -> str:
+    return (value or '').strip()
+
+
+def _cfg_str(key: str) -> str | None:
+    raw = cast(dict[str, Any], current_app.config).get(key)
+    if raw is None:
+        return None
+    return str(raw)
 
 
 @main_bp.route('/')
@@ -40,15 +53,15 @@ def contact() -> ResponseReturnValue:
             flash(success_msg, 'success')
             return redirect(url_for('main.contact'))
 
-        if not current_app.config.get('ADMIN_EMAIL'):
+        if not _cfg_str('ADMIN_EMAIL'):
             flash('No hemos podido enviar tu mensaje. Inténtalo más tarde.', 'error')
             return render_template('contact.html', form=form)
 
         enqueue_contact_email_to_admin(
-            name=(form.name.data or '').strip(),
-            email=(form.email.data or '').strip(),
-            subject=(form.subject.data or '').strip(),
-            message=(form.message.data or '').strip(),
+            name=_form_str(form.name.data),
+            email=_form_str(form.email.data),
+            subject=_form_str(form.subject.data),
+            message=_form_str(form.message.data),
         )
         flash(success_msg, 'success')
         return redirect(url_for('main.contact'))

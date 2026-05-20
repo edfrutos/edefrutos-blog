@@ -1,4 +1,6 @@
 from datetime import datetime
+from typing import Any
+
 from flask import Blueprint, jsonify, request
 from flask.typing import ResponseReturnValue
 from models.post import Post
@@ -52,13 +54,14 @@ def post_detail(slug: str) -> ResponseReturnValue:
 def data() -> ResponseReturnValue:
     """Endpoint genérico de datos (compatibilidad con versión anterior)."""
     if request.method == 'POST':
-        data = request.get_json() or {}
-        if not data:
+        body: dict[str, Any] | list[Any] | None = request.get_json()
+        if not body:
             return jsonify({'error': 'No data provided'}), 400
+        keys = list(body.keys()) if isinstance(body, dict) else []
         return jsonify({
-            'received': data,
+            'received': body,
             'timestamp': datetime.now().isoformat(),
-            'processed_fields': list(data.keys()) if isinstance(data, dict) else [],
+            'processed_fields': keys,
         })
     return jsonify({
         'message': 'Envía datos POST a este endpoint',
