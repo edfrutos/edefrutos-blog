@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import secrets
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
+from typing import Any, Optional, TYPE_CHECKING
 from flask_login import UserMixin
+
+if TYPE_CHECKING:
+    from models.post import Post
 from flask_bcrypt import generate_password_hash, check_password_hash
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String
@@ -41,7 +44,7 @@ class User(UserMixin, db.Model):
     last_login: Mapped[Optional[datetime]] = mapped_column(default=None)
 
     # Relaciones
-    posts: Mapped[list["Post"]] = relationship(back_populates='author', lazy='dynamic',
+    posts: Mapped[list[Post]] = relationship(back_populates='author', lazy='dynamic',
                             cascade='all, delete-orphan')
 
     def __repr__(self):
@@ -79,9 +82,10 @@ class User(UserMixin, db.Model):
 
     def generate_reset_token(self) -> str:
         """Genera un token seguro de recuperación válido 1 hora."""
-        self.reset_token = secrets.token_urlsafe(32)
+        token = secrets.token_urlsafe(32)
+        self.reset_token = token
         self.reset_token_expires = datetime.now(timezone.utc) + timedelta(hours=1)
-        return self.reset_token
+        return token
 
     def verify_reset_token(self, token: str) -> bool:
         """Devuelve True si el token es válido y no ha expirado."""
@@ -115,7 +119,7 @@ class User(UserMixin, db.Model):
     # ── Factory ─────────────────────────────────────────────────────────────
 
     @classmethod
-    def create_user(cls, username: str, email: str, password: str, **kwargs: Any) -> "User":
+    def create_user(cls, username: str, email: str, password: str, **kwargs: Any) -> User:
         """Crea un nuevo usuario. is_approved=False por defecto."""
         user = cls(username=username, email=email, **kwargs)
         user.set_password(password)

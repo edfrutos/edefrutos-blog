@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any, Optional, TYPE_CHECKING
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+if TYPE_CHECKING:
+    from models.user import User
 from sqlalchemy import String, Text, ForeignKey
 from . import db
 
@@ -33,7 +36,7 @@ class Post(db.Model):
     user_id: Mapped[int] = mapped_column(ForeignKey('users.id'), nullable=False)
     
     # Relaciones
-    author: Mapped["User"] = relationship(back_populates="posts")
+    author: Mapped[User] = relationship(back_populates="posts")
     
     def __repr__(self):
         return f'<Post {self.title}>'
