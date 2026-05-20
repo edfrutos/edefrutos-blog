@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 if TYPE_CHECKING:
     from models.user import User
 from sqlalchemy import String, Text, ForeignKey
+from utils.markdown_helpers import extract_first_markdown_image_url
 from . import db
 
 class Post(db.Model):
@@ -17,6 +18,9 @@ class Post(db.Model):
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     summary: Mapped[Optional[str]] = mapped_column(String(500), default=None)
+    _manual_featured_image_url: Mapped[Optional[str]] = mapped_column(
+        "featured_image_url", String(500), nullable=True, default=None
+    )
     slug: Mapped[str] = mapped_column(String(100), unique=True, nullable=False, index=True)
     
     # Estado del post
@@ -57,6 +61,18 @@ class Post(db.Model):
         if self.tags:
             return [tag.strip() for tag in self.tags.split(',') if tag.strip()]
         return []
+
+    @property
+    def featured_image_url(self) -> str | None:
+        """URL efectiva de imagen destacada: manual en BD o primera del Markdown."""
+        if self._manual_featured_image_url:
+            return self._manual_featured_image_url
+        return extract_first_markdown_image_url(self.content)
+
+    @featured_image_url.setter
+    def featured_image_url(self, value: str | None) -> None:
+        """Asigna la URL manual de imagen destacada."""
+        self._manual_featured_image_url = value
     
     def increment_views(self) -> None:
         """Incrementar contador de vistas"""
@@ -69,6 +85,7 @@ class Post(db.Model):
             'id': self.id,
             'title': self.title,
             'summary': self.summary,
+            'featured_image_url': self.featured_image_url,
             'slug': self.slug,
             'is_published': self.is_published,
             'is_featured': self.is_featured,
