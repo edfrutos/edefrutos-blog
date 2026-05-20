@@ -8,8 +8,8 @@
 
 ### Test Infrastructure
 
-- [ ] **TEST-01**: Proyecto usa pytest con `tests/` (unit + integration), `conftest.py` y fixtures reutilizables
-- [ ] **TEST-02**: Suite funcional existente migrada o integrada sin perder cobertura actual (31 checks)
+- [x] **TEST-01**: Proyecto usa pytest con `tests/` (unit + integration), `conftest.py` y fixtures reutilizables
+- [x] **TEST-02**: Suite funcional existente migrada o integrada sin perder cobertura actual (31 checks)
 - [ ] **TEST-03**: CI ejecuta pytest en cada PR (GitHub Actions)
 
 ### Unit Coverage
@@ -54,8 +54,8 @@ Cumplido en CI (TYPE-05), pendiente de endurecimiento estricto en capas web:
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TEST-01 | Phase 4 | Pending |
-| TEST-02 | Phase 4 | Pending |
+| TEST-01 | Phase 4 | Complete |
+| TEST-02 | Phase 4 | Complete |
 | TEST-03 | Phase 6 | Pending |
 | TEST-04 | Phase 5 | Pending |
 | TEST-05 | Phase 5 | Pending |

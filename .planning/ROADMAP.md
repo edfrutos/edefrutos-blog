@@ -22,7 +22,7 @@ Ver detalles completos en `.planning/milestones/v1.0-ROADMAP.md`.
 
 **Milestone Goal:** Base de tests automatizados (pytest + cobertura + CI) sobre el código type-safe de v1.0.
 
-- [ ] **Phase 4: Infraestructura pytest** — pytest, `tests/`, fixtures y migración de suite funcional
+- [x] **Phase 4: Infraestructura pytest** — pytest, `tests/`, fixtures y migración de suite funcional — completed 2026-05-20
 - [ ] **Phase 5: Cobertura unitaria** — tests en models/utils con ≥70% cobertura
 - [ ] **Phase 6: Integración y CI** — flujos HTTP, email mock y GitHub Actions en PRs
 
@@ -37,7 +37,11 @@ Ver detalles completos en `.planning/milestones/v1.0-ROADMAP.md`.
   2. Fixtures reutilizables (`app`, `client`, usuario admin) disponibles vía `conftest.py` sin duplicar setup
   3. Los 31 checks de la suite funcional existente pasan como parte de pytest (migrados o integrados sin pérdida)
   4. `pytest`, `pytest-cov` y dependencias están declaradas en `requirements.txt`
-**Plans**: TBD
+**Plans:** 2 plans
+
+Plans:
+- [ ] 04-01-PLAN.md — Infraestructura pytest: deps, pytest.ini, conftest, fix _seed_admin (TEST-01)
+- [ ] 04-02-PLAN.md — Migrar batería funcional 31 checks + wrapper + README (TEST-02)
 
 **Nota (tipado):** CI Pyright está en verde con strict en `models/`; `views/` y parte de `utils/` usan reglas relajadas hasta TYPE-06. Ver `.planning/intel/PYRIGHT-ROLLOUT.md`.
 
@@ -72,7 +76,7 @@ Ver detalles completos en `.planning/milestones/v1.0-ROADMAP.md`.
 | 1. Type Hints Foundation | v1.0 | 7/7 | Complete | 2026-05-20 |
 | 2. UX Features | v1.0 | 5/5 | Complete | 2026-05-20 |
 | 3. Email System | v1.0 | — | Complete | 2026-05-20 |
-| 4. Infraestructura pytest | v1.1 | 0/TBD | Not started | - |
+| 4. Infraestructura pytest | v1.1 | 2/2 | Complete | 2026-05-20 |
 | 5. Cobertura unitaria | v1.1 | 0/TBD | Not started | - |
 | 6. Integración y CI | v1.1 | 0/TBD | Not started | - |
 
