@@ -1,5 +1,66 @@
-# Requirements
+# Requirements: Flask Blog CMS
 
-**Status:** Awaiting next milestone — use `/gsd-new-milestone`
+**Defined:** 2026-05-20
+**Milestone:** v1.1 Testing & Quality Foundation
+**Core Value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-Archived v1.0 requirements: [milestones/v1.0-REQUIREMENTS.md](milestones/v1.0-REQUIREMENTS.md)
+## v1.1 Requirements
+
+### Test Infrastructure
+
+- [ ] **TEST-01**: Proyecto usa pytest con `tests/` (unit + integration), `conftest.py` y fixtures reutilizables
+- [ ] **TEST-02**: Suite funcional existente migrada o integrada sin perder cobertura actual (31 checks)
+- [ ] **TEST-03**: CI ejecuta pytest en cada PR (GitHub Actions)
+
+### Unit Coverage
+
+- [ ] **TEST-04**: Models (`User`, `Post`) con tests de métodos críticos (password, tokens, `featured_image_url`, `to_dict`)
+- [ ] **TEST-05**: Utils (`markdown_helpers`, `image_helpers`, `rate_limit`) con tests unitarios aislados
+- [ ] **TEST-06**: Cobertura global ≥70% en `models/` y `utils/` (reporte `coverage.py`)
+
+### Integration Tests
+
+- [ ] **TEST-07**: Flujos HTTP con `app.test_client()`: login, CSRF en POST, contacto (mock mail)
+- [ ] **TEST-08**: Email: mock SMTP o `mail.capture` — verificar enqueue sin envío real
+- [ ] **TEST-09**: Health endpoints (`/health`, `/health/email`) con configuración válida e inválida
+
+## v2 Requirements (deferred)
+
+### E2E & Performance
+
+- **TEST-10**: E2E con Playwright (login, publicar post, contacto)
+- **TEST-11**: Benchmarks de carga automatizados
+- **PERF-01**: WebP auto-generation
+- **INFRA-03**: structlog
+- **INFRA-04**: Sentry
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| E2E Playwright en v1.1 | Alcance amplio; pytest + integration primero |
+| 100% coverage | 70% en capas críticas es suficiente para blog personal |
+| Tests de UI visual | Sin framework de screenshot en este milestone |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| TEST-01 | Phase 4 | Pending |
+| TEST-02 | Phase 4 | Pending |
+| TEST-03 | Phase 6 | Pending |
+| TEST-04 | Phase 5 | Pending |
+| TEST-05 | Phase 5 | Pending |
+| TEST-06 | Phase 5 | Pending |
+| TEST-07 | Phase 6 | Pending |
+| TEST-08 | Phase 6 | Pending |
+| TEST-09 | Phase 6 | Pending |
+
+**Coverage:**
+- v1.1 requirements: 9 total
+- Mapped to phases: 9
+- Unmapped: 0 ✓
+
+---
+*Requirements defined: 2026-05-20*
+*Last updated: 2026-05-20 — traceability completada (Phases 4-6)*

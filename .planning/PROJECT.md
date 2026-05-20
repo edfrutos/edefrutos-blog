@@ -8,6 +8,16 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
+## Current Milestone: v1.1 Testing & Quality Foundation
+
+**Goal:** Base de tests automatizados (pytest + cobertura + CI) sobre el código type-safe de v1.0.
+
+**Target features:**
+- Infraestructura pytest (`tests/`, fixtures, conftest)
+- Unit tests en models y utils (≥70% cobertura)
+- Integration tests HTTP + email mock
+- CI con pytest en PRs
+
 ## Current State (v1.0 shipped 2026-05-20)
 
 - **Type safety:** Pyright strict, modelos SQLAlchemy 2.0 `Mapped[]`, views con `ResponseReturnValue`, CI con type check
@@ -26,12 +36,11 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - ✓ Email Gmail, cola async, health check — v1.0 Phase 3
 - ✓ Blog, CMS, auth, API, Docker — pre-existente
 
-### Active (next milestone)
+### Active (v1.1)
 
-- [ ] Suite de tests unitarios (70%+ coverage) — v2 TEST-01
-- [ ] WebP y optimización avanzada de imágenes — v2 PERF-01
-- [ ] Structured logging (structlog) — v2 INFRA-03
-- [ ] Monitoring (Sentry) — v2 INFRA-04
+- [ ] pytest + estructura `tests/` — TEST-01
+- [ ] Cobertura ≥70% models/utils — TEST-04–06
+- [ ] Integration tests + CI — TEST-07–09, TEST-03
 
 ### Out of Scope
 
@@ -69,14 +78,9 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 | Rate limit en memoria | Simplicidad v1 | ⚠️ Revisit — no comparte entre workers Gunicorn |
 | Email en hilo daemon | No bloquear HTTP | ✓ Good — Phase 3 |
 
-## Next Milestone Goals
+## Evolution
 
-Candidatos v1.1/v2 (priorizar con `/gsd-new-milestone`):
-
-1. Testing automatizado (pytest + cobertura)
-2. Hardening producción (ProxyFix, rate limit Redis, validación URLs imagen)
-3. Performance (WebP, CDN)
-4. Observabilidad (structlog, Sentry)
+Tras v1.0: prioridad testing antes de nuevas features (decisión original del proyecto).
 
 ---
-*Last updated: 2026-05-20 after v1.0 milestone*
+*Last updated: 2026-05-20 — milestone v1.1 started*
