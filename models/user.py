@@ -1,7 +1,10 @@
 import secrets
 from datetime import datetime, timedelta
+from typing import Optional
 from flask_login import UserMixin
 from flask_bcrypt import generate_password_hash, check_password_hash
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import String
 from . import db
 
 
@@ -9,34 +12,34 @@ class User(UserMixin, db.Model):
     """Modelo de Usuario"""
     __tablename__ = 'users'
 
-    id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(80), unique=True, nullable=False, index=True)
-    email = db.Column(db.String(120), unique=True, nullable=False, index=True)
-    password_hash = db.Column(db.String(128), nullable=False)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(80), unique=True, nullable=False, index=True)
+    email: Mapped[str] = mapped_column(String(120), unique=True, nullable=False, index=True)
+    password_hash: Mapped[str] = mapped_column(String(128), nullable=False)
 
     # Perfil
-    first_name = db.Column(db.String(50), nullable=True)
-    last_name = db.Column(db.String(50), nullable=True)
-    avatar = db.Column(db.String(200), nullable=True)  # ruta relativa: uploads/avatars/uuid.jpg
+    first_name: Mapped[Optional[str]] = mapped_column(String(50), default=None)
+    last_name: Mapped[Optional[str]] = mapped_column(String(50), default=None)
+    avatar: Mapped[Optional[str]] = mapped_column(String(200), default=None)  # ruta relativa: uploads/avatars/uuid.jpg
 
     # Estado de la cuenta
-    is_active = db.Column(db.Boolean, default=True, nullable=False)
-    is_admin = db.Column(db.Boolean, default=False, nullable=False)
+    is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
+    is_admin: Mapped[bool] = mapped_column(default=False, nullable=False)
     # Pendiente de aprobación por un admin (False hasta que un admin apruebe)
-    is_approved = db.Column(db.Boolean, default=False, nullable=False)
+    is_approved: Mapped[bool] = mapped_column(default=False, nullable=False)
 
     # Recuperación de contraseña
-    reset_token = db.Column(db.String(100), nullable=True, unique=True, index=True)
-    reset_token_expires = db.Column(db.DateTime, nullable=True)
+    reset_token: Mapped[Optional[str]] = mapped_column(String(100), unique=True, index=True, default=None)
+    reset_token_expires: Mapped[Optional[datetime]] = mapped_column(default=None)
 
     # Timestamps
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow,
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(default=datetime.utcnow,
                            onupdate=datetime.utcnow, nullable=False)
-    last_login = db.Column(db.DateTime, nullable=True)
+    last_login: Mapped[Optional[datetime]] = mapped_column(default=None)
 
     # Relaciones
-    posts = db.relationship('Post', backref='author', lazy='dynamic',
+    posts: Mapped[list["Post"]] = relationship(back_populates='author', lazy='dynamic',
                             cascade='all, delete-orphan')
 
     def __repr__(self):
@@ -44,41 +47,41 @@ class User(UserMixin, db.Model):
 
     # ── Contraseña ──────────────────────────────────────────────────────────
 
-    def set_password(self, password):
+    def set_password(self, password: str) -> None:
         self.password_hash = generate_password_hash(password).decode('utf-8')
 
-    def check_password(self, password):
+    def check_password(self, password: str) -> bool:
         return check_password_hash(self.password_hash, password)
 
     # ── Propiedades ─────────────────────────────────────────────────────────
 
     @property
-    def full_name(self):
+    def full_name(self) -> str:
         if self.first_name and self.last_name:
             return f"{self.first_name} {self.last_name}"
         return self.username
 
     @property
-    def avatar_url(self):
+    def avatar_url(self) -> str | None:
         """URL pública del avatar o None si usa la inicial por defecto."""
         if self.avatar:
             return f'/static/{self.avatar}'
         return None
 
     @property
-    def can_login(self):
+    def can_login(self) -> bool:
         """El usuario puede iniciar sesión solo si está aprobado y activo."""
         return self.is_active and self.is_approved
 
     # ── Reset de contraseña ─────────────────────────────────────────────────
 
-    def generate_reset_token(self):
+    def generate_reset_token(self) -> str:
         """Genera un token seguro de recuperación válido 1 hora."""
         self.reset_token = secrets.token_urlsafe(32)
         self.reset_token_expires = datetime.utcnow() + timedelta(hours=1)
         return self.reset_token
 
-    def verify_reset_token(self, token):
+    def verify_reset_token(self, token: str) -> bool:
         """Devuelve True si el token es válido y no ha expirado."""
         if not self.reset_token or self.reset_token != token:
             return False
@@ -86,13 +89,13 @@ class User(UserMixin, db.Model):
             return False
         return True
 
-    def clear_reset_token(self):
+    def clear_reset_token(self) -> None:
         self.reset_token = None
         self.reset_token_expires = None
 
     # ── Serialización ───────────────────────────────────────────────────────
 
-    def to_dict(self, include_email=False):
+    def to_dict(self, include_email: bool = False) -> dict[str, any]:
         data = {
             'id': self.id,
             'username': self.username,
@@ -110,7 +113,7 @@ class User(UserMixin, db.Model):
     # ── Factory ─────────────────────────────────────────────────────────────
 
     @classmethod
-    def create_user(cls, username, email, password, **kwargs):
+    def create_user(cls, username: str, email: str, password: str, **kwargs: any) -> "User":
         """Crea un nuevo usuario. is_approved=False por defecto."""
         user = cls(username=username, email=email, **kwargs)
         user.set_password(password)
