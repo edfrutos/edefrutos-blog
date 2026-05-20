@@ -1,6 +1,6 @@
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from functools import wraps
 from typing import TypeVar, Callable, Any, cast
 from flask import Blueprint, render_template, redirect, url_for, request, flash, abort, jsonify, current_app
@@ -94,7 +94,7 @@ def post_edit(post_id: int) -> ResponseReturnValue:
         post.content = content
         post.summary = summary or None
         post.tags = tags or None
-        post.updated_at = datetime.utcnow()
+        post.updated_at = datetime.now(timezone.utc)
 
         if action == 'publish' and not post.is_published:
             post.publish()
@@ -386,7 +386,7 @@ def export_download() -> ResponseReturnValue:
 
     xml_bytes = generate_wxr(posts, site_url=site_url, site_title=site_title)
 
-    timestamp = datetime.utcnow().strftime('%Y%m%d-%H%M%S')
+    timestamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
     filename  = f'wordpress-export-{timestamp}.xml'
 
     return Response(

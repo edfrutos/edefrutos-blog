@@ -1,5 +1,6 @@
 import os
 import uuid
+from datetime import datetime, timezone
 from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from flask.typing import ResponseReturnValue
@@ -40,8 +41,7 @@ def login() -> ResponseReturnValue:
 
         login_user(user, remember=remember)
         # Actualizar last_login
-        from datetime import datetime
-        user.last_login = datetime.utcnow()
+        user.last_login = datetime.now(timezone.utc)
         db.session.commit()
 
         next_page = request.args.get('next')
