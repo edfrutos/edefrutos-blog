@@ -7,8 +7,8 @@
 ## Phases
 
 - [ ] **Phase 1: Type Hints Foundation** - Establish type-safe codebase with SQLAlchemy 2.0 annotations
-- [ ] **Phase 2: UX Features** - Featured images in listings + contact form with CSRF protection
-- [ ] **Phase 3: Email System** - Gmail configuration and email queuing for contact/password reset
+- [x] **Phase 2: UX Features** - Featured images in listings + contact form with CSRF protection
+- [x] **Phase 3: Email System** - Gmail configuration and email queuing for contact/password reset
 
 ## Phase Details
 
@@ -64,15 +64,15 @@ Plans:
   4. Admin can verify email system health via dedicated endpoint
   5. Email errors are logged properly (no silent failures)
   6. Gmail App Password is properly configured in .env with clear documentation
-**Plans**: TBD
+**Plans**: Implementado en sesión (cola unificada, health/email, documentación)
 
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Type Hints Foundation | 6/7 | Gap closure plan added | - |
-| 2. UX Features | 1/5 | In Progress | - |
-| 3. Email System | 0/0 | Not started | - |
+| 2. UX Features | 5/5 | Complete | 2026-05-20 |
+| 3. Email System | 1/1 | Complete | 2026-05-20 |
 
 ---
 *Roadmap created: 2026-05-20*

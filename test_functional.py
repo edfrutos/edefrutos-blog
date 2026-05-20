@@ -36,6 +36,16 @@ with app.test_client() as c:
     for path in ['/blog', '/health', '/metrics', '/info', '/api/status', '/api/posts']:
         r = c.get(path)
         check(f"GET {path}", r.status_code == 200, str(r.status_code))
+
+    r = c.get('/health')
+    health = json.loads(r.data)
+    check(
+        "GET /health incluye email.configured",
+        'email' in health and 'configured' in health['email'],
+        str(health.get('email', {})),
+    )
+    r = c.get('/health/email')
+    check("GET /health/email", r.status_code in (200, 503), str(r.status_code))
     for path in ['/auth/login', '/auth/register', '/auth/forgot-password']:
         r = c.get(path)
         check(f"GET {path} (autenticado → 302)", r.status_code == 302, str(r.status_code))
@@ -48,10 +58,10 @@ with app.test_client() as c:
 
     # ── 4. Crear y publicar post ────────────────────────────────────────────
     r = c.post('/admin/post/new', data={
-        'title': 'Post de prueba funcional',
-        'content': '## Hola\n\nEste es un **post de prueba** con `código`.\n\n![img](test.jpg){.center}',
-        'summary': 'Resumen de prueba',
-        'tags': 'test, prueba',
+        'title': 'Post de verificación funcional',
+        'content': '## Hola\n\nEste es un **post de prueba** con `código`.\n\n![img](sample.jpg){.center}',
+        'summary': 'Resumen demo',
+        'tags': 'demo, funcional',
         'action': 'publish'
     }, follow_redirects=True)
     check("POST /admin/post/new (publicar)", r.status_code == 200, str(r.status_code))
@@ -74,7 +84,7 @@ with app.test_client() as c:
     img.save(buf, 'JPEG')
     buf.seek(0)
     r = c.post('/admin/upload-image',
-               data={'image': (buf, 'test.jpg')},
+               data={'image': (buf, 'sample.jpg')},
                content_type='multipart/form-data')
     resp = json.loads(r.data)
     ok = 'filePath' in resp.get('data', {})

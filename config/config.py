@@ -19,7 +19,8 @@ class Config:
     MAIL_USE_TLS = os.environ.get('MAIL_USE_TLS', 'true').lower() in ['true', 'on', '1']
     MAIL_USE_SSL = False
     MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
-    MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
+    _mail_password = os.environ.get('MAIL_PASSWORD')
+    MAIL_PASSWORD = _mail_password.replace(' ', '') if _mail_password else None
     MAIL_DEFAULT_SENDER = os.environ.get('MAIL_DEFAULT_SENDER') or os.environ.get('MAIL_USERNAME')
     MAIL_MAX_EMAILS = None
     MAIL_ASCII_ATTACHMENTS = False
@@ -40,8 +41,8 @@ class Config:
     UPLOAD_OPTIMIZED_MAX_BYTES = 200_000
     ALLOWED_IMAGE_EXTENSIONS = {'jpg', 'jpeg', 'png', 'gif', 'webp'}
 
-    # Destinatario del formulario de contacto público
-    ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL')
+    # Destinatario del formulario de contacto público (por defecto: misma cuenta SMTP)
+    ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL') or os.environ.get('MAIL_USERNAME')
 
 class DevelopmentConfig(Config):
     """Configuración de desarrollo"""

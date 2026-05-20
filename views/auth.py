@@ -139,12 +139,8 @@ def forgot_password() -> ResponseReturnValue:
         flash('Si ese email está registrado, recibirás un enlace de recuperación en breve.', 'info')
 
         if user and user.is_approved and user.is_active:
-            try:
-                send_reset_email(user)
-            except Exception as e:
-                # Loguear pero no revelar el error al usuario
-                from flask import current_app
-                current_app.logger.error(f"Error enviando reset email: {e}")
+            # Token en BD + envío SMTP en hilo (no bloquea la petición)
+            send_reset_email(user)
 
         return redirect(url_for('auth.forgot_password'))
 

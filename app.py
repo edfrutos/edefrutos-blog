@@ -133,9 +133,45 @@ def create_app(config_name=None):
         except Exception as e:
             return jsonify({'status': 'unhealthy', 'database': str(e),
                             'timestamp': datetime.now().isoformat()}), 503
-        return jsonify({'status': 'healthy', 'database': db_status,
-                        'version': app.config['APP_VERSION'],
-                        'timestamp': datetime.now().isoformat()}), 200
+
+        from utils.mail import mail_config_status
+        email_status = mail_config_status(smtp_probe=False)
+        overall = 'healthy' if email_status.get('configured') else 'degraded'
+        return jsonify({
+            'status': overall,
+            'database': db_status,
+            'email': email_status,
+            'version': app.config['APP_VERSION'],
+            'timestamp': datetime.now().isoformat(),
+        }), 200
+
+    @app.route('/health/email')
+    def health_email():
+        """Comprueba configuración y, opcionalmente, login SMTP (?probe=1)."""
+        from utils.mail import mail_config_status
+
+        probe = request.args.get('probe', '').lower() in ('1', 'true', 'yes')
+        email_status = mail_config_status(smtp_probe=probe)
+
+        if not email_status.get('configured'):
+            return jsonify({
+                'status': 'misconfigured',
+                'email': email_status,
+                'timestamp': datetime.now().isoformat(),
+            }), 503
+
+        if probe and email_status.get('smtp') == 'error':
+            return jsonify({
+                'status': 'unhealthy',
+                'email': email_status,
+                'timestamp': datetime.now().isoformat(),
+            }), 503
+
+        return jsonify({
+            'status': 'healthy',
+            'email': email_status,
+            'timestamp': datetime.now().isoformat(),
+        }), 200
 
     @app.route('/metrics')
     def metrics():

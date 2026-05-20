@@ -227,6 +227,29 @@ python create_admin.py
 
 Solicita: usuario, email, contraseña (con confirmación), nombre y apellidos opcionales.
 
+### 3. Configurar email (Gmail App Password)
+
+Copia `.env.example` a `.env` y rellena:
+
+```bash
+MAIL_USERNAME=tu_cuenta@gmail.com
+MAIL_PASSWORD=xxxxxxxxxxxxxxxx    # App Password de 16 caracteres (sin espacios)
+MAIL_DEFAULT_SENDER=tu_cuenta@gmail.com
+ADMIN_EMAIL=tu_cuenta@gmail.com   # Destinatario del formulario /contacto
+```
+
+**Obtener App Password:** [Cuenta Google → Seguridad](https://myaccount.google.com/security) → Verificación en 2 pasos activada → [Contraseñas de aplicaciones](https://myaccount.google.com/apppasswords) → crear una para «flask-blog».
+
+**Comprobar configuración:**
+
+| URL | Qué valida |
+|-----|------------|
+| `/health` | BD + presencia de variables `MAIL_*` y `ADMIN_EMAIL` |
+| `/health/email` | Igual, sin probar SMTP |
+| `/health/email?probe=1` | Login SMTP real (más lento; útil tras cambiar credenciales) |
+
+Los envíos (contacto, recuperación de contraseña, aprobaciones) se procesan en **segundo plano** y no bloquean la respuesta HTTP.
+
 ---
 
 ## Uso
@@ -240,6 +263,8 @@ Solicita: usuario, email, contraseña (con confirmación), nombre y apellidos op
 | `/auth/register` | Formulario de registro (queda pendiente de aprobación) |
 | `/auth/login` | Inicio de sesión (usuario o email + contraseña) |
 | `/auth/forgot-password` | Solicitar recuperación de contraseña por email |
+| `/contacto` | Formulario de contacto público |
+| `/health/email` | Estado de configuración SMTP (añadir `?probe=1` para probar login) |
 
 ### Panel de administración (solo admins)
 

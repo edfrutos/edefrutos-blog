@@ -214,6 +214,7 @@ MAIL_USE_TLS=true
 MAIL_USERNAME=tu_cuenta@gmail.com
 MAIL_PASSWORD=abcdefghijklmnop
 MAIL_DEFAULT_SENDER=tu_cuenta@gmail.com
+ADMIN_EMAIL=tu_cuenta@gmail.com
 ```
 
 Genera las claves seguras directamente en el servidor:

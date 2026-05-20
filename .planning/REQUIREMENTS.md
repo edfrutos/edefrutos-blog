@@ -34,12 +34,12 @@ Requirements para este milestone. Cada uno mapea a fases del roadmap.
 
 ### Email System
 
-- [ ] **EMAIL-01**: Gmail App Password configurado en `.env` con documentación clara
-- [ ] **EMAIL-02**: Recuperación de contraseña funcional enviando emails
-- [ ] **EMAIL-03**: Emails de contacto llegan al admin
-- [ ] **EMAIL-04**: Email sending en queue/background (no bloquea requests)
-- [ ] **EMAIL-05**: Health check endpoint valida configuración de email
-- [ ] **EMAIL-06**: Logging de errores de email (no `except: pass` silencioso)
+- [x] **EMAIL-01**: Gmail App Password configurado en `.env` con documentación clara
+- [x] **EMAIL-02**: Recuperación de contraseña funcional enviando emails
+- [x] **EMAIL-03**: Emails de contacto llegan al admin
+- [x] **EMAIL-04**: Email sending en queue/background (no bloquea requests)
+- [x] **EMAIL-05**: Health check endpoint valida configuración de email
+- [x] **EMAIL-06**: Logging de errores de email (no `except: pass` silencioso)
 
 ## v2 Requirements
 
@@ -110,12 +110,12 @@ Cuáles fases cubren cuáles requirements. Actualizado durante creación de road
 | CONT-04 | Phase 2 | Complete |
 | CONT-05 | Phase 2 | Complete |
 | CONT-06 | Phase 2 | Complete |
-| EMAIL-01 | Phase 3 | Pending |
-| EMAIL-02 | Phase 3 | Pending |
-| EMAIL-03 | Phase 3 | Pending |
-| EMAIL-04 | Phase 3 | Pending |
-| EMAIL-05 | Phase 3 | Pending |
-| EMAIL-06 | Phase 3 | Pending |
+| EMAIL-01 | Phase 3 | Complete |
+| EMAIL-02 | Phase 3 | Complete |
+| EMAIL-03 | Phase 3 | Complete |
+| EMAIL-04 | Phase 3 | Complete |
+| EMAIL-05 | Phase 3 | Complete |
+| EMAIL-06 | Phase 3 | Complete |
 
 **Coverage:**
 - v1 requirements: 21 total
