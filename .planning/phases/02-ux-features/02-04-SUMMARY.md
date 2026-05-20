@@ -67,7 +67,7 @@ Each task was committed atomically:
 1. **Task 1: utils/image_helpers.py — JPEG optimizado ≤200KB** - `6027b1b` (feat)
 2. **Task 2: Integrar optimización en upload_image** - `ba9eb7c` (feat)
 
-**Plan metadata:** `pending` (docs: complete plan)
+**Plan metadata:** `71ee841` (docs: complete plan)
 
 ## Files Created/Modified
 
