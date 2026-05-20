@@ -19,7 +19,7 @@ Ver `.planning/milestones/v1.0-ROADMAP.md` y `v1.1-ROADMAP.md`.
 
 **Milestone Goal:** Pyright strict en `views/` y `utils/` sin relajaciones; CI Type Checking a 0 errores.
 
-- [ ] **Phase 7: Utils strict (Ola A)** — mail, wxr y utilidades restantes
+- [ ] **Phase 7: Utils strict (Ola A)** — mail, wxr y utilidades restantes (3 planes)
 - [ ] **Phase 8: Views strict (Ola B)** — auth, admin, main, api
 - [ ] **Phase 9: Config y verificación CI (Ola C)** — quitar executionEnvironments y validar
 
@@ -34,7 +34,12 @@ Ver `.planning/milestones/v1.0-ROADMAP.md` y `v1.1-ROADMAP.md`.
   2. `utils/rate_limit.py` y `utils/markdown_helpers.py` están en `strict[]` y pasan análisis
   3. El bloque `executionEnvironments` para `utils/` está eliminado de `pyrightconfig.json`
   4. Workflow **Type Checking** sigue en verde (sin regresión en capas ya strict)
-**Plans:** TBD (`/gsd-plan-phase 7`)
+**Plans:** 3 plans
+
+Plans:
+- [ ] 07-01-PLAN.md — Quick wins: rate_limit + markdown_helpers en strict[] (TYPE-07)
+- [ ] 07-02-PLAN.md — Pyright strict utils/mail.py (TYPE-06)
+- [ ] 07-03-PLAN.md — Pyright strict wxr.py + quitar executionEnvironment utils (TYPE-06, TYPE-07)
 
 **Reference:** `.planning/intel/PYRIGHT-ROLLOUT.md` — Ola A
 
