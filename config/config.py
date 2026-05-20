@@ -36,6 +36,8 @@ class Config:
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max file size
     UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'static', 'uploads')
     UPLOAD_MAX_IMAGE_SIZE = 5 * 1024 * 1024  # 5MB por imagen
+    # Objetivo de peso tras optimización Pillow (REQ IMG-04: imágenes <200KB)
+    UPLOAD_OPTIMIZED_MAX_BYTES = 200_000
     ALLOWED_IMAGE_EXTENSIONS = {'jpg', 'jpeg', 'png', 'gif', 'webp'}
 
 class DevelopmentConfig(Config):
