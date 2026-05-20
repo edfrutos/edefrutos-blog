@@ -2,15 +2,17 @@ import os
 import sys
 import markdown as md_lib
 from datetime import datetime
+from typing import cast
+
 from dotenv import load_dotenv
 
 # Cargar .env antes de leer cualquier variable de entorno.
 # override=True hace que .env tenga prioridad sobre el entorno del sistema.
 load_dotenv(override=True)
 from flask import Flask, jsonify, render_template, request
-from flask_login import LoginManager
+from flask.typing import ResponseReturnValue
+from flask_login import LoginManager, current_user
 from flask_cors import CORS
-from flask_migrate import Migrate
 from flask_mail import Mail
 from flask_wtf.csrf import CSRFProtect
 from markupsafe import Markup
@@ -20,13 +22,13 @@ from models import init_db, db
 from models.user import User
 
 
-def create_app(config_name=None):
+def create_app(config_name: str | None = None) -> Flask:
     """Factory function para crear la aplicación Flask."""
-    if config_name is None:
-        config_name = os.environ.get('FLASK_ENV', 'development')
+    env_name = config_name or os.environ.get('FLASK_ENV', 'development')
+    config_key = env_name if env_name in config_by_name else 'default'
 
     app = Flask(__name__)
-    app.config.from_object(config_by_name.get(config_name, config_by_name['default']))
+    app.config.from_object(config_by_name[config_key])
 
     # Extensiones
     init_db(app)
@@ -44,16 +46,15 @@ def create_app(config_name=None):
     login_manager.login_message_category = 'warning'
 
     @login_manager.user_loader
-    def load_user(user_id):
-        return User.query.get(int(user_id))
+    def load_user(user_id: str) -> User | None:
+        return db.session.get(User, int(user_id))
 
     csrf = CSRFProtect(app)
 
     # Inyectar contador de usuarios pendientes en todas las plantillas
     @app.context_processor
-    def inject_pending_users():
+    def inject_pending_users() -> dict[str, int]:
         try:
-            from flask_login import current_user
             if current_user.is_authenticated and current_user.is_admin:
                 count = User.query.filter_by(is_approved=False, is_active=True).count()
                 return {'pending_users_count': count}
@@ -64,7 +65,7 @@ def create_app(config_name=None):
     # Filtro Jinja2 para renderizar Markdown
     # attr_list permite ![alt](url){.center} → <img class="center">
     @app.template_filter('markdown')
-    def markdown_filter(text):
+    def markdown_filter(text: str | None) -> Markup:
         return Markup(md_lib.markdown(
             text or '',
             extensions=['fenced_code', 'tables', 'nl2br', 'attr_list']
@@ -91,14 +92,14 @@ def create_app(config_name=None):
 
     # Manejadores de error
     @app.errorhandler(403)
-    def forbidden(error):
+    def forbidden(error: object) -> ResponseReturnValue:
         if request.path.startswith('/api/'):
             return jsonify({'error': 'Forbidden', 'status_code': 403}), 403
         return render_template('error.html', error_code=403,
                                error_message='No tienes permiso para acceder a esta página'), 403
 
     @app.errorhandler(429)
-    def rate_limit_exceeded(error):
+    def rate_limit_exceeded(error: object) -> ResponseReturnValue:
         if request.path.startswith('/api/'):
             return jsonify({
                 'error': 'Too Many Requests',
@@ -108,7 +109,7 @@ def create_app(config_name=None):
         return render_template('errors/rate_limit.html'), 429
 
     @app.errorhandler(404)
-    def not_found(error):
+    def not_found(error: object) -> ResponseReturnValue:
         if request.path.startswith('/api/'):
             return jsonify({'error': 'Not Found', 'status_code': 404,
                             'timestamp': datetime.now().isoformat()}), 404
@@ -116,7 +117,7 @@ def create_app(config_name=None):
                                error_message='Página no encontrada'), 404
 
     @app.errorhandler(500)
-    def internal_error(error):
+    def internal_error(error: object) -> ResponseReturnValue:
         db.session.rollback()
         if request.path.startswith('/api/'):
             return jsonify({'error': 'Internal Server Error', 'status_code': 500,
@@ -126,7 +127,7 @@ def create_app(config_name=None):
 
     # Endpoints de sistema (compatibilidad con versión anterior)
     @app.route('/health')
-    def health():
+    def health() -> ResponseReturnValue:
         try:
             db.session.execute(db.text('SELECT 1'))
             db_status = 'healthy'
@@ -146,7 +147,7 @@ def create_app(config_name=None):
         }), 200
 
     @app.route('/health/email')
-    def health_email():
+    def health_email() -> ResponseReturnValue:
         """Comprueba configuración y, opcionalmente, login SMTP (?probe=1)."""
         from utils.mail import mail_config_status
 
@@ -174,7 +175,7 @@ def create_app(config_name=None):
         }), 200
 
     @app.route('/metrics')
-    def metrics():
+    def metrics() -> ResponseReturnValue:
         return jsonify({
             'app': {'name': app.config['APP_NAME'], 'version': app.config['APP_VERSION']},
             'system': {'python': sys.version.split()[0], 'platform': sys.platform},
@@ -182,7 +183,7 @@ def create_app(config_name=None):
         })
 
     @app.route('/info')
-    def info():
+    def info() -> ResponseReturnValue:
         import importlib.metadata
         try:
             flask_version = importlib.metadata.version('flask')
@@ -199,7 +200,7 @@ def create_app(config_name=None):
     return app
 
 
-def _seed_admin():
+def _seed_admin() -> None:
     """Crea el usuario admin por defecto si no existe."""
     if not User.query.filter_by(username='admin').first():
         admin = User.create_user(
@@ -220,4 +221,4 @@ if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5003))
     host = os.environ.get('HOST', '0.0.0.0')
     print(f"🚀 Blog CMS arrancando en http://{host}:{port}")
-    app.run(host=host, port=port, debug=app.config['DEBUG'])
+    app.run(host=host, port=port, debug=cast(bool, app.config['DEBUG']))
