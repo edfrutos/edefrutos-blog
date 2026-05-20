@@ -55,7 +55,12 @@ Plans:
   3. Reporte de `coverage.py` muestra ≥70% de cobertura en `models/` y `utils/`
   4. Desarrollador puede ejecutar `pytest --cov=models --cov=utils` y ver el umbral cumplido
   5. *(Opcional TYPE-06 Ola A)* `utils/mail.py` y `utils/wxr.py` endurecidos en Pyright (sin `executionEnvironments` relajado)
-**Plans**: TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 05-01-PLAN.md — Fixtures unit function-scoped + tests models User/Post (TEST-04)
+- [ ] 05-02-PLAN.md — Tests unitarios utils: markdown, image, rate_limit (TEST-05)
+- [ ] 05-03-PLAN.md — .coveragerc + gate ≥70% documentado en README (TEST-06)
 
 ### Phase 6: Integración y CI
 **Goal**: Flujos HTTP y email se validan automáticamente en cada PR
@@ -77,7 +82,7 @@ Plans:
 | 2. UX Features | v1.0 | 5/5 | Complete | 2026-05-20 |
 | 3. Email System | v1.0 | — | Complete | 2026-05-20 |
 | 4. Infraestructura pytest | v1.1 | 2/2 | Complete | 2026-05-20 |
-| 5. Cobertura unitaria | v1.1 | 0/TBD | Not started | - |
+| 5. Cobertura unitaria | v1.1 | 0/3 | Not started | - |
 | 6. Integración y CI | v1.1 | 0/TBD | Not started | - |
 
 ---
