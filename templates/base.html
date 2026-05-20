@@ -305,12 +305,56 @@
         .items-center { align-items: center; }
         .justify-between { justify-content: space-between; }
 
+        /* ── Post card (listado blog) ── */
+        .post-card-content {
+            display: flex;
+            gap: 32px;
+            align-items: flex-start;
+        }
+        .post-featured-image {
+            flex: 0 0 40%;
+            max-width: 40%;
+            max-height: 300px;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #f3f4f6;
+        }
+        .post-card-text {
+            flex: 1;
+            min-width: 0;
+        }
+        .post-card-placeholder {
+            flex: 0 0 40%;
+            max-width: 40%;
+            aspect-ratio: 16 / 9;
+            max-height: 300px;
+            background: #f3f4f6;
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
         /* ── Responsive ── */
         @media (max-width: 640px) {
             nav { padding: 0 16px; }
             nav .brand { font-size: 1.1em; }
             .page-wrapper { padding: 0 12px; margin-top: 20px; }
             .card { padding: 18px; }
+            .post-card-content {
+                flex-direction: column;
+            }
+            .post-featured-image,
+            .post-card-placeholder {
+                width: 100%;
+                max-width: 100%;
+                max-height: 200px;
+                flex: 0 0 auto;
+            }
         }
 
         /* ── Modal (compatibilidad) ── */
