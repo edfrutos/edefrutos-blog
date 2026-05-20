@@ -55,6 +55,6 @@
       "reportCallIssue": "none",
       "reportAttributeAccessIssue": "none",
       "reportArgumentType": "none"
-    },
+    }
   ]
 }
