@@ -28,7 +28,7 @@ Plans:
 - [x] 01-02-PLAN.md — Tipar utilities (mail, wxr, logging) con type hints completos (Wave 1)
 - [x] 01-03-PLAN.md — Tipar views simples (main, api) con ResponseReturnValue (Wave 2)
 - [x] 01-04-PLAN.md — Tipar views complejas (auth, admin) con ResponseReturnValue (Wave 2)
-- [ ] 01-05-PLAN.md — Configurar Pyright strict + CI enforcement (Wave 3)
+- [x] 01-05-PLAN.md — Configurar Pyright strict + CI enforcement (Wave 3)
 
 ### Phase 2: UX Features
 **Goal**: Blog displays featured images in listings and provides contact form
