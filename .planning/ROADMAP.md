@@ -1,0 +1,63 @@
+# Roadmap: Flask Blog CMS
+
+**Milestone:** v1.0 - Type Safety & UX Enhancements
+**Granularity:** Coarse
+**Created:** 2026-05-20
+
+## Phases
+
+- [ ] **Phase 1: Type Hints Foundation** - Establish type-safe codebase with SQLAlchemy 2.0 annotations
+- [ ] **Phase 2: UX Features** - Featured images in listings + contact form with CSRF protection
+- [ ] **Phase 3: Email System** - Gmail configuration and email queuing for contact/password reset
+
+## Phase Details
+
+### Phase 1: Type Hints Foundation
+**Goal**: Establish type-safe codebase that prevents runtime type errors
+**Depends on**: Nothing (first phase)
+**Requirements**: TYPE-01, TYPE-02, TYPE-03, TYPE-04, TYPE-05
+**Success Criteria** (what must be TRUE):
+  1. Developer can run `pyright --strict` with zero warnings
+  2. CI pipeline blocks merges with type checking errors
+  3. SQLAlchemy models surface type errors at development time (not runtime)
+  4. View functions catch incorrect return types before deployment
+**Plans**: TBD
+
+### Phase 2: UX Features
+**Goal**: Blog displays featured images in listings and provides contact form
+**Depends on**: Phase 1
+**Requirements**: IMG-01, IMG-02, IMG-03, IMG-04, IMG-05, CONT-01, CONT-02, CONT-03, CONT-04, CONT-05, CONT-06
+**Success Criteria** (what must be TRUE):
+  1. User sees featured image (first from content) in blog listing with image left (40%), text right (60%)
+  2. User experiences fast image loading with lazy loading and <200KB optimization
+  3. User sees appropriate fallback when post has no images
+  4. User can fill contact form with 3-4 fields and receive confirmation
+  5. User cannot submit form from external sites (CSRF protection active)
+  6. Contact form validates email format and blocks spam with honeypot + rate limiting
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 3: Email System
+**Goal**: Reliable email delivery for contact messages and password recovery
+**Depends on**: Phase 2
+**Requirements**: EMAIL-01, EMAIL-02, EMAIL-03, EMAIL-04, EMAIL-05, EMAIL-06
+**Success Criteria** (what must be TRUE):
+  1. Admin receives contact form emails in Gmail inbox
+  2. User can recover forgotten password via email link
+  3. User experiences immediate form submission (email queued, doesn't block request)
+  4. Admin can verify email system health via dedicated endpoint
+  5. Email errors are logged properly (no silent failures)
+  6. Gmail App Password is properly configured in .env with clear documentation
+**Plans**: TBD
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Type Hints Foundation | 0/0 | Not started | - |
+| 2. UX Features | 0/0 | Not started | - |
+| 3. Email System | 0/0 | Not started | - |
+
+---
+*Roadmap created: 2026-05-20*
+*Last updated: 2026-05-20 after initialization*
