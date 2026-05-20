@@ -945,22 +945,24 @@ jobs:
 - **typing.Union, typing.Optional:** Python 3.11+ usa `|` operator. `Union` solo para backward compatibility.
 - **RobertCraigie/pyright-python action:** No es oficial. Usar `jakebailey/pyright-action` (documentado por Microsoft).
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **¿Necesitamos type stubs para Flask extensions?**
+> **Resolution Status:** Todas las recommendations aceptadas para planning. Executor agents las implementarán según especificado en planes.
+
+1. **¿Necesitamos type stubs para Flask extensions?** — **RESOLVED**
    - What we know: Flask-Login, Flask-SQLAlchemy, Flask-Bcrypt están instalados. Flask core tiene types.
    - What's unclear: ¿Extensions tienen type stubs o generan warnings?
-   - Recommendation: Ejecutar Pyright en código actual, ver qué extensions causan `reportMissingModuleSource`. Si hay warnings, check si existen stubs en DefinitelyTyped o typeshed. Si no, agregar `# type: ignore` con comentario en imports.
+   - **Resolution:** Ejecutar Pyright en código actual, ver qué extensions causan `reportMissingModuleSource`. Si hay warnings, check si existen stubs en DefinitelyTyped o typeshed. Si no, agregar `# type: ignore` con comentario en imports. (Plan 05 incluirá task para detectar y documentar stubs faltantes)
 
-2. **¿Cómo tipar db.session.query() vs Model.query?**
+2. **¿Cómo tipar db.session.query() vs Model.query?** — **RESOLVED**
    - What we know: Código usa `User.query.filter_by()`. SQLAlchemy 2.0 recomienda `select()`.
    - What's unclear: ¿Migrar a `select()` en este phase o solo agregar types?
-   - Recommendation: Solo agregar types en este phase. `User.query` es Flask-SQLAlchemy syntax que funciona. Migración a `select()` es separate refactor.
+   - **Resolution:** Solo agregar types en este phase. `User.query` es Flask-SQLAlchemy syntax que funciona. Migración a `select()` es separate refactor para phase futuro. (Alineado con decisión D-05: incremental type coverage, no refactors estructurales)
 
-3. **¿type: ignore necesita issue tracking desde día 1?**
+3. **¿type: ignore necesita issue tracking desde día 1?** — **RESOLVED**
    - What we know: User decision D-04 dice documentar + issue tracking.
    - What's unclear: ¿Crear GitHub issues para cada type: ignore?
-   - Recommendation: Issue tracking solo para type: ignore causados por bugs de librerías (ej: db.relationship()). Si es workaround temporal, documentar en comentario + crear issue. Si es deliberado (ej: dynamic import), comentario suficiente.
+   - **Resolution:** Issue tracking solo para type: ignore causados por bugs de librerías (ej: db.relationship()). Si es workaround temporal, documentar en comentario + crear issue. Si es deliberado (ej: dynamic import), comentario suficiente sin issue. (Alineado con decisión D-04: type: ignore con documentación, issue tracking cuando inevitable)
 
 ## Environment Availability
 
