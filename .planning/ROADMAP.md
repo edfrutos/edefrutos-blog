@@ -21,7 +21,14 @@
   2. CI pipeline blocks merges with type checking errors
   3. SQLAlchemy models surface type errors at development time (not runtime)
   4. View functions catch incorrect return types before deployment
-**Plans**: TBD
+**Plans**: 5 plans in 3 waves
+
+Plans:
+- [ ] 01-01-PLAN.md — Tipar User y Post models con SQLAlchemy 2.0 Mapped[] (Wave 1)
+- [ ] 01-02-PLAN.md — Tipar utilities (mail, wxr, logging) con type hints completos (Wave 1)
+- [ ] 01-03-PLAN.md — Tipar views simples (main, api) con ResponseReturnValue (Wave 2)
+- [ ] 01-04-PLAN.md — Tipar views complejas (auth, admin) con ResponseReturnValue (Wave 2)
+- [ ] 01-05-PLAN.md — Configurar Pyright strict + CI enforcement (Wave 3)
 
 ### Phase 2: UX Features
 **Goal**: Blog displays featured images in listings and provides contact form
@@ -54,10 +61,10 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Type Hints Foundation | 0/0 | Not started | - |
+| 1. Type Hints Foundation | 0/5 | Ready to execute | - |
 | 2. UX Features | 0/0 | Not started | - |
 | 3. Email System | 0/0 | Not started | - |
 
 ---
 *Roadmap created: 2026-05-20*
-*Last updated: 2026-05-20 after initialization*
+*Last updated: 2026-05-20 after Phase 1 planning*
