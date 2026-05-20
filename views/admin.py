@@ -9,6 +9,7 @@ from flask.typing import ResponseReturnValue
 from models import db
 from models.post import Post
 from models.user import User
+from utils.image_helpers import optimize_image_bytes_for_upload
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -329,14 +330,28 @@ def upload_image() -> ResponseReturnValue:
         img = Image.open(file)
         img.verify()
         file.seek(0)
+        raw_bytes = file.read()
     except Exception:
         return jsonify({'error': 'El fichero no es una imagen válida'}), 400
 
-    # Guardar con nombre único
-    filename = f"{uuid.uuid4().hex}.{ext}"
+    max_optimized = current_app.config.get('UPLOAD_OPTIMIZED_MAX_BYTES', 200_000)
+    try:
+        optimized = optimize_image_bytes_for_upload(raw_bytes, max_bytes=max_optimized)
+    except Exception as e:
+        current_app.logger.error(f'Error optimizando imagen: {e}')
+        return jsonify({'error': 'No se pudo procesar la imagen'}), 400
+
+    if len(optimized) > max_optimized:
+        current_app.logger.warning(
+            f'Imagen optimizada supera {max_optimized} bytes ({len(optimized)} bytes)'
+        )
+
+    filename = f"{uuid.uuid4().hex}.jpg"
     upload_folder = current_app.config['UPLOAD_FOLDER']
     os.makedirs(upload_folder, exist_ok=True)
-    file.save(os.path.join(upload_folder, filename))
+    filepath = os.path.join(upload_folder, filename)
+    with open(filepath, 'wb') as out:
+        out.write(optimized)
 
     # EasyMDE espera: { "data": { "filePath": "<url>" } }
     url = url_for('static', filename=f'uploads/{filename}')
