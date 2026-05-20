@@ -1,7 +1,7 @@
 ---
 phase: 2
 slug: ux-features
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: 2026-05-20
@@ -43,39 +43,45 @@ Valores declarados (múltiplos de 4 salvo excepciones documentadas):
 | 2xl | 48px | Padding vertical empty state contacto (si aplica) |
 | 3xl | 64px | No usar en esta fase |
 
-**Excepciones (mantener coherencia con código existente):**
+**Excepciones (legado en `base.html` — no redefinir en estilos nuevos de fase):**
 
 | Valor | Uso | Razón |
 |-------|-----|-------|
 | 20px | Margen inferior entre cards en listado (`margin-bottom: 20px`) | Patrón actual en `blog.html` — no refactorizar en esta fase |
-| 28px | Padding interno `.card` | Valor establecido en `base.html` |
-| 30px | `.page-wrapper` margin-top | Layout global existente |
-| 44px min | Área táctil botones `.btn` (padding 10px×22px + línea ~14px) | WCAG target size — ya cumplido por `.btn` |
+| 28px | Padding interno `.card` desktop | Valor establecido en `base.html` |
+| 44px min | Área táctil botones `.btn` | WCAG target size — ya cumplido por `.btn` |
+
+**Valores de fase (solo múltiplos de 4):** gap card 32px, padding móvil card 16px, margin-top página 32px si se ajusta wrapper.
 
 ---
 
 ## Typography
 
-Base del documento: 16px (`1em`). Máximo 2 pesos en nuevos estilos: **400** (regular) y **600** (semibold). Pesos 500/700 existentes en navbar y brand — no introducir pesos nuevos.
+Base del documento: 16px (`1em`). **Solo 4 tamaños en estilos nuevos de fase.** **Solo 2 pesos en estilos nuevos:** **400** (regular) y **600** (semibold). Pesos 500/700 en navbar y brand son legado de `base.html` — no usarlos en contacto, cards ni placeholder.
 
-| Role | Size | Weight | Line Height |
-|------|------|--------|-------------|
-| Body | 16px (0.95em–1em) | 400 | 1.5 (body global 1.7 — no reducir en párrafos largos) |
-| Label | 14px (0.9em) | 500 | 1.4 |
-| Heading | 20px (1.25em card title) / 29px (1.8em page h1) | 600 | 1.2 |
-| Display | 28px (1.75em redondeado desde 1.8em) | 600 | 1.2 |
+| Role | Size | Weight | Line Height | Uso |
+|------|------|--------|-------------|-----|
+| Meta | 14px | 400 | 1.4 | Labels, metadatos, `.text-error`, placeholder «Sin imagen» |
+| Body | 16px | 400 | 1.5 | Párrafos intro, inputs, textarea, flash messages |
+| Heading | 20px | 600 | 1.2 | H2 título post en card |
+| Display | 28px | 600 | 1.2 | H1 página (`Artículos`, `Contacto`) |
 
-**Jerarquía por superficie:**
+**Jerarquía por superficie (4 tamaños, 2 pesos):**
 
 | Elemento | Especificación |
 |----------|----------------|
-| H1 página (`Artículos`, `Contacto`) | 28px, weight 600, color `var(--dark)` |
-| H2 título post en card | 20px, weight 600, color `var(--dark)` |
-| Resumen / metadatos | 14px, color `var(--text-light)` via `.text-muted` |
-| Labels formulario | 14px, weight 500, color `var(--dark)` — reutilizar `label` en `base.html` |
-| Inputs / textarea | 15px → normalizar a **16px** en `contact.html` si se añade clase; por defecto 0.95em (~15px) aceptable |
-| Botones | 14px (0.9em), weight 500 |
-| Flash messages | 15px (0.95em) |
+| H1 página (`Artículos`, `Contacto`) | Display: 28px, weight 600, color `var(--dark)` |
+| H2 título post en card | Heading: 20px, weight 600, color `var(--dark)` |
+| Resumen / metadatos / labels | Meta: 14px, weight 400; metadatos con `var(--text-light)` |
+| Inputs / textarea / intro / flash | Body: 16px, weight 400 |
+| Botón submit contacto | Body: 16px, weight 600 (hereda `.btn`; no añadir weight 500) |
+
+**Punto focal por pantalla:**
+
+| Pantalla | Focal point |
+|----------|-------------|
+| Blog listado | Imagen 40% + H2 título (primera card visible) |
+| Contacto | H1 «Contacto» + botón «Enviar mensaje» |
 
 ---
 
@@ -293,7 +299,7 @@ Reutilizar `.flash.success` / `.flash.error` existentes. Categoría `success` tr
 | Breakpoint | Comportamiento |
 |------------|----------------|
 | `> 640px` | Post card horizontal 40/60; nav padding 40px |
-| `≤ 640px` | Post card vertical; `.card` padding 18px; nav padding 16px |
+| `≤ 640px` | Post card vertical; `.card` padding 16px (token `md`); nav padding 16px |
 
 Alinear con `@media (max-width: 640px)` existente en `base.html` — **no introducir breakpoint nuevo**.
 
@@ -329,14 +335,14 @@ Alinear con `@media (max-width: 640px)` existente en `base.html` — **no introd
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-05-20 (revision 1 — typography/spacing fixes)
 
 ---
 
