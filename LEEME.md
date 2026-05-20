@@ -75,6 +75,8 @@ docker build -t mi-flask-app .
 
 ## 🌐 Cómo usar la aplicación
 
+Puerto local por defecto: **5003** (`PORT` y `FLASK_RUN_PORT` en `.env`). Con `flask run` sin `FLASK_RUN_PORT`, Flask usa 5000 — ver README sección *Puerto de desarrollo*.
+
 Una vez que la aplicación esté ejecutándose, puedes acceder a:
 
 ### 🏠 Páginas Web (para usuarios normales)

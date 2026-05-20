@@ -123,7 +123,10 @@ SECRET_KEY=<genera-una-clave-segura>
 DATABASE_URL=sqlite:///app.db
 HOST=0.0.0.0
 PORT=5003
+FLASK_RUN_PORT=5003
 ```
+
+> **Puerto 5003:** es el puerto estándar del proyecto (README, Docker, enlaces en emails). Define `PORT` y `FLASK_RUN_PORT` para que `python app.py` y `flask run` escuchen en el mismo puerto. Ver [Puerto de desarrollo](#puerto-de-desarrollo-5003).
 
 ### 2. Generar la SECRET\_KEY
 
@@ -259,6 +262,14 @@ python app.py
 ```
 
 La aplicación estará disponible en `http://localhost:5003`.
+
+Alternativa con el CLI de Flask (mismo puerto si `.env` incluye `FLASK_RUN_PORT=5003`):
+
+```bash
+source .venv/bin/activate
+flask run
+# o explícito: flask run --port 5003
+```
 
 La base de datos SQLite (`instance/app.db`) se crea automáticamente en el primer arranque junto con un usuario `admin` con contraseña `admin123`.
 
@@ -609,8 +620,9 @@ docker run -d -p 5003:5000 --name flask-blog edefrutos/edefrutos-blog:latest
 | `FLASK_DEBUG` | `False` | Activar modo debug |
 | `SECRET_KEY` | *(inseguro)* | **Cambiar siempre en producción** |
 | `DATABASE_URL` | `sqlite:///app.db` | URL de conexión a la base de datos |
-| `HOST` | `0.0.0.0` | Interfaz de escucha |
-| `PORT` | `5000` | Puerto interno (Gunicorn) |
+| `HOST` | `0.0.0.0` | Interfaz de escucha (`python app.py`, `flask run --host`) |
+| `PORT` | `5003` en `app.py` | Puerto con `python app.py` (fallback en código si no está en `.env`) |
+| `FLASK_RUN_PORT` | `5000` (Flask CLI) | Puerto con `flask run`; **pon `5003` en `.env`** para alinearlo con el resto del proyecto |
 | `MAIL_SERVER` | `smtp.gmail.com` | Servidor SMTP |
 | `MAIL_PORT` | `587` | Puerto SMTP |
 | `MAIL_USERNAME` | — | Cuenta de Gmail |
@@ -674,14 +686,33 @@ DATABASE_URL=sqlite:///app.db
 3. Asegúrate de que la verificación en dos pasos está activa en tu cuenta Google
 4. Revisa los logs del servidor para ver el error exacto
 
+### Puerto de desarrollo (5003)
+
+El proyecto usa **5003** como puerto local por defecto (documentación, `run_flask.sh`, mapeo Docker `-p 5003:5000`, enlaces en emails de reset, etc.).
+
+| Comando | Variable que lee | Sin configurar escucha en… |
+|---|---|---|
+| `python app.py` | `PORT` (fallback `5003` en `app.py`) | 5003 |
+| `flask run` | `FLASK_RUN_PORT` (no usa `PORT`) | **5000** |
+
+Para evitar confusiones, define **ambas** en `.env`:
+
+```dotenv
+PORT=5003
+FLASK_RUN_PORT=5003
+```
+
+En producción/Docker, Gunicorn suele escuchar en **5000** dentro del contenedor; el host publica **5003** (`-p 5003:5000`).
+
 ### Puerto 5003 ocupado
 
 ```bash
 # Ver qué proceso usa el puerto
 lsof -i :5003
 
-# Cambiar el puerto en .env
+# Cambiar el puerto en .env (actualiza las dos variables)
 PORT=5004
+FLASK_RUN_PORT=5004
 ```
 
 ### Permisos en los scripts de shell
