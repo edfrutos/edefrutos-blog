@@ -2,8 +2,8 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Testing & Quality Foundation
-status: phase_complete
-last_updated: "2026-05-20T23:30:00Z"
+status: ready_to_execute
+last_updated: "2026-05-20T24:00:00Z"
 last_activity: 2026-05-20
 progress:
   total_phases: 3
@@ -23,19 +23,19 @@ See: `.planning/PROJECT.md`
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** Phase 5 — Cobertura unitaria
+**Current focus:** Phase 5 — Cobertura unitaria (planes listos)
 
 ## Current Position
 
 Phase: 5 of 6 (Cobertura unitaria)
-Plan: —
-**Status:** Ready to plan
+Plan: 05-01 (pendiente ejecución)
+**Status:** Ready to execute
 
 ```
-Progress: [███░░░░░░░] 1/3 fases v1.1
+Progress: [███░░░░░░░] 1/3 fases v1.1 — Fase 5: 0/3 planes
 ```
 
-**What's next:** `/gsd-plan-phase 5`
+**What's next:** `/gsd-execute-phase 5`
 
 ## Performance Metrics
 
@@ -48,7 +48,7 @@ Progress: [███░░░░░░░] 1/3 fases v1.1
 | Phase | Plans | Status |
 |-------|-------|--------|
 | 4. Infraestructura pytest | 2/2 | Complete |
-| 5. Cobertura unitaria | 0/TBD | Not started |
+| 5. Cobertura unitaria | 0/3 | Ready to execute |
 | 6. Integración y CI | 0/TBD | Not started |
 
 ## Accumulated Context
@@ -71,7 +71,7 @@ Progress: [███░░░░░░░] 1/3 fases v1.1
 
 ## Session Continuity
 
-**Resume command:** `/gsd-plan-phase 5`
+**Resume command:** `/gsd-execute-phase 5`
 
 ---
 *Previous milestone v1.0 archived in `.planning/milestones/`*
