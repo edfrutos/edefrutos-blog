@@ -85,16 +85,16 @@ Excluido: `migrations/`, `instance/`, `.venv/`.
 
 Objetivo: eliminar `executionEnvironments` relajados y añadir `views/` + `utils/mail.py` + `utils/wxr.py` a `strict[]` sin errores.
 
-### Ola A — `utils/` (antes o en paralelo con fase 5)
+### Ola A — `utils/` ✅ Completada (fase 7, 2026-05-20)
 
-| Archivo | Prioridad | Acciones típicas |
-|---------|-----------|------------------|
-| `utils/mail.py` | Alta | Tipar `enqueue_message`, `mail_config_status`, stub/cast `Flask._get_current_object` |
-| `utils/wxr.py` | Media | Tipar estructuras XML o `TypedDict` para export WXR |
-| `utils/rate_limit.py` | Baja | Ya pequeño; subir a strict en la misma ola |
-| `utils/markdown_helpers.py` | Baja | Anotar retornos `str \| None` |
+| Archivo | Estado |
+|---------|--------|
+| `utils/rate_limit.py` | ✅ `strict[]` |
+| `utils/markdown_helpers.py` | ✅ `strict[]` |
+| `utils/mail.py` | ✅ `strict[]` — helpers `_flask_app`, `_cfg_str` |
+| `utils/wxr.py` | ✅ `strict[]` — `list[Post]`, `lines: list[str]` |
 
-**Criterio de salida:** quitar bloque `executionEnvironments` de `utils/`; añadir cada archivo a `strict[]` cuando pase `pyright` aislado.
+**Criterio de salida:** cumplido — bloque `executionEnvironments` de `utils/` eliminado.
 
 ### Ola B — `views/` (fase 5–6 o fase decimal 5.1)
 
@@ -140,7 +140,7 @@ pyright views/auth.py
 | ID | Descripción | Milestone | Estado |
 |----|-------------|-----------|--------|
 | TYPE-05 | CI type check sin errores | v1.0 | ✅ Cumplido (config por capas) |
-| TYPE-06 | Strict completo en `views/` + `utils/` sin relajaciones | v1.1+ | ⏳ Pendiente |
+| TYPE-06 | Strict completo en `views/` + `utils/` sin relajaciones | v1.2 | ⏳ utils ✅; views pendiente (fase 8) |
 
 Ver también: `.planning/REQUIREMENTS.md` (sección Type Safety debt), `.planning/STATE.md` (Key Decisions).
 
