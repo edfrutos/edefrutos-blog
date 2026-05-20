@@ -3,6 +3,7 @@ Generador de ficheros WXR (WordPress eXtended RSS 1.2).
 Compatible con el importador nativo de WordPress (Herramientas → Importar → WordPress).
 """
 from datetime import datetime, timezone
+from typing import Any
 import markdown as md_lib
 from xml.etree.ElementTree import Element, SubElement, tostring
 import xml.etree.ElementTree as ET
@@ -50,7 +51,7 @@ def _md_to_html(text: str) -> str:
     )
 
 
-def generate_wxr(posts: list[any], site_url: str = 'https://example.com',
+def generate_wxr(posts: list[Any], site_url: str = 'https://example.com',
                  site_title: str = 'Blog exportado') -> bytes:
     """
     Genera el XML WXR a partir de una lista de objetos Post.
