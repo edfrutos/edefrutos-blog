@@ -33,7 +33,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 - [ ] TYPE-06 — `utils/mail.py` y `utils/wxr.py` strict sin relajación
 - [ ] TYPE-07 — Resto `utils/` en strict; bloque relajado eliminado
-- [ ] TYPE-08 — `views/` completo en strict
+- [x] TYPE-08 — `views/` completo en strict
 - [ ] TYPE-09 — `pyrightconfig` sin relajaciones; CI 0 errores
 
 ### Deferred (post-v1.2)

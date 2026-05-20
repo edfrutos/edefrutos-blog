@@ -10,7 +10,7 @@
 
 - [x] **TYPE-06**: `utils/mail.py` y `utils/wxr.py` pasan `pyright` en modo strict (sin depender del bloque relajado de `utils/` en `executionEnvironments`)
 - [x] **TYPE-07**: `utils/rate_limit.py` y `utils/markdown_helpers.py` añadidos a `strict[]`; bloque `executionEnvironments` de `utils/` eliminado
-- [ ] **TYPE-08**: Módulos `views/auth.py`, `views/admin.py`, `views/main.py`, `views/api.py` pasan `pyright` strict; bloque relajado de `views/` eliminado
+- [x] **TYPE-08**: Módulos `views/auth.py`, `views/admin.py`, `views/main.py`, `views/api.py` pasan `pyright` strict; bloque relajado de `views/` eliminado
 - [ ] **TYPE-09**: `pyrightconfig.json` sin `executionEnvironments` relajados; `pyright` local y workflow **Type Checking** reportan 0 errores
 
 ## v2 Requirements (deferred)
@@ -42,7 +42,7 @@
 |-------------|-------|--------|
 | TYPE-06 | Phase 7 | Complete |
 | TYPE-07 | Phase 7 | Complete |
-| TYPE-08 | Phase 8 | Pending |
+| TYPE-08 | Phase 8 | Complete |
 | TYPE-09 | Phase 9 | Pending |
 
 **Coverage:**

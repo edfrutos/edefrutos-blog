@@ -20,7 +20,7 @@ Ver `.planning/milestones/v1.0-ROADMAP.md` y `v1.1-ROADMAP.md`.
 **Milestone Goal:** Pyright strict en `views/` y `utils/` sin relajaciones; CI Type Checking a 0 errores.
 
 - [x] **Phase 7: Utils strict (Ola A)** — mail, wxr y utilidades restantes (3 planes) — completed 2026-05-20
-- [ ] **Phase 8: Views strict (Ola B)** — auth, admin, main, api
+- [x] **Phase 8: Views strict (Ola B)** — auth, admin, main, api — completed 2026-05-20
 - [ ] **Phase 9: Config y verificación CI (Ola C)** — quitar executionEnvironments y validar
 
 ## Phase Details
@@ -52,7 +52,13 @@ Plans:
   2. Formularios WTForms, uploads y respuestas JSON tienen tipos explícitos o narrowing verificable
   3. Stubs en `typings/` ampliados solo si Pyright lo exige (Flask/WTF/FileStorage)
   4. Suite pytest (`tests/`) sigue pasando con gate de cobertura ≥70%
-**Plans:** TBD (`/gsd-plan-phase 8`)
+**Plans:** 4 plans (ejecutados 2026-05-20)
+
+Plans:
+- [x] 08-01 — api.py + main.py + stub flask_wtf
+- [x] 08-02 — admin.py (cast User, helpers config)
+- [x] 08-03 — auth.py (cast queries y current_user)
+- [x] 08-04 — strict[] views + eliminar executionEnvironments views
 
 **Reference:** `.planning/intel/PYRIGHT-ROLLOUT.md` — Ola B
 
