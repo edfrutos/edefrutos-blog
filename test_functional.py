@@ -20,6 +20,13 @@ def check(label, condition, detail=''):
 
 with app.test_client() as c:
 
+    # ── 0. Cleanup avatars de tests anteriores ─────────────────────────────
+    avatars_dir = 'static/uploads/avatars'
+    if os.path.exists(avatars_dir):
+        for f in os.listdir(avatars_dir):
+            if f != '.gitkeep':
+                os.remove(os.path.join(avatars_dir, f))
+
     # ── 1. Login (sin follow_redirects para que la cookie se establezca) ───
     r = c.post('/auth/login', data={'username':'admin','password':'34Maf15si'})
     check("Login admin → 302", r.status_code == 302, str(r.status_code))
