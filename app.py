@@ -12,6 +12,7 @@ from flask_login import LoginManager
 from flask_cors import CORS
 from flask_migrate import Migrate
 from flask_mail import Mail
+from flask_wtf.csrf import CSRFProtect
 from markupsafe import Markup
 
 from config.config import config_by_name
@@ -46,6 +47,8 @@ def create_app(config_name=None):
     def load_user(user_id):
         return User.query.get(int(user_id))
 
+    csrf = CSRFProtect(app)
+
     # Inyectar contador de usuarios pendientes en todas las plantillas
     @app.context_processor
     def inject_pending_users():
@@ -72,6 +75,9 @@ def create_app(config_name=None):
     from views.api import api_bp
     from views.auth import auth_bp
     from views.admin import admin_bp
+
+    # API JSON/CORS: endpoints programáticos sin formularios HTML del CMS
+    csrf.exempt(api_bp)
 
     app.register_blueprint(main_bp)
     app.register_blueprint(api_bp, url_prefix='/api')

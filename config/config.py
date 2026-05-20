@@ -43,6 +43,7 @@ class DevelopmentConfig(Config):
     DEBUG = True
     TESTING = False
     LOG_LEVEL = 'DEBUG'
+    WTF_CSRF_SSL_STRICT = False
 
 class ProductionConfig(Config):
     """Configuración de producción"""
