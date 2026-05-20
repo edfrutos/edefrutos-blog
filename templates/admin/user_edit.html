@@ -60,6 +60,7 @@
     <!-- Formulario de edición -->
     <div class="card">
         <form method="POST">
+            {{ csrf_token() }}
 
             <h2 style="font-size: 1.05em; color: var(--dark); margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
                 Datos de la cuenta

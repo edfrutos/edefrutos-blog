@@ -52,6 +52,7 @@
     <div class="flex gap-2">
         <a href="{{ url_for('admin.post_edit', post_id=post.id) }}" class="btn btn-primary btn-sm">Editar</a>
         <form method="POST" action="{{ url_for('admin.post_toggle', post_id=post.id) }}" style="display:inline;">
+            {{ csrf_token() }}
             <button type="submit" class="btn btn-warning btn-sm">
                 {{ 'Despublicar' if post.is_published else 'Publicar' }}
             </button>
