@@ -71,7 +71,7 @@ completed: 2026-05-20
 2. **Task 2: Tokens CSRF en todos los formularios POST HTML** — `c3e3c5a` (feat)
 3. **Task 3: EasyMDE upload — meta CSRF y cabecera X-CSRFToken** — `1c821d8` (feat)
 
-**Metadatos del plan:** pendiente (commit docs tras este archivo)
+**Metadatos del plan:** `09b1fd6` (docs: complete plan)
 
 ## Archivos creados/modificados
 
