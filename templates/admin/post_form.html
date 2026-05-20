@@ -4,6 +4,8 @@
 
 {% block content %}
 
+<meta name="csrf-token" content="{{ csrf_token() }}">
+
 <!-- EasyMDE — CSS -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
 <!-- Font Awesome para los iconos de la barra de herramientas -->
@@ -114,6 +116,7 @@
 </div>
 
 <form method="POST" id="postForm">
+    {{ csrf_token() }}
     <div class="card" style="margin-bottom: 20px;">
         <div class="form-group">
             <label for="title">Título *</label>
@@ -334,6 +337,9 @@ function uploadImage() {
             method: 'POST',
             body: formData,
             credentials: 'same-origin',
+            headers: {
+                'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content,
+            },
         })
         .then(r => r.json())
         .then(data => {
