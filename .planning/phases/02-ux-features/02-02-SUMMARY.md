@@ -65,7 +65,7 @@ completed: 2026-05-20
 1. **Task 1: Helper extract_first_markdown_image_url** — `eb4c91b` (feat)
 2. **Task 2: Post — columna manual + propiedad + to_dict + migración** — `143389b` (feat)
 
-**Metadatos del plan:** *(pendiente commit docs)*
+**Metadatos del plan:** `4634795` (docs: complete plan)
 
 ## Archivos creados/modificados
 
