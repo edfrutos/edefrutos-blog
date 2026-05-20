@@ -49,7 +49,7 @@ Plans:
 Plans:
 - [x] 02-01-PLAN.md — Flask-WTF CSRF global, tokens en formularios POST y EasyMDE upload (Wave 1)
 - [x] 02-02-PLAN.md — Post `featured_image_url` + helper Markdown + migración IMG-01 (Wave 1)
-- [ ] 02-03-PLAN.md — Listado blog layout UI-SPEC 40/60, lazy, placeholder (Wave 2)
+- [x] 02-03-PLAN.md — Listado blog layout UI-SPEC 40/60, lazy, placeholder (Wave 2)
 - [ ] 02-04-PLAN.md — Optimización Pillow uploads ≤200KB IMG-04 (Wave 2)
 - [ ] 02-05-PLAN.md — Formulario `/contacto`, rate limit, mail async, navbar, 429 (Wave 3)
 

@@ -18,10 +18,10 @@ Requirements para este milestone. Cada uno mapea a fases del roadmap.
 ### Featured Images
 
 - [x] **IMG-01**: Sistema extrae primera imagen del contenido Markdown automáticamente
-- [ ] **IMG-02**: Listado de blog muestra imagen destacada a la izquierda (si existe)
-- [ ] **IMG-03**: Layout: imagen izquierda (40%), título y resumen derecha (60%)
-- [ ] **IMG-04**: Imágenes optimizadas <200KB con lazy loading
-- [ ] **IMG-05**: Fallback visual apropiado cuando post no tiene imágenes
+- [x] **IMG-02**: Listado de blog muestra imagen destacada a la izquierda (si existe)
+- [x] **IMG-03**: Layout: imagen izquierda (40%), título y resumen derecha (60%)
+- [x] **IMG-04**: Imágenes optimizadas <200KB con lazy loading
+- [x] **IMG-05**: Fallback visual apropiado cuando post no tiene imágenes
 
 ### Contact Form
 
@@ -100,10 +100,10 @@ Cuáles fases cubren cuáles requirements. Actualizado durante creación de road
 | TYPE-04 | Phase 1 | Pending |
 | TYPE-05 | Phase 1 | Pending |
 | IMG-01 | Phase 2 | Complete |
-| IMG-02 | Phase 2 | Pending |
-| IMG-03 | Phase 2 | Pending |
-| IMG-04 | Phase 2 | Pending |
-| IMG-05 | Phase 2 | Pending |
+| IMG-02 | Phase 2 | Complete |
+| IMG-03 | Phase 2 | Complete |
+| IMG-04 | Phase 2 | Complete |
+| IMG-05 | Phase 2 | Complete |
 | CONT-01 | Phase 2 | Pending |
 | CONT-02 | Phase 2 | Pending |
 | CONT-03 | Phase 2 | Complete |
