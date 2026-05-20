@@ -197,6 +197,37 @@ Si Pyright reporta errors:
 - **Flask `ResponseReturnValue`** — Type-safe view returns
 - **Pipe operator `|`** — Python 3.11+ syntax para unions
 
+---
+
+## Tests (pytest)
+
+La batería funcional vive en `tests/integration/test_functional.py` (31 comprobaciones HTTP, paridad con el script histórico). Usa `create_app('testing')` (SQLite en memoria, CSRF desactivado) y el usuario seed `admin` / contraseña documentada en `tests/conftest.py`.
+
+### Ejecutar
+
+```bash
+.venv/bin/pip install -r requirements.txt
+.venv/bin/pytest -v
+```
+
+Solo integración:
+
+```bash
+.venv/bin/pytest tests/integration/test_functional.py -v
+```
+
+### Compatibilidad
+
+`python test_functional.py` sigue funcionando pero está **deprecado**: redirige a pytest con un aviso.
+
+### Estructura
+
+- `tests/conftest.py` — fixtures `app`, `client`, `admin_user`, `logged_in_client`
+- `tests/integration/` — flujos HTTP end-to-end
+- `pytest.ini` — `testpaths = tests`
+
+Cobertura (`pytest --cov`) y CI en PRs llegan en las fases 5–6 del milestone v1.1.
+
 Ver `.planning/phases/01-type-hints-foundation/01-CONTEXT.md` para más detalles.
 
 ---
@@ -418,7 +449,12 @@ edefrutos-blog/
 │   └── uploads/            # Imágenes subidas desde el editor
 │       └── avatars/        # Fotos de perfil de usuarios
 │
-├── test_functional.py      # Batería de 29 tests funcionales automatizados
+├── pytest.ini              # Configuración pytest
+├── tests/
+│   ├── conftest.py         # Fixtures compartidas (app testing, admin, cliente logueado)
+│   └── integration/
+│       └── test_functional.py  # Batería E2E (31 checks)
+├── test_functional.py      # Wrapper deprecado → pytest
 │
 └── templates/
     ├── base.html           # Layout base con navbar, avatar y flash messages

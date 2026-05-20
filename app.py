@@ -201,7 +201,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
 
 def _seed_admin() -> None:
-    """Crea el usuario admin por defecto si no existe."""
+    """Crea el usuario admin por defecto si no existe (aprobado y activo para dev y tests)."""
     if not User.query.filter_by(username='admin').first():
         admin = User.create_user(
             username='admin',
@@ -209,6 +209,8 @@ def _seed_admin() -> None:
             password='admin123',
             first_name='Admin',
             is_admin=True,
+            is_approved=True,
+            is_active=True,
         )
         db.session.add(admin)
         db.session.commit()
