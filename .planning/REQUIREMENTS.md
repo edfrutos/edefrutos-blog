@@ -10,7 +10,7 @@
 
 - [x] **TEST-01**: Proyecto usa pytest con `tests/` (unit + integration), `conftest.py` y fixtures reutilizables
 - [x] **TEST-02**: Suite funcional existente migrada o integrada sin perder cobertura actual (31 checks)
-- [ ] **TEST-03**: CI ejecuta pytest en cada PR (GitHub Actions)
+- [x] **TEST-03**: CI ejecuta pytest en cada PR (GitHub Actions)
 
 ### Unit Coverage
 
@@ -20,9 +20,9 @@
 
 ### Integration Tests
 
-- [ ] **TEST-07**: Flujos HTTP con `app.test_client()`: login, CSRF en POST, contacto (mock mail)
-- [ ] **TEST-08**: Email: mock SMTP o `mail.capture` — verificar enqueue sin envío real
-- [ ] **TEST-09**: Health endpoints (`/health`, `/health/email`) con configuración válida e inválida
+- [x] **TEST-07**: Flujos HTTP con `app.test_client()`: login, CSRF en POST, contacto (mock mail)
+- [x] **TEST-08**: Email: mock SMTP o `mail.capture` — verificar enqueue sin envío real
+- [x] **TEST-09**: Health endpoints (`/health`, `/health/email`) con configuración válida e inválida
 
 ## Type Safety debt (v1.0 carry-over → v1.1+)
 
@@ -56,13 +56,13 @@ Cumplido en CI (TYPE-05), pendiente de endurecimiento estricto en capas web:
 |-------------|-------|--------|
 | TEST-01 | Phase 4 | Complete |
 | TEST-02 | Phase 4 | Complete |
-| TEST-03 | Phase 6 | Pending |
+| TEST-03 | Phase 6 | Complete |
 | TEST-04 | Phase 5 | Complete |
 | TEST-05 | Phase 5 | Complete |
 | TEST-06 | Phase 5 | Complete |
-| TEST-07 | Phase 6 | Pending |
-| TEST-08 | Phase 6 | Pending |
-| TEST-09 | Phase 6 | Pending |
+| TEST-07 | Phase 6 | Complete |
+| TEST-08 | Phase 6 | Complete |
+| TEST-09 | Phase 6 | Complete |
 | TYPE-06 | Phase 5–6 (o decimal) | Pending |
 
 **Coverage:**

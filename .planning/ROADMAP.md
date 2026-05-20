@@ -75,9 +75,9 @@ Plans:
 **Plans:** 3 plans
 
 Plans:
-- [ ] 06-01-PLAN.md — conftest CSRF + tests login/CSRF (TEST-07)
-- [ ] 06-02-PLAN.md — contacto mock mail + health endpoints (TEST-08, TEST-09)
-- [ ] 06-03-PLAN.md — GitHub Actions pytest + cov gate (TEST-03)
+- [x] 06-01-PLAN.md — conftest CSRF + tests login/CSRF (TEST-07)
+- [x] 06-02-PLAN.md — contacto mock mail + health endpoints (TEST-08, TEST-09)
+- [x] 06-03-PLAN.md — GitHub Actions pytest + cov gate (TEST-03)
 
 ## Progress
 
@@ -88,7 +88,7 @@ Plans:
 | 3. Email System | v1.0 | — | Complete | 2026-05-20 |
 | 4. Infraestructura pytest | v1.1 | 2/2 | Complete | 2026-05-20 |
 | 5. Cobertura unitaria | v1.1 | 3/3 | Complete | 2026-05-20 |
-| 6. Integración y CI | v1.1 | 0/3 | Not started | - |
+| 6. Integración y CI | v1.1 | 3/3 | Complete | 2026-05-20 |
 
 ---
-*Last updated: 2026-05-20 — Pyright rollout gradual documentado (intel/PYRIGHT-ROLLOUT.md)*
+*Last updated: 2026-05-20 — Milestone v1.1 Testing & Quality Foundation completado*
