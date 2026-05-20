@@ -25,6 +25,7 @@
 
 - [Roadmap](milestones/v1.1-ROADMAP.md)
 - [Requirements](milestones/v1.1-REQUIREMENTS.md)
+- [Phase artifacts](milestones/v1.1-phases/) — 04-infraestructura-pytest, 05-cobertura-unitaria, 06-integracion-y-ci
 
 ### Known Gaps
 
@@ -50,5 +51,6 @@
 
 - [Roadmap](milestones/v1.0-ROADMAP.md)
 - [Requirements](milestones/v1.0-REQUIREMENTS.md)
+- [Phase artifacts](milestones/v1.0-phases/) — 01-type-hints-foundation, 02-ux-features
 
 ---
