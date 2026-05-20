@@ -2,7 +2,7 @@
 import time
 from collections import defaultdict, deque
 from functools import wraps  # noqa: F401 — used by decorator
-from typing import Any, Callable, TypeVar
+from typing import Any, Callable, TypeVar, cast
 
 from flask import abort, request
 
@@ -33,6 +33,6 @@ def rate_limited(max_calls: int = 3, period: int = 3600) -> Callable[[F], F]:
             calls.append(now)
             return func(*args, **kwargs)
 
-        return wrapper  # type: ignore[return-value]
+        return cast(F, wrapper)
 
     return decorator

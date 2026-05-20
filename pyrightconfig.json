@@ -20,7 +20,11 @@
     "models",
     "config",
     "utils/image_helpers.py",
-    "utils/logging_config.py"
+    "utils/logging_config.py",
+    "utils/rate_limit.py",
+    "utils/markdown_helpers.py",
+    "utils/mail.py",
+    "utils/wxr.py"
   ],
   "typeCheckingMode": "strict",
   "reportUnknownMemberType": "error",
@@ -38,7 +42,10 @@
   "executionEnvironments": [
     {
       "root": "views",
-      "extraPaths": [".", "typings"],
+      "extraPaths": [
+        ".",
+        "typings"
+      ],
       "reportUnknownMemberType": "none",
       "reportUnknownArgumentType": "none",
       "reportUnknownVariableType": "none",
@@ -49,16 +56,5 @@
       "reportAttributeAccessIssue": "none",
       "reportArgumentType": "none"
     },
-    {
-      "root": "utils",
-      "extraPaths": [".", "typings"],
-      "reportUnknownMemberType": "none",
-      "reportUnknownArgumentType": "none",
-      "reportUnknownVariableType": "none",
-      "reportUnknownParameterType": "none",
-      "reportUnusedImport": "none",
-      "reportDeprecated": "none",
-      "reportAttributeAccessIssue": "none"
-    }
   ]
 }
