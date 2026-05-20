@@ -1,17 +1,18 @@
 from flask import Blueprint, render_template, request, redirect, url_for
+from flask.typing import ResponseReturnValue
 from models.post import Post
 
 main_bp = Blueprint('main', __name__)
 
 
 @main_bp.route('/')
-def index():
+def index() -> ResponseReturnValue:
     """Redirige a la página principal del blog."""
     return redirect(url_for('main.blog'))
 
 
 @main_bp.route('/blog')
-def blog():
+def blog() -> ResponseReturnValue:
     """Listado público de posts con paginación."""
     page = request.args.get('page', 1, type=int)
     per_page = 5
@@ -24,7 +25,7 @@ def blog():
 
 
 @main_bp.route('/post/<slug>')
-def post_detail(slug):
+def post_detail(slug: str) -> ResponseReturnValue:
     """Detalle de un post individual."""
     post = Post.query.filter_by(slug=slug, is_published=True).first_or_404()
     post.increment_views()
