@@ -2,6 +2,7 @@ import os
 import uuid
 from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app
 from flask_login import login_user, logout_user, login_required, current_user
+from flask.typing import ResponseReturnValue
 from models import db
 from models.user import User
 from utils.mail import send_approval_pending_email, send_reset_email
@@ -12,7 +13,7 @@ auth_bp = Blueprint('auth', __name__)
 # ── Login / Logout ───────────────────────────────────────────────────────────
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
-def login():
+def login() -> ResponseReturnValue:
     if current_user.is_authenticated:
         return redirect(url_for('main.blog'))
 
@@ -52,7 +53,7 @@ def login():
 
 @auth_bp.route('/logout')
 @login_required
-def logout():
+def logout() -> ResponseReturnValue:
     logout_user()
     flash('Sesión cerrada correctamente.', 'success')
     return redirect(url_for('main.blog'))
@@ -61,7 +62,7 @@ def logout():
 # ── Registro ─────────────────────────────────────────────────────────────────
 
 @auth_bp.route('/register', methods=['GET', 'POST'])
-def register():
+def register() -> ResponseReturnValue:
     if current_user.is_authenticated:
         return redirect(url_for('main.blog'))
 
@@ -119,14 +120,14 @@ def register():
 
 
 @auth_bp.route('/pending')
-def pending():
+def pending() -> ResponseReturnValue:
     return render_template('auth/pending.html')
 
 
 # ── Recuperación de contraseña ───────────────────────────────────────────────
 
 @auth_bp.route('/forgot-password', methods=['GET', 'POST'])
-def forgot_password():
+def forgot_password() -> ResponseReturnValue:
     if current_user.is_authenticated:
         return redirect(url_for('main.blog'))
 
@@ -205,7 +206,7 @@ def _delete_avatar_file(avatar_path):
 
 @auth_bp.route('/profile', methods=['GET', 'POST'])
 @login_required
-def profile():
+def profile() -> ResponseReturnValue:
     """Permite al usuario conectado editar sus datos, contraseña y avatar."""
     if request.method == 'POST':
         first_name = request.form.get('first_name', '').strip()
@@ -261,7 +262,7 @@ def profile():
 
 @auth_bp.route('/profile/delete-avatar', methods=['POST'])
 @login_required
-def profile_delete_avatar():
+def profile_delete_avatar() -> ResponseReturnValue:
     """Elimina el avatar del usuario y vuelve a la inicial."""
     if current_user.avatar:
         _delete_avatar_file(current_user.avatar)
@@ -272,7 +273,7 @@ def profile_delete_avatar():
 
 
 @auth_bp.route('/reset-password/<token>', methods=['GET', 'POST'])
-def reset_password(token):
+def reset_password(token: str) -> ResponseReturnValue:
     if current_user.is_authenticated:
         return redirect(url_for('main.blog'))
 
