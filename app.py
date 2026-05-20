@@ -97,6 +97,16 @@ def create_app(config_name=None):
         return render_template('error.html', error_code=403,
                                error_message='No tienes permiso para acceder a esta página'), 403
 
+    @app.errorhandler(429)
+    def rate_limit_exceeded(error):
+        if request.path.startswith('/api/'):
+            return jsonify({
+                'error': 'Too Many Requests',
+                'status_code': 429,
+                'message': 'Has enviado demasiados mensajes. Inténtalo de nuevo en una hora.',
+            }), 429
+        return render_template('errors/rate_limit.html'), 429
+
     @app.errorhandler(404)
     def not_found(error):
         if request.path.startswith('/api/'):

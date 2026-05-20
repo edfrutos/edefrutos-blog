@@ -294,7 +294,12 @@
         .text-center  { text-align: center; }
         .text-muted   { color: var(--text-light); }
         .text-success { color: var(--success); }
-        .text-error   { color: var(--error); }
+        .text-error {
+            display: block;
+            color: var(--error);
+            font-size: 14px;
+            margin-top: 4px;
+        }
         .mt-1 { margin-top: 8px; }
         .mt-2 { margin-top: 16px; }
         .mt-3 { margin-top: 24px; }
@@ -424,6 +429,7 @@
     <a href="{{ url_for('main.blog') }}" class="brand">✍️ EdeFrutos Blog</a>
     <ul class="nav-links">
         <li><a href="{{ url_for('main.blog') }}">Inicio</a></li>
+        <li><a href="{{ url_for('main.contact') }}" {% if request.endpoint == 'main.contact' %}class="active"{% endif %}>Contacto</a></li>
         {% if current_user.is_authenticated %}
             {% if current_user.is_admin %}
             <li><a href="{{ url_for('admin.dashboard') }}">Posts</a></li>
