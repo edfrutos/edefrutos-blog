@@ -2,8 +2,8 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Testing & Quality Foundation
-status: phase_complete
-last_updated: "2026-05-20T25:00:00Z"
+status: ready_to_execute
+last_updated: "2026-05-20T26:00:00Z"
 last_activity: 2026-05-20
 progress:
   total_phases: 3
@@ -23,19 +23,19 @@ See: `.planning/PROJECT.md`
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** Phase 6 — Integración y CI
+**Current focus:** Phase 6 — Integración y CI (planes listos)
 
 ## Current Position
 
 Phase: 6 of 6 (Integración y CI)
-Plan: —
-**Status:** Ready to plan
+Plan: 06-01 (pendiente ejecución)
+**Status:** Ready to execute
 
 ```
-Progress: [██████░░░░] 2/3 fases v1.1
+Progress: [██████░░░░] 2/3 fases v1.1 — Fase 6: 0/3 planes
 ```
 
-**What's next:** `/gsd-plan-phase 6`
+**What's next:** `/gsd-execute-phase 6`
 
 ## Performance Metrics
 
@@ -49,7 +49,7 @@ Progress: [██████░░░░] 2/3 fases v1.1
 |-------|-------|--------|
 | 4. Infraestructura pytest | 2/2 | Complete |
 | 5. Cobertura unitaria | 3/3 | Complete |
-| 6. Integración y CI | 0/TBD | Not started |
+| 6. Integración y CI | 0/3 | Ready to execute |
 
 ## Accumulated Context
 
@@ -71,7 +71,7 @@ Progress: [██████░░░░] 2/3 fases v1.1
 
 ## Session Continuity
 
-**Resume command:** `/gsd-plan-phase 6`
+**Resume command:** `/gsd-execute-phase 6`
 
 ---
 *Previous milestone v1.0 archived in `.planning/milestones/`*
