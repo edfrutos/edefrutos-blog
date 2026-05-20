@@ -1,5 +1,13 @@
 # Milestones
 
+## v1.2 Type Safety Completion (In Progress)
+
+**Phases:** 3 (7–9) | **Requirements:** TYPE-06–09
+
+**Goal:** Pyright strict en `views/` y `utils/` sin `executionEnvironments` relajados; CI 0 errores.
+
+---
+
 ## v1.1 Testing & Quality Foundation (Shipped: 2026-05-20)
 
 **Phases:** 3 (4–6) | **Plans:** 8 | **Commits:** 17 (v1.0..HEAD)
