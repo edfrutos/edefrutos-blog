@@ -1,6 +1,6 @@
 import secrets
 from datetime import datetime, timedelta, timezone
-from typing import Optional
+from typing import Any, Optional
 from flask_login import UserMixin
 from flask_bcrypt import generate_password_hash, check_password_hash
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -95,7 +95,7 @@ class User(UserMixin, db.Model):
 
     # ── Serialización ───────────────────────────────────────────────────────
 
-    def to_dict(self, include_email: bool = False) -> dict[str, any]:
+    def to_dict(self, include_email: bool = False) -> dict[str, Any]:
         data = {
             'id': self.id,
             'username': self.username,
@@ -113,7 +113,7 @@ class User(UserMixin, db.Model):
     # ── Factory ─────────────────────────────────────────────────────────────
 
     @classmethod
-    def create_user(cls, username: str, email: str, password: str, **kwargs: any) -> "User":
+    def create_user(cls, username: str, email: str, password: str, **kwargs: Any) -> "User":
         """Crea un nuevo usuario. is_approved=False por defecto."""
         user = cls(username=username, email=email, **kwargs)
         user.set_password(password)

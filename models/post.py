@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Any, Optional
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Text, ForeignKey
 from . import db
@@ -58,7 +58,7 @@ class Post(db.Model):
         self.view_count += 1
         db.session.commit()
     
-    def to_dict(self, include_content: bool = False) -> dict[str, any]:
+    def to_dict(self, include_content: bool = False) -> dict[str, Any]:
         """Convertir a diccionario para API"""
         data = {
             'id': self.id,
