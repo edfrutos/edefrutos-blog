@@ -1,12 +1,13 @@
 from flask import current_app, url_for, render_template
 from flask_mail import Mail, Message
+from models.user import User
 
 
 def _mail() -> Mail:
     return current_app.extensions['mail']
 
 
-def _send(subject: str, recipients: list, html: str, text: str = None):
+def _send(subject: str, recipients: list[str], html: str, text: str | None = None) -> None:
     """Envía un email. Si falla, loguea el error sin romper el flujo."""
     try:
         msg = Message(
@@ -22,7 +23,7 @@ def _send(subject: str, recipients: list, html: str, text: str = None):
 
 # ── Emails de registro / aprobación ─────────────────────────────────────────
 
-def send_approval_pending_email(user):
+def send_approval_pending_email(user: User) -> None:
     """Notifica a todos los admins que hay un registro pendiente de aprobación."""
     from models.user import User
     admins = User.query.filter_by(is_admin=True, is_active=True).all()
@@ -44,7 +45,7 @@ def send_approval_pending_email(user):
     )
 
 
-def send_approved_email(user):
+def send_approved_email(user: User) -> None:
     """Notifica al usuario que su cuenta ha sido aprobada."""
     login_url = url_for('auth.login', _external=True)
     html = render_template(
@@ -60,7 +61,7 @@ def send_approved_email(user):
     )
 
 
-def send_rejected_email(user):
+def send_rejected_email(user: User) -> None:
     """Notifica al usuario que su solicitud ha sido rechazada."""
     html = render_template('email/rejected.html', user=user)
     _send(
@@ -73,7 +74,7 @@ def send_rejected_email(user):
 
 # ── Email de recuperación de contraseña ─────────────────────────────────────
 
-def send_reset_email(user):
+def send_reset_email(user: User) -> None:
     """Genera token y envía email de recuperación de contraseña."""
     from models import db
     token = user.generate_reset_token()
