@@ -107,10 +107,10 @@ def mail_config_status(*, smtp_probe: bool = False) -> dict[str, Any]:
             if use_tls:
                 with smtplib.SMTP(server, port, timeout=10) as smtp:
                     smtp.starttls(context=ssl.create_default_context())
-                    smtp.login(username, password)
+                    smtp.login(str(username), str(password))
             else:
                 with smtplib.SMTP_SSL(server, port, timeout=10) as smtp:
-                    smtp.login(username, password)
+                    smtp.login(str(username), str(password))
             result['smtp'] = 'ok'
         except Exception as e:
             result['smtp'] = 'error'

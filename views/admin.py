@@ -307,12 +307,13 @@ def upload_image() -> ResponseReturnValue:
         return jsonify({'error': 'No se recibió ningún fichero'}), 400
 
     file = request.files['image']
-    if file.filename == '':
+    filename = file.filename or ''
+    if filename == '':
         return jsonify({'error': 'Nombre de fichero vacío'}), 400
 
     # Validar extensión
     allowed = current_app.config.get('ALLOWED_IMAGE_EXTENSIONS', {'jpg', 'jpeg', 'png', 'gif', 'webp'})
-    ext = file.filename.rsplit('.', 1)[-1].lower() if '.' in file.filename else ''
+    ext = filename.rsplit('.', 1)[-1].lower() if '.' in filename else ''
     if ext not in allowed:
         return jsonify({'error': f'Tipo no permitido. Usa: {", ".join(sorted(allowed))}'}), 400
 
@@ -326,11 +327,11 @@ def upload_image() -> ResponseReturnValue:
 
     # Validar que es una imagen real con Pillow
     try:
+        import io
         from PIL import Image
-        img = Image.open(file)
-        img.verify()
-        file.seek(0)
         raw_bytes = file.read()
+        img = Image.open(io.BytesIO(raw_bytes))
+        img.verify()
     except Exception:
         return jsonify({'error': 'El fichero no es una imagen válida'}), 400
 

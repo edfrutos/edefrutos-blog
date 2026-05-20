@@ -1,8 +1,6 @@
 from datetime import datetime
 from flask import Blueprint, jsonify, request
 from flask.typing import ResponseReturnValue
-from flask_login import login_required, current_user
-from models import db
 from models.post import Post
 from models.user import User
 

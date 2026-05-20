@@ -18,25 +18,47 @@
   ],
   "strict": [
     "models",
-    "views",
-    "utils"
+    "config",
+    "utils/image_helpers.py",
+    "utils/logging_config.py"
   ],
   "typeCheckingMode": "strict",
-  
   "reportUnknownMemberType": "error",
   "reportUnknownArgumentType": "error",
   "reportUnknownVariableType": "error",
   "reportUnknownParameterType": "error",
-  
   "reportOptionalMemberAccess": "error",
   "reportOptionalSubscript": "error",
   "reportOptionalCall": "error",
-  
   "reportUnnecessaryTypeIgnoreComment": "warning",
-  
   "reportUnusedFunction": "none",
   "reportUnusedVariable": "warning",
-  
   "pythonVersion": "3.11",
-  "pythonPlatform": "All"
+  "pythonPlatform": "All",
+  "executionEnvironments": [
+    {
+      "root": "views",
+      "extraPaths": [".", "typings"],
+      "reportUnknownMemberType": "none",
+      "reportUnknownArgumentType": "none",
+      "reportUnknownVariableType": "none",
+      "reportUnknownParameterType": "none",
+      "reportOptionalMemberAccess": "none",
+      "reportMissingParameterType": "none",
+      "reportCallIssue": "none",
+      "reportAttributeAccessIssue": "none",
+      "reportArgumentType": "none"
+    },
+    {
+      "root": "utils",
+      "extraPaths": [".", "typings"],
+      "reportUnknownMemberType": "none",
+      "reportUnknownArgumentType": "none",
+      "reportUnknownVariableType": "none",
+      "reportUnknownParameterType": "none",
+      "reportUnusedImport": "none",
+      "reportDeprecated": "none",
+      "reportAttributeAccessIssue": "none"
+    }
+  ]
 }

@@ -1,6 +1,8 @@
 import os
 import uuid
 from datetime import datetime, timezone
+
+from werkzeug.datastructures import FileStorage
 from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from flask.typing import ResponseReturnValue
@@ -147,13 +149,14 @@ def forgot_password() -> ResponseReturnValue:
     return render_template('auth/forgot_password.html')
 
 
-def _save_avatar(file):
+def _save_avatar(file: FileStorage) -> str:
     """Valida, redimensiona y guarda el avatar. Devuelve la ruta relativa o lanza ValueError."""
     from PIL import Image
     import io
 
     allowed = {'jpg', 'jpeg', 'png', 'gif', 'webp'}
-    ext = file.filename.rsplit('.', 1)[-1].lower() if '.' in file.filename else ''
+    filename = file.filename or ''
+    ext = filename.rsplit('.', 1)[-1].lower() if '.' in filename else ''
     if ext not in allowed:
         raise ValueError(f'Formato no permitido. Usa: {", ".join(sorted(allowed))}')
 
@@ -166,16 +169,17 @@ def _save_avatar(file):
 
     # Validar y redimensionar con Pillow
     try:
-        img = Image.open(file)
-        img.verify()
         file.seek(0)
-        img = Image.open(file)
+        raw_bytes = file.read()
+        img = Image.open(io.BytesIO(raw_bytes))
+        img.verify()
+        img = Image.open(io.BytesIO(raw_bytes))
     except Exception:
         raise ValueError('El fichero no es una imagen válida.')
 
     # Convertir a RGB (por si es RGBA/P) y redimensionar a máx 400×400
     img = img.convert('RGB')
-    img.thumbnail((400, 400), Image.LANCZOS)
+    img.thumbnail((400, 400), Image.Resampling.LANCZOS)
 
     # Guardar siempre como JPEG
     avatar_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], 'avatars')
@@ -192,7 +196,7 @@ def _save_avatar(file):
     return f'uploads/avatars/{filename}'
 
 
-def _delete_avatar_file(avatar_path):
+def _delete_avatar_file(avatar_path: str | None) -> None:
     """Elimina el fichero de avatar del disco si existe."""
     if avatar_path:
         full = os.path.join(current_app.root_path, 'static', avatar_path)

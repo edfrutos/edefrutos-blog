@@ -5,7 +5,6 @@ Compatible con el importador nativo de WordPress (Herramientas → Importar → 
 from datetime import datetime, timezone
 from typing import Any
 import markdown as md_lib
-from xml.etree.ElementTree import Element, SubElement, tostring
 import xml.etree.ElementTree as ET
 
 
@@ -35,7 +34,7 @@ def _cdata(text: str) -> str:
 def _wp_date(dt: datetime | None) -> str:
     """Formatea fecha al estilo WordPress: 2026-05-17 10:30:00"""
     if dt is None:
-        dt = datetime.utcnow()
+        dt = datetime.now(timezone.utc)
     return dt.strftime('%Y-%m-%d %H:%M:%S')
 
 
@@ -81,7 +80,7 @@ def generate_wxr(posts: list[Any], site_url: str = 'https://example.com',
     lines.append(f'  <title>{_esc(site_title)}</title>')
     lines.append(f'  <link>{_esc(site_url)}</link>')
     lines.append(f'  <description>Exportación WXR generada por Flask Blog</description>')
-    lines.append(f'  <pubDate>{_rfc822(datetime.utcnow())}</pubDate>')
+    lines.append(f'  <pubDate>{_rfc822(datetime.now(timezone.utc))}</pubDate>')
     lines.append(f'  <language>es-ES</language>')
     lines.append(f'  <wp:wxr_version>1.2</wp:wxr_version>')
     lines.append(f'  <wp:base_site_url>{_esc(site_url)}</wp:base_site_url>')
@@ -173,5 +172,5 @@ def _esc(text: str) -> str:
 def _rfc822(dt: datetime | None) -> str:
     """Fecha en formato RFC 822 que usa RSS: Mon, 17 May 2026 10:00:00 +0000"""
     if dt is None:
-        dt = datetime.utcnow()
+        dt = datetime.now(timezone.utc)
     return dt.strftime('%a, %d %b %Y %H:%M:%S +0000')

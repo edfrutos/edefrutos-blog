@@ -45,10 +45,10 @@ def contact() -> ResponseReturnValue:
             return render_template('contact.html', form=form)
 
         enqueue_contact_email_to_admin(
-            name=form.name.data.strip(),
-            email=form.email.data.strip(),
-            subject=form.subject.data.strip(),
-            message=form.message.data.strip(),
+            name=(form.name.data or '').strip(),
+            email=(form.email.data or '').strip(),
+            subject=(form.subject.data or '').strip(),
+            message=(form.message.data or '').strip(),
         )
         flash(success_msg, 'success')
         return redirect(url_for('main.contact'))

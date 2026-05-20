@@ -42,6 +42,24 @@ class Post(db.Model):
     # Relaciones
     author: Mapped[User] = relationship(back_populates="posts")
     
+    def __init__(
+        self,
+        *,
+        title: str,
+        content: str,
+        slug: str,
+        user_id: int,
+        summary: str | None = None,
+        tags: str | None = None,
+    ) -> None:
+        super().__init__()
+        self.title = title
+        self.content = content
+        self.slug = slug
+        self.user_id = user_id
+        self.summary = summary
+        self.tags = tags
+
     def __repr__(self):
         return f'<Post {self.title}>'
     
