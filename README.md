@@ -80,7 +80,7 @@ Cuenta de Gmail con **verificación en dos pasos** activada para generar un App 
 
 ```bash
 # 1. Clonar o descargar el proyecto
-git clone <url-del-repositorio>
+git clone https://github.com/edfrutos/edefrutos-blog
 cd edefrutos-blog
 
 # 2. Crear entorno virtual
@@ -151,6 +151,53 @@ MAIL_DEFAULT_SENDER=tu_cuenta@gmail.com
 ```
 
 > Sin estas variables el blog funciona igualmente, pero no se enviarán emails de aprobación ni de recuperación de contraseña.
+
+---
+
+## Type Checking
+
+Este proyecto usa [Pyright](https://github.com/microsoft/pyright) en modo strict para type checking. Type hints previenen errores en runtime y mejoran la experiencia de desarrollo con autocompletion y error detection.
+
+### Ejecutar localmente
+
+Instalar Pyright (requiere Node.js):
+
+```bash
+npm install -g pyright
+```
+
+Ejecutar type checking:
+
+```bash
+pyright
+```
+
+**Expected:** Zero warnings en `models/`, `views/`, `utils/`. Posibles warnings de librerías third-party sin type stubs (ignorar).
+
+### Configuración
+
+- **pyrightconfig.json** — Configuración strict mode con Python 3.11
+- **CI** — GitHub Actions ejecuta Pyright automáticamente en PRs
+- **Bloqueante** — PRs con type errors NO pueden mergearse a main
+
+### Resolver type errors
+
+Si Pyright reporta errors:
+
+1. Leer el mensaje de error — Pyright es muy específico
+2. Agregar type hints faltantes en signature de función
+3. Verificar que imports de typing son correctos
+4. Si es error de librería externa sin stubs, considerar `# type: ignore` con comentario (ver decisión D-04)
+
+### Decisiones de diseño
+
+- **Pyright sobre mypy** — 97.8% PEP-484 conformance vs 58.3% mypy
+- **Strict mode** — Maximum enforcement desde día 1
+- **SQLAlchemy 2.0 `Mapped[]`** — Type-safe ORM columns
+- **Flask `ResponseReturnValue`** — Type-safe view returns
+- **Pipe operator `|`** — Python 3.11+ syntax para unions
+
+Ver `.planning/phases/01-type-hints-foundation/01-CONTEXT.md` para más detalles.
 
 ---
 
@@ -273,6 +320,7 @@ print("bloque de código con resaltado")
 | Dato | Dato |
 
 > Cita en bloque
+
 ```
 
 #### Imágenes — subida y maquetación
@@ -283,6 +331,7 @@ print("bloque de código con resaltado")
    ```markdown
    ![nombre](/static/uploads/abc123.jpg)
    ```
+
 4. Añade una clase al final para maquetar:
 
 | Clase | Efecto |
@@ -293,6 +342,7 @@ print("bloque de código con resaltado")
 | `{.full}` | Ancho completo del artículo (100%) |
 
 **Ejemplo:**
+
 ```markdown
 ![Foto del proyecto](/static/uploads/abc123.jpg){.center}
 
