@@ -40,6 +40,9 @@ class Config:
     UPLOAD_OPTIMIZED_MAX_BYTES = 200_000
     ALLOWED_IMAGE_EXTENSIONS = {'jpg', 'jpeg', 'png', 'gif', 'webp'}
 
+    # Destinatario del formulario de contacto público
+    ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL')
+
 class DevelopmentConfig(Config):
     """Configuración de desarrollo"""
     DEBUG = True
@@ -64,7 +67,8 @@ class TestingConfig(Config):
     DEBUG = True
     SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
     WTF_CSRF_ENABLED = False
-    
+    ADMIN_EMAIL = 'contact-admin@localhost'
+
 config_by_name = {
     'development': DevelopmentConfig,
     'production': ProductionConfig,

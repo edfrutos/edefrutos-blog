@@ -1,0 +1,9 @@
+Nuevo mensaje de contacto — Blog
+
+Nombre: {{ name }}
+Email: {{ email }}
+Asunto: {{ subject }}
+{% if timestamp %}Fecha: {{ timestamp }}
+{% endif %}
+Mensaje:
+{{ message }}

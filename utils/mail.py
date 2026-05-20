@@ -1,3 +1,6 @@
+import threading
+from datetime import datetime, timezone
+
 from flask import current_app, url_for, render_template
 from flask_mail import Mail, Message
 from models.user import User
@@ -92,3 +95,67 @@ def send_reset_email(user: User) -> None:
         html=html,
         text=f'Hola {user.full_name},\n\nRestablece tu contraseña en: {reset_url}\n\nEste enlace expira en 1 hora.',
     )
+
+
+# ── Email de contacto público ─────────────────────────────────────────────────
+
+def _send_message_in_thread(app, msg: Message) -> None:
+    """Envía un Message en hilo secundario con app context."""
+    def _worker() -> None:
+        with app.app_context():
+            try:
+                _mail().send(msg)
+            except Exception as e:
+                recipients = getattr(msg, 'recipients', [])
+                current_app.logger.error(
+                    f"Error enviando email de contacto a {recipients}: {e}"
+                )
+
+    thread = threading.Thread(target=_worker, daemon=True)
+    thread.start()
+
+
+def enqueue_contact_email_to_admin(
+    *,
+    name: str,
+    email: str,
+    subject: str,
+    message: str,
+) -> None:
+    """
+    Encola email al admin con recipients=[ADMIN_EMAIL] en hilo secundario.
+    Si ADMIN_EMAIL no está configurado, registra error y retorna sin lanzar.
+    """
+    admin = current_app.config.get('ADMIN_EMAIL')
+    if not admin:
+        current_app.logger.error(
+            'ADMIN_EMAIL no configurado; no se puede enviar mensaje de contacto'
+        )
+        return
+
+    timestamp = datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M UTC')
+    html = render_template(
+        'email/contact.html',
+        name=name,
+        email=email,
+        subject=subject,
+        message=message,
+        timestamp=timestamp,
+    )
+    text = render_template(
+        'email/contact.txt',
+        name=name,
+        email=email,
+        subject=subject,
+        message=message,
+        timestamp=timestamp,
+    )
+    msg = Message(
+        subject=f'[Contacto] {subject}',
+        recipients=[admin],
+        reply_to=email,
+        html=html,
+        body=text,
+    )
+    app = current_app._get_current_object()
+    _send_message_in_thread(app, msg)
