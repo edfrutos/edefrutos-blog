@@ -2,31 +2,35 @@ import os
 import uuid
 from datetime import datetime
 from functools import wraps
+from typing import TypeVar, Callable, Any, cast
 from flask import Blueprint, render_template, redirect, url_for, request, flash, abort, jsonify, current_app
 from flask_login import login_required, current_user
+from flask.typing import ResponseReturnValue
 from models import db
 from models.post import Post
 from models.user import User
 
 admin_bp = Blueprint('admin', __name__)
 
+F = TypeVar('F', bound=Callable[..., Any])
 
-def admin_required(f):
+
+def admin_required(func: F) -> F:
     """Decorador: requiere usuario autenticado y con is_admin=True."""
-    @wraps(f)
+    @wraps(func)
     @login_required
-    def decorated(*args, **kwargs):
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
         if not current_user.is_admin:
             abort(403)
-        return f(*args, **kwargs)
-    return decorated
+        return func(*args, **kwargs)
+    return cast(F, wrapper)
 
 
 # ── Dashboard de posts ───────────────────────────────────────────────────────
 
 @admin_bp.route('/')
 @admin_required
-def dashboard():
+def dashboard() -> ResponseReturnValue:
     posts = Post.query.order_by(Post.created_at.desc()).all()
     published = sum(1 for p in posts if p.is_published)
     pending_users = User.query.filter_by(is_approved=False, is_active=True).count()
@@ -38,7 +42,7 @@ def dashboard():
 
 @admin_bp.route('/post/new', methods=['GET', 'POST'])
 @admin_required
-def post_new():
+def post_new() -> ResponseReturnValue:
     if request.method == 'POST':
         title = request.form.get('title', '').strip()
         content = request.form.get('content', '').strip()
@@ -72,7 +76,7 @@ def post_new():
 
 @admin_bp.route('/post/<int:post_id>/edit', methods=['GET', 'POST'])
 @admin_required
-def post_edit(post_id):
+def post_edit(post_id: int) -> ResponseReturnValue:
     post = Post.query.get_or_404(post_id)
 
     if request.method == 'POST':
@@ -106,7 +110,7 @@ def post_edit(post_id):
 
 @admin_bp.route('/post/<int:post_id>/delete', methods=['POST'])
 @admin_required
-def post_delete(post_id):
+def post_delete(post_id: int) -> ResponseReturnValue:
     post = Post.query.get_or_404(post_id)
     title = post.title
     db.session.delete(post)
@@ -117,7 +121,7 @@ def post_delete(post_id):
 
 @admin_bp.route('/post/<int:post_id>/toggle', methods=['POST'])
 @admin_required
-def post_toggle(post_id):
+def post_toggle(post_id: int) -> ResponseReturnValue:
     post = Post.query.get_or_404(post_id)
     if post.is_published:
         post.unpublish()
@@ -133,7 +137,7 @@ def post_toggle(post_id):
 
 @admin_bp.route('/users')
 @admin_required
-def users():
+def users() -> ResponseReturnValue:
     filter_status = request.args.get('filter', 'all')
 
     query = User.query.order_by(User.created_at.desc())
@@ -155,7 +159,7 @@ def users():
 
 @admin_bp.route('/users/<int:user_id>/edit', methods=['GET', 'POST'])
 @admin_required
-def user_edit(user_id):
+def user_edit(user_id: int) -> ResponseReturnValue:
     """Edición completa de un usuario por parte del admin."""
     user = User.query.get_or_404(user_id)
 
@@ -220,7 +224,7 @@ def user_edit(user_id):
 
 @admin_bp.route('/users/<int:user_id>/approve', methods=['POST'])
 @admin_required
-def user_approve(user_id):
+def user_approve(user_id: int) -> ResponseReturnValue:
     user = User.query.get_or_404(user_id)
     if user.id == current_user.id:
         flash('No puedes modificar tu propia cuenta desde aquí.', 'warning')
@@ -242,7 +246,7 @@ def user_approve(user_id):
 
 @admin_bp.route('/users/<int:user_id>/reject', methods=['POST'])
 @admin_required
-def user_reject(user_id):
+def user_reject(user_id: int) -> ResponseReturnValue:
     user = User.query.get_or_404(user_id)
     if user.id == current_user.id:
         flash('No puedes modificar tu propia cuenta desde aquí.', 'warning')
@@ -264,7 +268,7 @@ def user_reject(user_id):
 
 @admin_bp.route('/users/<int:user_id>/toggle-admin', methods=['POST'])
 @admin_required
-def user_toggle_admin(user_id):
+def user_toggle_admin(user_id: int) -> ResponseReturnValue:
     user = User.query.get_or_404(user_id)
     if user.id == current_user.id:
         flash('No puedes cambiar tu propio rol de administrador.', 'warning')
@@ -279,7 +283,7 @@ def user_toggle_admin(user_id):
 
 @admin_bp.route('/users/<int:user_id>/delete', methods=['POST'])
 @admin_required
-def user_delete(user_id):
+def user_delete(user_id: int) -> ResponseReturnValue:
     user = User.query.get_or_404(user_id)
     if user.id == current_user.id:
         flash('No puedes eliminar tu propia cuenta.', 'warning')
@@ -296,7 +300,7 @@ def user_delete(user_id):
 
 @admin_bp.route('/upload-image', methods=['POST'])
 @admin_required
-def upload_image():
+def upload_image() -> ResponseReturnValue:
     """Recibe una imagen desde EasyMDE y la guarda en static/uploads/."""
     if 'image' not in request.files:
         return jsonify({'error': 'No se recibió ningún fichero'}), 400
@@ -343,7 +347,7 @@ def upload_image():
 
 @admin_bp.route('/export')
 @admin_required
-def export():
+def export() -> ResponseReturnValue:
     """Página de opciones de exportación."""
     total = Post.query.count()
     published = Post.query.filter_by(is_published=True).count()
@@ -356,7 +360,7 @@ def export():
 
 @admin_bp.route('/export/download')
 @admin_required
-def export_download():
+def export_download() -> ResponseReturnValue:
     """Genera y descarga el fichero WXR."""
     from flask import Response
     from utils.wxr import generate_wxr
