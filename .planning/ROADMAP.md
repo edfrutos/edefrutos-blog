@@ -51,7 +51,7 @@ Plans:
 - [x] 02-02-PLAN.md — Post `featured_image_url` + helper Markdown + migración IMG-01 (Wave 1)
 - [x] 02-03-PLAN.md — Listado blog layout UI-SPEC 40/60, lazy, placeholder (Wave 2)
 - [x] 02-04-PLAN.md — Optimización Pillow uploads ≤200KB IMG-04 (Wave 2)
-- [ ] 02-05-PLAN.md — Formulario `/contacto`, rate limit, mail async, navbar, 429 (Wave 3)
+- [x] 02-05-PLAN.md — Formulario `/contacto`, rate limit, mail async, navbar, 429 (Wave 3)
 
 ### Phase 3: Email System
 **Goal**: Reliable email delivery for contact messages and password recovery
