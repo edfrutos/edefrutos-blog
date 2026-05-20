@@ -8,8 +8,8 @@
 
 ### Type Safety (deuda TYPE-06)
 
-- [ ] **TYPE-06**: `utils/mail.py` y `utils/wxr.py` pasan `pyright` en modo strict (sin depender del bloque relajado de `utils/` en `executionEnvironments`)
-- [ ] **TYPE-07**: `utils/rate_limit.py` y `utils/markdown_helpers.py` añadidos a `strict[]`; bloque `executionEnvironments` de `utils/` eliminado
+- [x] **TYPE-06**: `utils/mail.py` y `utils/wxr.py` pasan `pyright` en modo strict (sin depender del bloque relajado de `utils/` en `executionEnvironments`)
+- [x] **TYPE-07**: `utils/rate_limit.py` y `utils/markdown_helpers.py` añadidos a `strict[]`; bloque `executionEnvironments` de `utils/` eliminado
 - [ ] **TYPE-08**: Módulos `views/auth.py`, `views/admin.py`, `views/main.py`, `views/api.py` pasan `pyright` strict; bloque relajado de `views/` eliminado
 - [ ] **TYPE-09**: `pyrightconfig.json` sin `executionEnvironments` relajados; `pyright` local y workflow **Type Checking** reportan 0 errores
 

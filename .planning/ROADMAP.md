@@ -19,7 +19,7 @@ Ver `.planning/milestones/v1.0-ROADMAP.md` y `v1.1-ROADMAP.md`.
 
 **Milestone Goal:** Pyright strict en `views/` y `utils/` sin relajaciones; CI Type Checking a 0 errores.
 
-- [ ] **Phase 7: Utils strict (Ola A)** — mail, wxr y utilidades restantes (3 planes)
+- [x] **Phase 7: Utils strict (Ola A)** — mail, wxr y utilidades restantes (3 planes) — completed 2026-05-20
 - [ ] **Phase 8: Views strict (Ola B)** — auth, admin, main, api
 - [ ] **Phase 9: Config y verificación CI (Ola C)** — quitar executionEnvironments y validar
 
@@ -37,9 +37,9 @@ Ver `.planning/milestones/v1.0-ROADMAP.md` y `v1.1-ROADMAP.md`.
 **Plans:** 3 plans
 
 Plans:
-- [ ] 07-01-PLAN.md — Quick wins: rate_limit + markdown_helpers en strict[] (TYPE-07)
-- [ ] 07-02-PLAN.md — Pyright strict utils/mail.py (TYPE-06)
-- [ ] 07-03-PLAN.md — Pyright strict wxr.py + quitar executionEnvironment utils (TYPE-06, TYPE-07)
+- [x] 07-01-PLAN.md — Quick wins: rate_limit + markdown_helpers en strict[] (TYPE-07)
+- [x] 07-02-PLAN.md — Pyright strict utils/mail.py (TYPE-06)
+- [x] 07-03-PLAN.md — Pyright strict wxr.py + quitar executionEnvironment utils (TYPE-06, TYPE-07)
 
 **Reference:** `.planning/intel/PYRIGHT-ROLLOUT.md` — Ola A
 
@@ -74,7 +74,7 @@ Plans:
 | Phase | Milestone | Plans | Status | Completed |
 |-------|-----------|-------|--------|-----------|
 | 1–6 | v1.0–v1.1 | — | Complete | 2026-05-20 |
-| 7. Utils strict | v1.2 | 0/? | Not started | — |
+| 7. Utils strict | v1.2 | 3/3 | Complete | 2026-05-20 |
 | 8. Views strict | v1.2 | 0/? | Not started | — |
 | 9. Config y CI | v1.2 | 0/? | Not started | — |
 
