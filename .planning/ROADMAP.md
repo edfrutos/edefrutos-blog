@@ -21,7 +21,7 @@
   2. CI pipeline blocks merges with type checking errors
   3. SQLAlchemy models surface type errors at development time (not runtime)
   4. View functions catch incorrect return types before deployment
-**Plans**: 6 plans in 3 waves
+**Plans**: 7 plans in 3 waves (6 executed + 1 gap closure pending)
 
 Plans:
 - [x] 01-01-PLAN.md — Tipar User y Post models con SQLAlchemy 2.0 Mapped[] (Wave 1)
@@ -29,8 +29,8 @@ Plans:
 - [x] 01-03-PLAN.md — Tipar views simples (main, api) con ResponseReturnValue (Wave 2)
 - [x] 01-04-PLAN.md — Tipar views complejas (auth, admin) con ResponseReturnValue (Wave 2)
 - [x] 01-05-PLAN.md — Configurar Pyright strict + CI enforcement (Wave 3)
-- [ ] 01-06-PLAN.md — Gap closure: Configurar venv en Pyright + migrar datetime.utcnow (Wave 1)
-- [ ] 01-06-PLAN.md — Gap closure: Pyright venv config + datetime deprecation (Wave 1)
+- [x] 01-06-PLAN.md — Gap closure: Pyright venv config + datetime deprecation (Wave 1)
+- [x] 01-07-PLAN.md — Gap closure: Type hints syntax (any→Any) + forward refs + views verification (Wave 1)
 
 ### Phase 2: UX Features
 **Goal**: Blog displays featured images in listings and provides contact form
@@ -63,7 +63,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Type Hints Foundation | 0/6 | Gap closure plan added | - |
+| 1. Type Hints Foundation | 6/7 | Gap closure plan added | - |
 | 2. UX Features | 0/0 | Not started | - |
 | 3. Email System | 0/0 | Not started | - |
 
