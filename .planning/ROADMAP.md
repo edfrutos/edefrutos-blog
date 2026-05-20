@@ -29,6 +29,7 @@ Plans:
 - [x] 01-03-PLAN.md — Tipar views simples (main, api) con ResponseReturnValue (Wave 2)
 - [x] 01-04-PLAN.md — Tipar views complejas (auth, admin) con ResponseReturnValue (Wave 2)
 - [x] 01-05-PLAN.md — Configurar Pyright strict + CI enforcement (Wave 3)
+- [ ] 01-06-PLAN.md — Gap closure: Configurar venv en Pyright + migrar datetime.utcnow (Wave 1)
 - [ ] 01-06-PLAN.md — Gap closure: Pyright venv config + datetime deprecation (Wave 1)
 
 ### Phase 2: UX Features
@@ -62,7 +63,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Type Hints Foundation | 0/5 | Ready to execute | - |
+| 1. Type Hints Foundation | 0/6 | Gap closure plan added | - |
 | 2. UX Features | 0/0 | Not started | - |
 | 3. Email System | 0/0 | Not started | - |
 
