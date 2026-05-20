@@ -1,12 +1,12 @@
 ---
 gsd_state_version: 1.0
-milestone: none
-milestone_name: none
-status: idle
-last_updated: "2026-05-20T30:00:00Z"
+milestone: v1.2
+milestone_name: Type Safety Completion
+status: defining_requirements
+last_updated: "2026-05-20T31:00:00Z"
 last_activity: 2026-05-20
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -15,7 +15,7 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-05-20 — Milestone v1.1 archivado y tag `v1.1` creado
+**Last updated:** 2026-05-20 — Milestone v1.2 iniciado
 
 ## Project Reference
 
@@ -23,35 +23,39 @@ See: `.planning/PROJECT.md`
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** Sin milestone activo — `/gsd-new-milestone` para v1.2+
+**Current focus:** v1.2 — cerrar TYPE-06 (Pyright strict views + utils)
 
 ## Current Position
 
-**Status:** Idle (between milestones)
+Phase: Not started (roadmap definido; pendiente planificar fase 7)
+Plan: —
+**Status:** Ready to plan
 
 ```
-Milestones shipped: v1.0, v1.1
+Progress: [░░░░░░░░░░] 0/3 fases v1.2
 ```
 
-**What's next:** `/gsd-new-milestone` o endurecer TYPE-06 como quick task
+**What's next:** `/gsd-discuss-phase 7` o `/gsd-plan-phase 7`
 
-## Deferred Items
-
-Items acknowledged at v1.1 milestone close (2026-05-20):
+## Deferred Items (post-v1.2)
 
 | Category | Item | Status |
 |----------|------|--------|
-| type_debt | TYPE-06 Pyright strict views/mail/wxr | deferred |
 | e2e | TEST-10 Playwright | deferred v2 |
-| infra | Rate limit Redis multi-worker | deferred |
+| infra | Redis rate limit, structlog, Sentry | deferred |
 
 ## Accumulated Context
 
-### Key Decisions
+### Key Decisions (v1.2)
 
-- **v1.1 shipped:** 53 tests, 96.9% cov models/utils, dual CI (pytest + pyright)
-- **CSRF tests:** integration/conftest.py separado del conftest raíz
-- **Health tests:** overrides explícitos MAIL_* (no depender de .env local)
+- Foco exclusivo TYPE-06; sin E2E ni infra en este milestone
+- Seguir olas A→B→C de `PYRIGHT-ROLLOUT.md`
+- No romper `tests.yml` ni cobertura durante el endurecimiento
+
+### Carried from v1.1
+
+- CSRF dual en tests; mock mail en integración
+- Pyright strict solo en models hasta completar v1.2
 
 ### Current Blockers
 
@@ -59,7 +63,7 @@ Items acknowledged at v1.1 milestone close (2026-05-20):
 
 ## Session Continuity
 
-**Resume command:** `/gsd-new-milestone`
+**Resume command:** `/gsd-plan-phase 7`
 
 ---
-*Milestones archived in `.planning/milestones/`*
+*Phase dirs archivados en `.planning/milestones/v1.1-phases/`*

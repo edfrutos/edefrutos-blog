@@ -4,47 +4,74 @@
 
 - ✅ **v1.0 Type Safety & UX Enhancements** — Phases 1-3 (shipped 2026-05-20) — [archivo](milestones/v1.0-ROADMAP.md)
 - ✅ **v1.1 Testing & Quality Foundation** — Phases 4-6 (shipped 2026-05-20) — [archivo](milestones/v1.1-ROADMAP.md)
+- 🚧 **v1.2 Type Safety Completion** — Phases 7-9 (in progress) — cerrar TYPE-06
 
 ## Phases
 
 <details>
-<summary>✅ v1.0 Type Safety & UX Enhancements (Phases 1-3) — SHIPPED 2026-05-20</summary>
+<summary>✅ v1.0 + v1.1 (Phases 1-6) — SHIPPED</summary>
 
-- [x] **Phase 1: Type Hints Foundation** (7/7 plans) — completed 2026-05-20
-- [x] **Phase 2: UX Features** (5/5 plans) — completed 2026-05-20
-- [x] **Phase 3: Email System** — completed 2026-05-20
-
-Ver detalles completos en `.planning/milestones/v1.0-ROADMAP.md`.
+Ver `.planning/milestones/v1.0-ROADMAP.md` y `v1.1-ROADMAP.md`.
 
 </details>
 
-<details>
-<summary>✅ v1.1 Testing & Quality Foundation (Phases 4-6) — SHIPPED 2026-05-20</summary>
+### 🚧 v1.2 Type Safety Completion (In Progress)
 
-- [x] **Phase 4: Infraestructura pytest** (2/2 plans) — completed 2026-05-20
-- [x] **Phase 5: Cobertura unitaria** (3/3 plans) — completed 2026-05-20
-- [x] **Phase 6: Integración y CI** (3/3 plans) — completed 2026-05-20
+**Milestone Goal:** Pyright strict en `views/` y `utils/` sin relajaciones; CI Type Checking a 0 errores.
 
-Ver detalles completos en `.planning/milestones/v1.1-ROADMAP.md`.
+- [ ] **Phase 7: Utils strict (Ola A)** — mail, wxr y utilidades restantes
+- [ ] **Phase 8: Views strict (Ola B)** — auth, admin, main, api
+- [ ] **Phase 9: Config y verificación CI (Ola C)** — quitar executionEnvironments y validar
 
-</details>
+## Phase Details
+
+### Phase 7: Utils strict (Ola A)
+**Goal**: Utilidades críticas tipadas en strict sin bloque relajado en `pyrightconfig.json`
+**Depends on**: v1.1 shipped (CI tests + pyright por capas)
+**Requirements**: TYPE-06, TYPE-07
+**Success Criteria** (what must be TRUE):
+  1. `pyright utils/mail.py` y `pyright utils/wxr.py` reportan 0 errores con reglas strict
+  2. `utils/rate_limit.py` y `utils/markdown_helpers.py` están en `strict[]` y pasan análisis
+  3. El bloque `executionEnvironments` para `utils/` está eliminado de `pyrightconfig.json`
+  4. Workflow **Type Checking** sigue en verde (sin regresión en capas ya strict)
+**Plans:** TBD (`/gsd-plan-phase 7`)
+
+**Reference:** `.planning/intel/PYRIGHT-ROLLOUT.md` — Ola A
+
+### Phase 8: Views strict (Ola B)
+**Goal**: Toda la capa HTTP (`views/`) cumple Pyright strict
+**Depends on**: Phase 7
+**Requirements**: TYPE-08
+**Success Criteria** (what must be TRUE):
+  1. `pyright views/` reporta 0 errores con reglas strict (sin executionEnvironment relajado)
+  2. Formularios WTForms, uploads y respuestas JSON tienen tipos explícitos o narrowing verificable
+  3. Stubs en `typings/` ampliados solo si Pyright lo exige (Flask/WTF/FileStorage)
+  4. Suite pytest (`tests/`) sigue pasando con gate de cobertura ≥70%
+**Plans:** TBD (`/gsd-plan-phase 8`)
+
+**Reference:** `.planning/intel/PYRIGHT-ROLLOUT.md` — Ola B
+
+### Phase 9: Config y verificación CI (Ola C)
+**Goal**: Configuración Pyright unificada y deuda TYPE-06 cerrada en documentación
+**Depends on**: Phase 8
+**Requirements**: TYPE-09
+**Success Criteria** (what must be TRUE):
+  1. `pyrightconfig.json` no contiene `executionEnvironments` con diagnósticos relajados
+  2. `pyright` en raíz del proyecto → 0 errors, 0 warnings
+  3. Push a `main` deja workflow **Type Checking** en success sin cambios de umbral
+  4. `.planning/intel/PYRIGHT-ROLLOUT.md` y REQUIREMENTS marcan TYPE-06–09 como completados
+**Plans:** TBD (`/gsd-plan-phase 9`)
+
+**Reference:** `.planning/intel/PYRIGHT-ROLLOUT.md` — Ola C
 
 ## Progress
 
 | Phase | Milestone | Plans | Status | Completed |
 |-------|-----------|-------|--------|-----------|
-| 1. Type Hints Foundation | v1.0 | 7/7 | Complete | 2026-05-20 |
-| 2. UX Features | v1.0 | 5/5 | Complete | 2026-05-20 |
-| 3. Email System | v1.0 | — | Complete | 2026-05-20 |
-| 4. Infraestructura pytest | v1.1 | 2/2 | Complete | 2026-05-20 |
-| 5. Cobertura unitaria | v1.1 | 3/3 | Complete | 2026-05-20 |
-| 6. Integración y CI | v1.1 | 3/3 | Complete | 2026-05-20 |
-
-## Next
-
-No hay milestone activo. Iniciar con `/gsd-new-milestone`.
-
-**Deuda conocida:** TYPE-06 (Pyright strict en `views/` y utils mail/wxr) — ver `.planning/intel/PYRIGHT-ROLLOUT.md`.
+| 1–6 | v1.0–v1.1 | — | Complete | 2026-05-20 |
+| 7. Utils strict | v1.2 | 0/? | Not started | — |
+| 8. Views strict | v1.2 | 0/? | Not started | — |
+| 9. Config y CI | v1.2 | 0/? | Not started | — |
 
 ---
-*Last updated: 2026-05-20 — v1.1 shipped*
+*Last updated: 2026-05-20 — milestone v1.2 roadmap created*
