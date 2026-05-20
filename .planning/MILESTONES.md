@@ -1,5 +1,29 @@
 # Milestones
 
+## v1.1 Testing & Quality Foundation (Shipped: 2026-05-20)
+
+**Phases:** 3 (4–6) | **Plans:** 8 | **Commits:** 17 (v1.0..HEAD)
+
+**Delivered:** Infraestructura pytest, 53 tests (unit + integration), cobertura 96.9% en models/utils, CI pytest en PRs paralelo a Pyright.
+
+**Key accomplishments:**
+
+- `pytest.ini`, `tests/conftest.py`, batería funcional migrada (31 checks, TEST-02)
+- Tests unitarios User/Post y utils (markdown, image, rate_limit) con gate ≥70%
+- Integración CSRF/login, contacto con mock mail, health con config explícita
+- `.github/workflows/tests.yml` — `pytest tests/ --cov-fail-under=70` en cada PR
+
+**Archives:**
+
+- [Roadmap](milestones/v1.1-ROADMAP.md)
+- [Requirements](milestones/v1.1-REQUIREMENTS.md)
+
+### Known Gaps
+
+- **TYPE-06:** Pyright strict en `views/`, `utils/mail.py`, `utils/wxr.py` (deuda documentada, no bloqueó v1.1)
+
+---
+
 ## v1.0 Type Safety & UX Enhancements (Shipped: 2026-05-20)
 
 **Phases:** 3 | **Plans:** 12 | **Commits:** ~78 (17–20 May 2026)
@@ -18,7 +42,5 @@
 
 - [Roadmap](milestones/v1.0-ROADMAP.md)
 - [Requirements](milestones/v1.0-REQUIREMENTS.md)
-
-**Note:** Sin milestone audit previo (`/gsd-audit-milestone` recomendado para v1.1).
 
 ---

@@ -1,21 +1,21 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.1
-milestone_name: Testing & Quality Foundation
-status: milestone_complete
-last_updated: "2026-05-20T28:00:00Z"
+milestone: none
+milestone_name: none
+status: idle
+last_updated: "2026-05-20T30:00:00Z"
 last_activity: 2026-05-20
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 8
-  completed_plans: 8
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
 
-**Last updated:** 2026-05-20 — Fase 6 integración y CI completada (TEST-03, TEST-07–09)
+**Last updated:** 2026-05-20 — Milestone v1.1 archivado y tag `v1.1` creado
 
 ## Project Reference
 
@@ -23,46 +23,35 @@ See: `.planning/PROJECT.md`
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** Milestone v1.1 cerrado — opcional `/gsd-complete-milestone`
+**Current focus:** Sin milestone activo — `/gsd-new-milestone` para v1.2+
 
 ## Current Position
 
-Phase: 6 of 6 (Integración y CI)
-Plan: 06-03 (completado)
-**Status:** Milestone v1.1 complete
+**Status:** Idle (between milestones)
 
 ```
-Progress: [██████████] 3/3 fases v1.1 — Fase 6: 3/3 planes
+Milestones shipped: v1.0, v1.1
 ```
 
-**What's next:** `/gsd-complete-milestone` para archivar v1.1, o TYPE-06 (deuda opcional)
+**What's next:** `/gsd-new-milestone` o endurecer TYPE-06 como quick task
 
-## Performance Metrics
+## Deferred Items
 
-**Velocity (v1.0):**
-- Total plans completed: 12
-- Phases completed: 3
+Items acknowledged at v1.1 milestone close (2026-05-20):
 
-**By Phase (v1.1):**
-
-| Phase | Plans | Status |
-|-------|-------|--------|
-| 4. Infraestructura pytest | 2/2 | Complete |
-| 5. Cobertura unitaria | 3/3 | Complete |
-| 6. Integración y CI | 3/3 | Complete |
+| Category | Item | Status |
+|----------|------|--------|
+| type_debt | TYPE-06 Pyright strict views/mail/wxr | deferred |
+| e2e | TEST-10 Playwright | deferred v2 |
+| infra | Rate limit Redis multi-worker | deferred |
 
 ## Accumulated Context
 
-### Key Decisions (carried from v1.0)
+### Key Decisions
 
-- **Pyright por capas (2026-05-20):** CI en verde con `strict` en `models/` + utilidades clave; `views/` y resto de `utils/` usan `executionEnvironments` relajados hasta TYPE-06. Detalle: `.planning/intel/PYRIGHT-ROLLOUT.md`
-- **CSRF dual en tests:** `tests/conftest.py` mantiene CSRF off (batería funcional); `tests/integration/conftest.py` activa CSRF para TEST-07+
-- Email en tests de contacto — mock `enqueue_message`, sin SMTP en CI
-- Health tests — overrides explícitos de config; sin `?probe=1` en CI
-
-### Active TODOs
-
-*None*
+- **v1.1 shipped:** 53 tests, 96.9% cov models/utils, dual CI (pytest + pyright)
+- **CSRF tests:** integration/conftest.py separado del conftest raíz
+- **Health tests:** overrides explícitos MAIL_* (no depender de .env local)
 
 ### Current Blockers
 
@@ -70,7 +59,7 @@ Progress: [██████████] 3/3 fases v1.1 — Fase 6: 3/3 planes
 
 ## Session Continuity
 
-**Resume command:** `/gsd-complete-milestone`
+**Resume command:** `/gsd-new-milestone`
 
 ---
-*Previous milestone v1.0 archived in `.planning/milestones/`*
+*Milestones archived in `.planning/milestones/`*
