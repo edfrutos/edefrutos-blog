@@ -1,5 +1,6 @@
 from datetime import datetime
 from flask import Blueprint, jsonify, request
+from flask.typing import ResponseReturnValue
 from flask_login import login_required, current_user
 from models import db
 from models.post import Post
@@ -9,7 +10,7 @@ api_bp = Blueprint('api', __name__)
 
 
 @api_bp.route('/status')
-def status():
+def status() -> ResponseReturnValue:
     return jsonify({
         'status': 'running',
         'message': 'Blog CMS API funcionando correctamente',
@@ -20,7 +21,7 @@ def status():
 
 
 @api_bp.route('/posts')
-def posts_list():
+def posts_list() -> ResponseReturnValue:
     """Lista pública de posts publicados."""
     page = request.args.get('page', 1, type=int)
     per_page = request.args.get('per_page', 10, type=int)
@@ -43,14 +44,14 @@ def posts_list():
 
 
 @api_bp.route('/posts/<slug>')
-def post_detail(slug):
+def post_detail(slug: str) -> ResponseReturnValue:
     """Detalle de un post publicado."""
     post = Post.query.filter_by(slug=slug, is_published=True).first_or_404()
     return jsonify(post.to_dict(include_content=True))
 
 
 @api_bp.route('/data', methods=['GET', 'POST'])
-def data():
+def data() -> ResponseReturnValue:
     """Endpoint genérico de datos (compatibilidad con versión anterior)."""
     if request.method == 'POST':
         data = request.get_json() or {}
