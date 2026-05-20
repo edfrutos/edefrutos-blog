@@ -1,0 +1,39 @@
+{
+  "include": [
+    "models",
+    "views",
+    "utils",
+    "app.py",
+    "config"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/__pycache__",
+    ".venv",
+    "migrations",
+    "instance"
+  ],
+  "strict": [
+    "models",
+    "views",
+    "utils"
+  ],
+  "typeCheckingMode": "strict",
+  
+  "reportUnknownMemberType": "error",
+  "reportUnknownArgumentType": "error",
+  "reportUnknownVariableType": "error",
+  "reportUnknownParameterType": "error",
+  
+  "reportOptionalMemberAccess": "error",
+  "reportOptionalSubscript": "error",
+  "reportOptionalCall": "error",
+  
+  "reportUnnecessaryTypeIgnoreComment": "warning",
+  
+  "reportUnusedFunction": "none",
+  "reportUnusedVariable": "warning",
+  
+  "pythonVersion": "3.11",
+  "pythonPlatform": "All"
+}
