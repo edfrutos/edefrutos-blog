@@ -1,58 +1,64 @@
 from datetime import datetime
+from typing import Optional
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import String, Text, ForeignKey
 from . import db
 
 class Post(db.Model):
     """Modelo de Post/Artículo"""
     __tablename__ = 'posts'
     
-    id = db.Column(db.Integer, primary_key=True)
-    title = db.Column(db.String(200), nullable=False)
-    content = db.Column(db.Text, nullable=False)
-    summary = db.Column(db.String(500), nullable=True)
-    slug = db.Column(db.String(100), unique=True, nullable=False, index=True)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    summary: Mapped[Optional[str]] = mapped_column(String(500), default=None)
+    slug: Mapped[str] = mapped_column(String(100), unique=True, nullable=False, index=True)
     
     # Estado del post
-    is_published = db.Column(db.Boolean, default=False, nullable=False)
-    is_featured = db.Column(db.Boolean, default=False, nullable=False)
+    is_published: Mapped[bool] = mapped_column(default=False, nullable=False)
+    is_featured: Mapped[bool] = mapped_column(default=False, nullable=False)
     
     # Metadatos
-    tags = db.Column(db.String(200), nullable=True)  # Separados por comas
-    view_count = db.Column(db.Integer, default=0, nullable=False)
+    tags: Mapped[Optional[str]] = mapped_column(String(200), default=None)  # Separados por comas
+    view_count: Mapped[int] = mapped_column(default=0, nullable=False)
     
     # Timestamps
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-    published_at = db.Column(db.DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    published_at: Mapped[Optional[datetime]] = mapped_column(default=None)
     
     # Foreign Keys
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'), nullable=False)
+    
+    # Relaciones
+    author: Mapped["User"] = relationship(back_populates="posts")
     
     def __repr__(self):
         return f'<Post {self.title}>'
     
-    def publish(self):
+    def publish(self) -> None:
         """Publicar el post"""
         self.is_published = True
         self.published_at = datetime.utcnow()
     
-    def unpublish(self):
+    def unpublish(self) -> None:
         """Despublicar el post"""
         self.is_published = False
         self.published_at = None
     
     @property
-    def tag_list(self):
+    def tag_list(self) -> list[str]:
         """Lista de tags"""
         if self.tags:
             return [tag.strip() for tag in self.tags.split(',') if tag.strip()]
         return []
     
-    def increment_views(self):
+    def increment_views(self) -> None:
         """Incrementar contador de vistas"""
         self.view_count += 1
         db.session.commit()
     
-    def to_dict(self, include_content=False):
+    def to_dict(self, include_content: bool = False) -> dict[str, any]:
         """Convertir a diccionario para API"""
         data = {
             'id': self.id,
@@ -73,7 +79,7 @@ class Post(db.Model):
         return data
     
     @classmethod
-    def create_slug(cls, title):
+    def create_slug(cls, title: str) -> str:
         """Crear slug único desde el título"""
         import re
         # Crear slug base
