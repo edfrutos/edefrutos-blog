@@ -3,26 +3,50 @@ import smtplib
 import ssl
 import threading
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, cast
 
-from flask import current_app, url_for, render_template
+from flask import Flask, current_app, render_template, url_for
 from flask_mail import Mail, Message
 from models.user import User
 
 
+def _flask_app() -> Flask:
+    """App real detrás del proxy `current_app` (tipado para cola en hilo)."""
+    # LocalProxy expone _get_current_object en runtime; sin stub global de flask
+    return cast(Flask, getattr(current_app, '_get_current_object')())
+
+
+def _app_config() -> dict[str, Any]:
+    return _flask_app().config
+
+
+def _cfg_str(key: str) -> str | None:
+    raw = _app_config().get(key)
+    if raw is None:
+        return None
+    return str(raw)
+
+
+def _cfg_bool(key: str, default: bool = False) -> bool:
+    return bool(_app_config().get(key, default))
+
+
 def _mail() -> Mail:
-    return current_app.extensions['mail']
+    mail_ext = _flask_app().extensions.get('mail')
+    if not isinstance(mail_ext, Mail):
+        raise RuntimeError('Extensión Flask-Mail no inicializada')
+    return mail_ext
 
 
 def _default_sender() -> str | None:
-    return current_app.config.get('MAIL_DEFAULT_SENDER') or current_app.config.get('MAIL_USERNAME')
+    return _cfg_str('MAIL_DEFAULT_SENDER') or _cfg_str('MAIL_USERNAME')
 
 
 def _log_mail_error(context: str, recipients: list[str], error: Exception) -> None:
     """Registra fallos de envío sin silenciar la excepción en logs (EMAIL-06)."""
-    current_app.logger.error(
+    _flask_app().logger.error(
         f"Error enviando email ({context}) a {recipients}: {error}",
-        exc_info=current_app.config.get('DEBUG'),
+        exc_info=_cfg_bool('DEBUG'),
     )
 
 
@@ -34,14 +58,14 @@ def enqueue_message(msg: Message, *, context: str = 'email') -> None:
     if not msg.sender:
         msg.sender = _default_sender()
 
-    app = current_app._get_current_object()
+    app = _flask_app()
 
     def _worker() -> None:
         with app.app_context():
             try:
                 _mail().send(msg)
             except Exception as e:
-                recipients = list(getattr(msg, 'recipients', []) or [])
+                recipients = list(msg.recipients or [])
                 _log_mail_error(context, recipients, e)
 
     threading.Thread(target=_worker, daemon=True).start()
@@ -73,10 +97,10 @@ def mail_config_status(*, smtp_probe: bool = False) -> dict[str, Any]:
     Estado de configuración de correo para health checks (EMAIL-05).
     Con smtp_probe=True intenta login SMTP (puede tardar ~2-10s).
     """
-    cfg = current_app.config
-    username = cfg.get('MAIL_USERNAME')
-    password = cfg.get('MAIL_PASSWORD')
-    sender = cfg.get('MAIL_DEFAULT_SENDER') or username
+    cfg = _app_config()
+    username = _cfg_str('MAIL_USERNAME')
+    password = _cfg_str('MAIL_PASSWORD')
+    sender = _cfg_str('MAIL_DEFAULT_SENDER') or username
     admin = cfg.get('ADMIN_EMAIL')
     configured = bool(username and password and sender)
 
@@ -89,7 +113,7 @@ def mail_config_status(*, smtp_probe: bool = False) -> dict[str, Any]:
     }
 
     if not configured:
-        missing = []
+        missing: list[str] = []
         if not username:
             missing.append('MAIL_USERNAME')
         if not password:
@@ -100,17 +124,24 @@ def mail_config_status(*, smtp_probe: bool = False) -> dict[str, Any]:
         return result
 
     if smtp_probe:
-        server = cfg.get('MAIL_SERVER', 'smtp.gmail.com')
+        if not username or not password:
+            result['smtp'] = 'error'
+            result['smtp_error'] = 'MAIL_USERNAME o MAIL_PASSWORD no configurados'
+            return result
+
+        smtp_user = username
+        smtp_pass = password
+        server = str(cfg.get('MAIL_SERVER', 'smtp.gmail.com'))
         port = int(cfg.get('MAIL_PORT') or 587)
-        use_tls = cfg.get('MAIL_USE_TLS', True)
+        use_tls = bool(cfg.get('MAIL_USE_TLS', True))
         try:
             if use_tls:
                 with smtplib.SMTP(server, port, timeout=10) as smtp:
                     smtp.starttls(context=ssl.create_default_context())
-                    smtp.login(str(username), str(password))
+                    smtp.login(smtp_user, smtp_pass)
             else:
                 with smtplib.SMTP_SSL(server, port, timeout=10) as smtp:
-                    smtp.login(str(username), str(password))
+                    smtp.login(smtp_user, smtp_pass)
             result['smtp'] = 'ok'
         except Exception as e:
             result['smtp'] = 'error'
@@ -123,7 +154,10 @@ def mail_config_status(*, smtp_probe: bool = False) -> dict[str, Any]:
 
 def send_approval_pending_email(user: User) -> None:
     """Notifica a todos los admins que hay un registro pendiente de aprobación."""
-    admins = User.query.filter_by(is_admin=True, is_active=True).all()
+    admins = cast(
+        list[User],
+        User.query.filter_by(is_admin=True, is_active=True).all(),
+    )
     if not admins:
         return
 
@@ -212,13 +246,14 @@ def enqueue_contact_email_to_admin(
     Encola email al admin con recipients=[ADMIN_EMAIL] (EMAIL-03).
     Si ADMIN_EMAIL no está configurado, registra error y retorna sin lanzar.
     """
-    admin = current_app.config.get('ADMIN_EMAIL')
-    if not admin:
-        current_app.logger.error(
+    admin_raw = _app_config().get('ADMIN_EMAIL')
+    if not admin_raw:
+        _flask_app().logger.error(
             'ADMIN_EMAIL no configurado; no se puede enviar mensaje de contacto'
         )
         return
 
+    admin = str(admin_raw)
     timestamp = datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M UTC')
     html = render_template(
         'email/contact.html',
