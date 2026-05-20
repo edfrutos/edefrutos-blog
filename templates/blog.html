@@ -14,38 +14,49 @@
 {% if posts.items %}
     {% for post in posts.items %}
     <article class="card mb-2" style="margin-bottom: 20px;">
-        <div class="flex items-center justify-between" style="margin-bottom: 10px;">
-            <div class="flex flex-wrap gap-2 items-center">
-                {% if post.is_featured %}
-                <span class="badge badge-warning">Destacado</span>
+        <div class="post-card-content">
+            {% if post.featured_image_url %}
+            <img src="{{ post.featured_image_url }}" alt="{{ post.title }}"
+                 class="post-featured-image" loading="lazy" width="400" height="300">
+            {% else %}
+            <div class="post-card-placeholder" role="img" aria-label="Sin imagen destacada">🖼️<br>Sin imagen</div>
+            {% endif %}
+
+            <div class="post-card-text">
+                <div class="flex items-center justify-between" style="margin-bottom: 10px;">
+                    <div class="flex flex-wrap gap-2 items-center">
+                        {% if post.is_featured %}
+                        <span class="badge badge-warning">Destacado</span>
+                        {% endif %}
+                        {% for tag in post.tag_list %}
+                        <span class="badge badge-info">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                    <span class="text-muted" style="font-size: 0.82em;">
+                        {{ post.published_at.strftime('%d %b %Y') if post.published_at else '' }}
+                        · {{ post.view_count }} vista{{ 's' if post.view_count != 1 else '' }}
+                    </span>
+                </div>
+
+                <h2 style="font-size: 1.3em; margin-bottom: 8px;">
+                    <a href="{{ url_for('main.post_detail', slug=post.slug) }}"
+                       style="text-decoration: none; color: var(--dark);">
+                        {{ post.title }}
+                    </a>
+                </h2>
+
+                {% if post.summary %}
+                <p class="text-muted" style="margin-bottom: 14px;">{{ post.summary }}</p>
                 {% endif %}
-                {% for tag in post.tag_list %}
-                <span class="badge badge-info">{{ tag }}</span>
-                {% endfor %}
+
+                <div class="flex items-center justify-between">
+                    <span class="text-muted" style="font-size: 0.85em;">
+                        Por {{ post.author.full_name if post.author else 'Autor desconocido' }}
+                    </span>
+                    <a href="{{ url_for('main.post_detail', slug=post.slug) }}"
+                       class="btn btn-outline btn-sm">Leer →</a>
+                </div>
             </div>
-            <span class="text-muted" style="font-size: 0.82em;">
-                {{ post.published_at.strftime('%d %b %Y') if post.published_at else '' }}
-                · {{ post.view_count }} vista{{ 's' if post.view_count != 1 else '' }}
-            </span>
-        </div>
-
-        <h2 style="font-size: 1.3em; margin-bottom: 8px;">
-            <a href="{{ url_for('main.post_detail', slug=post.slug) }}"
-               style="text-decoration: none; color: var(--dark);">
-                {{ post.title }}
-            </a>
-        </h2>
-
-        {% if post.summary %}
-        <p class="text-muted" style="margin-bottom: 14px;">{{ post.summary }}</p>
-        {% endif %}
-
-        <div class="flex items-center justify-between">
-            <span class="text-muted" style="font-size: 0.85em;">
-                Por {{ post.author.full_name if post.author else 'Autor desconocido' }}
-            </span>
-            <a href="{{ url_for('main.post_detail', slug=post.slug) }}"
-               class="btn btn-outline btn-sm">Leer →</a>
         </div>
     </article>
     {% endfor %}
