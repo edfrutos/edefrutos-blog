@@ -29,7 +29,8 @@ def optimize_image_bytes_for_upload(raw: bytes, max_bytes: int = 200_000) -> byt
     """Redimensiona y comprime bytes de imagen a JPEG optimizado para web."""
     img = Image.open(io.BytesIO(raw))
     img = _to_rgb(img)
-    img.thumbnail((_MAX_DIMENSION, _MAX_DIMENSION), Image.LANCZOS)
+    resample = Image.Resampling.LANCZOS
+    img.thumbnail((_MAX_DIMENSION, _MAX_DIMENSION), resample)
 
     best: bytes = b''
     for quality in _JPEG_QUALITY_LADDER:

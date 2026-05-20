@@ -1,4 +1,6 @@
 import logging
+import os
+
 import structlog
 from flask import Flask
 from flask_log_request_id import RequestIDLogFilter
@@ -8,7 +10,8 @@ def setup_logging(app: Flask) -> logging.Logger:
     """Configurar logging estructurado para la aplicación"""
     
     # Configurar nivel de logging
-    log_level = getattr(logging, app.config.get('LOG_LEVEL', 'INFO').upper())
+    level_name = os.environ.get('LOG_LEVEL', 'INFO').upper()
+    log_level = getattr(logging, level_name, logging.INFO)
     
     # Configurar structlog
     structlog.configure(

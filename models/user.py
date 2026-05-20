@@ -121,6 +121,10 @@ class User(UserMixin, db.Model):
     @classmethod
     def create_user(cls, username: str, email: str, password: str, **kwargs: Any) -> User:
         """Crea un nuevo usuario. is_approved=False por defecto."""
-        user = cls(username=username, email=email, **kwargs)
+        user = cls()
+        user.username = username
+        user.email = email
+        for key, value in kwargs.items():
+            setattr(user, key, value)
         user.set_password(password)
         return user

@@ -7,6 +7,14 @@ T = TypeVar('T')
 
 current_user: Any
 
+
+class UserMixin:
+    is_authenticated: bool
+    is_anonymous: bool
+
+    def get_id(self) -> str: ...
+
+
 class LoginManager:
     login_view: str | None
     login_message: str
