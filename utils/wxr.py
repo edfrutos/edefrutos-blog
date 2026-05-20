@@ -31,14 +31,14 @@ def _cdata(text: str) -> str:
     return f'<![CDATA[{text or ""}]]>'
 
 
-def _wp_date(dt: datetime) -> str:
+def _wp_date(dt: datetime | None) -> str:
     """Formatea fecha al estilo WordPress: 2026-05-17 10:30:00"""
     if dt is None:
         dt = datetime.utcnow()
     return dt.strftime('%Y-%m-%d %H:%M:%S')
 
 
-def _wp_date_gmt(dt: datetime) -> str:
+def _wp_date_gmt(dt: datetime | None) -> str:
     return _wp_date(dt)
 
 
@@ -50,7 +50,7 @@ def _md_to_html(text: str) -> str:
     )
 
 
-def generate_wxr(posts: list, site_url: str = 'https://example.com',
+def generate_wxr(posts: list[any], site_url: str = 'https://example.com',
                  site_title: str = 'Blog exportado') -> bytes:
     """
     Genera el XML WXR a partir de una lista de objetos Post.
@@ -169,7 +169,7 @@ def _esc(text: str) -> str:
     )
 
 
-def _rfc822(dt: datetime) -> str:
+def _rfc822(dt: datetime | None) -> str:
     """Fecha en formato RFC 822 que usa RSS: Mon, 17 May 2026 10:00:00 +0000"""
     if dt is None:
         dt = datetime.utcnow()
