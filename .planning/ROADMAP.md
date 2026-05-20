@@ -33,7 +33,7 @@ Plans:
 - [x] 01-07-PLAN.md — Gap closure: Type hints syntax (any→Any) + forward refs + views verification (Wave 1)
 
 ### Phase 2: UX Features
-**Goal**: Blog displays featured images in listings and provides contact form
+**Goal**: Blog displays featured images in listings and provides contact form with CSRF protection
 **Depends on**: Phase 1
 **Requirements**: IMG-01, IMG-02, IMG-03, IMG-04, IMG-05, CONT-01, CONT-02, CONT-03, CONT-04, CONT-05, CONT-06
 **Success Criteria** (what must be TRUE):
@@ -43,8 +43,15 @@ Plans:
   4. User can fill contact form with 3-4 fields and receive confirmation
   5. User cannot submit form from external sites (CSRF protection active)
   6. Contact form validates email format and blocks spam with honeypot + rate limiting
-**Plans**: TBD
+**Plans**: 5 plans in 3 waves
 **UI hint**: yes
+
+Plans:
+- [x] 02-01-PLAN.md — Flask-WTF CSRF global, tokens en formularios POST y EasyMDE upload (Wave 1)
+- [ ] 02-02-PLAN.md — Post `featured_image_url` + helper Markdown + migración IMG-01 (Wave 1)
+- [ ] 02-03-PLAN.md — Listado blog layout UI-SPEC 40/60, lazy, placeholder (Wave 2)
+- [ ] 02-04-PLAN.md — Optimización Pillow uploads ≤200KB IMG-04 (Wave 2)
+- [ ] 02-05-PLAN.md — Formulario `/contacto`, rate limit, mail async, navbar, 429 (Wave 3)
 
 ### Phase 3: Email System
 **Goal**: Reliable email delivery for contact messages and password recovery
@@ -64,9 +71,9 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Type Hints Foundation | 6/7 | Gap closure plan added | - |
-| 2. UX Features | 0/0 | Not started | - |
+| 2. UX Features | 1/5 | In Progress | - |
 | 3. Email System | 0/0 | Not started | - |
 
 ---
 *Roadmap created: 2026-05-20*
-*Last updated: 2026-05-20 after Phase 1 planning*
+*Last updated: 2026-05-20 after 02-01 plan execution*

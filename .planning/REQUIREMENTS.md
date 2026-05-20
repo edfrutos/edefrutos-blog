@@ -27,7 +27,7 @@ Requirements para este milestone. Cada uno mapea a fases del roadmap.
 
 - [ ] **CONT-01**: Formulario de contacto con 3-4 campos (nombre, email, mensaje, [asunto opcional])
 - [ ] **CONT-02**: Validación de email format en cliente y servidor
-- [ ] **CONT-03**: CSRF protection activa (Flask-WTF)
+- [x] **CONT-03**: CSRF protection activa (Flask-WTF)
 - [ ] **CONT-04**: Protección anti-spam con honeypot + rate limiting (sin CAPTCHA)
 - [ ] **CONT-05**: Botón de contacto visible en navegación principal
 - [ ] **CONT-06**: Confirmación visual después de envío exitoso
@@ -106,7 +106,7 @@ Cuáles fases cubren cuáles requirements. Actualizado durante creación de road
 | IMG-05 | Phase 2 | Pending |
 | CONT-01 | Phase 2 | Pending |
 | CONT-02 | Phase 2 | Pending |
-| CONT-03 | Phase 2 | Pending |
+| CONT-03 | Phase 2 | Complete |
 | CONT-04 | Phase 2 | Pending |
 | CONT-05 | Phase 2 | Pending |
 | CONT-06 | Phase 2 | Pending |
