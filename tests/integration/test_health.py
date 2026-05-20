@@ -1,0 +1,83 @@
+"""Tests de integración: endpoints /health y /health/email (TEST-09)."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from app import create_app
+
+
+@pytest.fixture
+def health_app_valid():
+    """App con configuración SMTP y ADMIN_EMAIL explícita (sin depender de .env)."""
+    app = create_app('testing')
+    app.config.update({
+        'MAIL_USERNAME': 'smtp-user@localhost',
+        'MAIL_PASSWORD': 'fake-pass-for-ci',
+        'MAIL_DEFAULT_SENDER': 'smtp-user@localhost',
+        'ADMIN_EMAIL': 'contact-admin@localhost',
+    })
+    return app
+
+
+def test_health_valid_config(health_app_valid):
+    client = health_app_valid.test_client()
+    response = client.get('/health')
+    assert response.status_code == 200
+
+    payload = json.loads(response.data)
+    assert payload['status'] == 'healthy'
+    assert 'email' in payload
+    assert payload['email']['configured'] is True
+    assert payload['email']['admin_email_set'] is True
+
+
+def test_health_email_configured(health_app_valid):
+    client = health_app_valid.test_client()
+    response = client.get('/health/email')
+    assert response.status_code == 200
+
+    payload = json.loads(response.data)
+    assert payload['status'] == 'healthy'
+
+
+def test_health_missing_admin_email(health_app_valid):
+    health_app_valid.config['ADMIN_EMAIL'] = None
+    client = health_app_valid.test_client()
+    response = client.get('/health')
+    assert response.status_code == 200
+
+    payload = json.loads(response.data)
+    assert payload['email']['admin_email_set'] is False
+
+
+def test_health_email_misconfigured_without_smtp():
+    app = create_app('testing')
+    app.config.update({
+        'MAIL_USERNAME': None,
+        'MAIL_PASSWORD': None,
+        'MAIL_DEFAULT_SENDER': None,
+    })
+    client = app.test_client()
+    response = client.get('/health/email')
+    assert response.status_code == 503
+
+    payload = json.loads(response.data)
+    assert payload['status'] == 'misconfigured'
+
+
+def test_health_overall_degraded_without_smtp():
+    app = create_app('testing')
+    app.config.update({
+        'MAIL_USERNAME': None,
+        'MAIL_PASSWORD': None,
+        'MAIL_DEFAULT_SENDER': None,
+    })
+    client = app.test_client()
+    response = client.get('/health')
+    assert response.status_code == 200
+
+    payload = json.loads(response.data)
+    assert payload['status'] == 'degraded'

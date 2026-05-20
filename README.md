@@ -223,7 +223,8 @@ Solo integración:
 ### Estructura
 
 - `tests/conftest.py` — fixtures `app`, `client`, `admin_user`, `logged_in_client`
-- `tests/integration/` — flujos HTTP end-to-end
+- `tests/integration/` — flujos HTTP end-to-end (funcional, CSRF, contacto, health)
+- `tests/integration/conftest.py` — `csrf_client`, `extract_csrf_token`, limpieza rate limit
 - `pytest.ini` — `testpaths = tests`
 
 ### Cobertura (fase 5 — TEST-06)
@@ -242,7 +243,7 @@ Solo unitarios (desarrollo rápido):
 
 `pytest.ini` no incluye `--cov` en `addopts` (ejecución rápida por defecto; gate explícito arriba). Reporte HTML opcional: añadir `--cov-report=html` (salida en `htmlcov/`, ya en `.gitignore`).
 
-CI con pytest en PRs: fase 6 del milestone v1.1.
+**CI:** En cada push/PR a `main`, el workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) ejecuta `pytest tests/ --cov --cov-report=term-missing --cov-fail-under=70` (paralelo a `type-check.yml`). Integración focalizada: `tests/integration/test_auth_csrf.py`, `test_contact.py`, `test_health.py` (CSRF on vía `tests/integration/conftest.py`; el `tests/conftest.py` raíz mantiene CSRF off para la batería funcional).
 
 Ver `.planning/phases/01-type-hints-foundation/01-CONTEXT.md` para más detalles.
 
