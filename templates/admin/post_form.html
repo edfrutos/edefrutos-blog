@@ -116,7 +116,7 @@
 </div>
 
 <form method="POST" id="postForm">
-    {{ csrf_token() }}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="card" style="margin-bottom: 20px;">
         <div class="form-group">
             <label for="title">Título *</label>

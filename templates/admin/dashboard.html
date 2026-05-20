@@ -62,7 +62,7 @@
                         <a href="{{ url_for('admin.post_edit', post_id=post.id) }}"
                            class="btn btn-primary btn-sm">Editar</a>
                         <form method="POST" action="{{ url_for('admin.post_toggle', post_id=post.id) }}" style="display:inline;">
-                            {{ csrf_token() }}
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-warning btn-sm">
                                 {{ 'Despublicar' if post.is_published else 'Publicar' }}
                             </button>
@@ -70,7 +70,7 @@
                         <form method="POST" action="{{ url_for('admin.post_delete', post_id=post.id) }}"
                               style="display:inline;"
                               onsubmit="return confirm('¿Eliminar «{{ post.title }}»? Esta acción no se puede deshacer.')">
-                            {{ csrf_token() }}
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
                         </form>
                     </div>

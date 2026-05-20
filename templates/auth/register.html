@@ -10,7 +10,7 @@
     </p>
 
     <form method="POST" action="{{ url_for('auth.register') }}">
-      {{ csrf_token() }}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
         <div class="form-group">
