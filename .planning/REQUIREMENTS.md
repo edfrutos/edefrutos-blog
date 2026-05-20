@@ -14,9 +14,9 @@
 
 ### Unit Coverage
 
-- [ ] **TEST-04**: Models (`User`, `Post`) con tests de métodos críticos (password, tokens, `featured_image_url`, `to_dict`)
-- [ ] **TEST-05**: Utils (`markdown_helpers`, `image_helpers`, `rate_limit`) con tests unitarios aislados
-- [ ] **TEST-06**: Cobertura global ≥70% en `models/` y `utils/` (reporte `coverage.py`)
+- [x] **TEST-04**: Models (`User`, `Post`) con tests de métodos críticos (password, tokens, `featured_image_url`, `to_dict`)
+- [x] **TEST-05**: Utils (`markdown_helpers`, `image_helpers`, `rate_limit`) con tests unitarios aislados
+- [x] **TEST-06**: Cobertura global ≥70% en `models/` y `utils/` (reporte `coverage.py`)
 
 ### Integration Tests
 
@@ -57,9 +57,9 @@ Cumplido en CI (TYPE-05), pendiente de endurecimiento estricto en capas web:
 | TEST-01 | Phase 4 | Complete |
 | TEST-02 | Phase 4 | Complete |
 | TEST-03 | Phase 6 | Pending |
-| TEST-04 | Phase 5 | Pending |
-| TEST-05 | Phase 5 | Pending |
-| TEST-06 | Phase 5 | Pending |
+| TEST-04 | Phase 5 | Complete |
+| TEST-05 | Phase 5 | Complete |
+| TEST-06 | Phase 5 | Complete |
 | TEST-07 | Phase 6 | Pending |
 | TEST-08 | Phase 6 | Pending |
 | TEST-09 | Phase 6 | Pending |

@@ -39,7 +39,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 ### Active (v1.1)
 
 - [x] pytest + estructura `tests/` — TEST-01 (fase 4)
-- [ ] Cobertura ≥70% models/utils — TEST-04–06
+- [x] Cobertura ≥70% models/utils — TEST-04–06 (fase 5, 96.9%)
 - [ ] Integration tests + CI — TEST-07–09, TEST-03
 
 ### Out of Scope

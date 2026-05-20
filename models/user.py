@@ -91,7 +91,12 @@ class User(UserMixin, db.Model):
         """Devuelve True si el token es válido y no ha expirado."""
         if not self.reset_token or self.reset_token != token:
             return False
-        if not self.reset_token_expires or datetime.now(timezone.utc) > self.reset_token_expires:
+        if not self.reset_token_expires:
+            return False
+        expires = self.reset_token_expires
+        if expires.tzinfo is None:
+            expires = expires.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) > expires:
             return False
         return True
 

@@ -23,7 +23,7 @@ Ver detalles completos en `.planning/milestones/v1.0-ROADMAP.md`.
 **Milestone Goal:** Base de tests automatizados (pytest + cobertura + CI) sobre el código type-safe de v1.0.
 
 - [x] **Phase 4: Infraestructura pytest** — pytest, `tests/`, fixtures y migración de suite funcional — completed 2026-05-20
-- [ ] **Phase 5: Cobertura unitaria** — tests en models/utils con ≥70% cobertura
+- [x] **Phase 5: Cobertura unitaria** — tests en models/utils con ≥70% cobertura — completed 2026-05-20
 - [ ] **Phase 6: Integración y CI** — flujos HTTP, email mock y GitHub Actions en PRs
 
 ## Phase Details
@@ -58,9 +58,9 @@ Plans:
 **Plans:** 3 plans
 
 Plans:
-- [ ] 05-01-PLAN.md — Fixtures unit function-scoped + tests models User/Post (TEST-04)
-- [ ] 05-02-PLAN.md — Tests unitarios utils: markdown, image, rate_limit (TEST-05)
-- [ ] 05-03-PLAN.md — .coveragerc + gate ≥70% documentado en README (TEST-06)
+- [x] 05-01-PLAN.md — Fixtures unit function-scoped + tests models User/Post (TEST-04)
+- [x] 05-02-PLAN.md — Tests unitarios utils: markdown, image, rate_limit (TEST-05)
+- [x] 05-03-PLAN.md — .coveragerc + gate ≥70% documentado en README (TEST-06)
 
 ### Phase 6: Integración y CI
 **Goal**: Flujos HTTP y email se validan automáticamente en cada PR
@@ -82,7 +82,7 @@ Plans:
 | 2. UX Features | v1.0 | 5/5 | Complete | 2026-05-20 |
 | 3. Email System | v1.0 | — | Complete | 2026-05-20 |
 | 4. Infraestructura pytest | v1.1 | 2/2 | Complete | 2026-05-20 |
-| 5. Cobertura unitaria | v1.1 | 0/3 | Not started | - |
+| 5. Cobertura unitaria | v1.1 | 3/3 | Complete | 2026-05-20 |
 | 6. Integración y CI | v1.1 | 0/TBD | Not started | - |
 
 ---

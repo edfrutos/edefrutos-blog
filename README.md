@@ -226,7 +226,23 @@ Solo integración:
 - `tests/integration/` — flujos HTTP end-to-end
 - `pytest.ini` — `testpaths = tests`
 
-Cobertura (`pytest --cov`) y CI en PRs llegan en las fases 5–6 del milestone v1.1.
+### Cobertura (fase 5 — TEST-06)
+
+Alcance: solo `models/` y `utils/`. Excluidos del denominador: `utils/mail.py`, `utils/wxr.py`, `utils/logging_config.py` (configurado en `.coveragerc`). Umbral mínimo: **70%**.
+
+```bash
+.venv/bin/pytest tests/ --cov --cov-report=term-missing --cov-fail-under=70
+```
+
+Solo unitarios (desarrollo rápido):
+
+```bash
+.venv/bin/pytest tests/unit/ --cov --cov-report=term-missing --cov-fail-under=70
+```
+
+`pytest.ini` no incluye `--cov` en `addopts` (ejecución rápida por defecto; gate explícito arriba). Reporte HTML opcional: añadir `--cov-report=html` (salida en `htmlcov/`, ya en `.gitignore`).
+
+CI con pytest en PRs: fase 6 del milestone v1.1.
 
 Ver `.planning/phases/01-type-hints-foundation/01-CONTEXT.md` para más detalles.
 
