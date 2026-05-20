@@ -25,15 +25,15 @@ See: `.planning/PROJECT.md`
 
 ## Current Position
 
-Phase: Not started (roadmap definido; pendiente planificar fase 7)
+Phase: 7 of 9 (Utils strict — Ola A)
 Plan: —
 **Status:** Ready to plan
 
 ```
-Progress: [░░░░░░░░░░] 0/3 fases v1.2
+Progress: [░░░░░░░░░░] 0/3 fases v1.2 — Fase 7: contexto ✓
 ```
 
-**What's next:** `/gsd-discuss-phase 7` o `/gsd-plan-phase 7`
+**What's next:** `/gsd-plan-phase 7`
 
 ## Deferred Items (post-v1.2)
 
@@ -62,6 +62,11 @@ Progress: [░░░░░░░░░░] 0/3 fases v1.2
 ## Session Continuity
 
 **Resume command:** `/gsd-plan-phase 7`
+
+## Session Continuity (Phase 7)
+
+**Stopped at:** Phase 7 context gathered  
+**Resume file:** `.planning/phases/07-utils-strict-ola-a/07-CONTEXT.md`
 
 ---
 *Phase dirs archivados en `.planning/milestones/v1.1-phases/`*
