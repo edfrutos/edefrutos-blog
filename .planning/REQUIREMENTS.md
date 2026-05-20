@@ -40,8 +40,8 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TYPE-06 | Phase 7 | Pending |
-| TYPE-07 | Phase 7 | Pending |
+| TYPE-06 | Phase 7 | Complete |
+| TYPE-07 | Phase 7 | Complete |
 | TYPE-08 | Phase 8 | Pending |
 | TYPE-09 | Phase 9 | Pending |
 
