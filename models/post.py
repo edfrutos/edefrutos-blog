@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Text, ForeignKey
@@ -23,8 +23,8 @@ class Post(db.Model):
     view_count: Mapped[int] = mapped_column(default=0, nullable=False)
     
     # Timestamps
-    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow, nullable=False)
-    updated_at: Mapped[datetime] = mapped_column(default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
     published_at: Mapped[Optional[datetime]] = mapped_column(default=None)
     
     # Foreign Keys
@@ -39,7 +39,7 @@ class Post(db.Model):
     def publish(self) -> None:
         """Publicar el post"""
         self.is_published = True
-        self.published_at = datetime.utcnow()
+        self.published_at = datetime.now(timezone.utc)
     
     def unpublish(self) -> None:
         """Despublicar el post"""

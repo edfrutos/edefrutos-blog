@@ -1,5 +1,5 @@
 import secrets
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 from flask_login import UserMixin
 from flask_bcrypt import generate_password_hash, check_password_hash
@@ -33,9 +33,9 @@ class User(UserMixin, db.Model):
     reset_token_expires: Mapped[Optional[datetime]] = mapped_column(default=None)
 
     # Timestamps
-    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow, nullable=False)
-    updated_at: Mapped[datetime] = mapped_column(default=datetime.utcnow,
-                           onupdate=datetime.utcnow, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc),
+                           onupdate=lambda: datetime.now(timezone.utc), nullable=False)
     last_login: Mapped[Optional[datetime]] = mapped_column(default=None)
 
     # Relaciones
@@ -78,14 +78,14 @@ class User(UserMixin, db.Model):
     def generate_reset_token(self) -> str:
         """Genera un token seguro de recuperación válido 1 hora."""
         self.reset_token = secrets.token_urlsafe(32)
-        self.reset_token_expires = datetime.utcnow() + timedelta(hours=1)
+        self.reset_token_expires = datetime.now(timezone.utc) + timedelta(hours=1)
         return self.reset_token
 
     def verify_reset_token(self, token: str) -> bool:
         """Devuelve True si el token es válido y no ha expirado."""
         if not self.reset_token or self.reset_token != token:
             return False
-        if not self.reset_token_expires or datetime.utcnow() > self.reset_token_expires:
+        if not self.reset_token_expires or datetime.now(timezone.utc) > self.reset_token_expires:
             return False
         return True
 
