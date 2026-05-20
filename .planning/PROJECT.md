@@ -31,7 +31,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 <!-- Scope actual — construyendo hacia estos objetivos -->
 
-- [ ] Type hints incrementales en models, views, utils
+- [x] Type hints incrementales en models, views, utils — Validated in Phase 01: Type Hints Foundation
 - [ ] Imagen destacada en listado de posts (primera imagen a la izquierda, título y resumen a la derecha)
 - [ ] Formulario de contacto funcional con botón visible
 - [ ] Sistema de email configurado con Gmail App Password para recuperación de contraseña
@@ -91,4 +91,4 @@ Este documento evoluciona en transiciones de fase y límites de milestone.
 4. Actualizar Context con el estado actual
 
 ---
-*Last updated: 2026-05-20 after initialization*
+*Last updated: 2026-05-20 after Phase 01 completion*
