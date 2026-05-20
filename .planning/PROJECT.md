@@ -2,93 +2,81 @@
 
 ## What This Is
 
-Blog personal con CMS integrado donde las entradas se escriben en Markdown y se renderizan en HTML. Incluye panel de administración completo, sistema de autenticación con aprobación de usuarios, y capacidades de exportación a WordPress. El proyecto busca una base de código confiable y mantenible para seguir creciendo.
+Blog personal con CMS integrado: entradas en Markdown, panel de administración, autenticación con aprobación de usuarios, exportación WordPress, listado con imágenes destacadas, formulario de contacto con CSRF y envío de correo vía Gmail.
 
 ## Core Value
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
+## Current State (v1.0 shipped 2026-05-20)
+
+- **Type safety:** Pyright strict, modelos SQLAlchemy 2.0 `Mapped[]`, views con `ResponseReturnValue`, CI con type check
+- **UX:** Imagen destacada 40/60, lazy load, uploads ≤200KB, `/contacto` con honeypot y rate limit
+- **Email:** Cola en hilo para contacto, reset y notificaciones; `/health` + `/health/email`; Gmail App Password documentado
+- **Tests:** 31 tests funcionales pasando
+
 ## Requirements
 
-### Validated
+### Validated (v1.0)
 
-<!-- Capacidades que ya existen y funcionan -->
+- ✓ Type hints en models, utils y views — v1.0 Phase 1
+- ✓ Pyright strict + CI — v1.0 Phase 1
+- ✓ Imagen destacada y layout listado — v1.0 Phase 2
+- ✓ Formulario contacto + CSRF — v1.0 Phase 2
+- ✓ Email Gmail, cola async, health check — v1.0 Phase 3
+- ✓ Blog, CMS, auth, API, Docker — pre-existente
 
-- ✓ Blog público con posts en Markdown — existing
-- ✓ Paginación y sistema de etiquetas — existing
-- ✓ Editor Markdown enriquecido (EasyMDE) con vista previa — existing
-- ✓ Subida de imágenes al servidor desde el editor — existing
-- ✓ Panel de administración para posts y usuarios — existing
-- ✓ Sistema de autenticación con login/logout — existing
-- ✓ Registro de usuarios con aprobación por admin — existing
-- ✓ Perfiles de usuario con avatares — existing
-- ✓ Recuperación de contraseña (implementado pero no configurado) — existing
-- ✓ Exportación de posts a formato WXR (WordPress) — existing
-- ✓ API REST pública para posts — existing
-- ✓ Dockerizada con Gunicorn — existing
+### Active (next milestone)
 
-### Active
-
-<!-- Scope actual — construyendo hacia estos objetivos -->
-
-- [x] Type hints incrementales en models, views, utils — Validated in Phase 01: Type Hints Foundation
-- [ ] Imagen destacada en listado de posts (primera imagen a la izquierda, título y resumen a la derecha)
-- [ ] Formulario de contacto funcional con botón visible
-- [ ] Sistema de email configurado con Gmail App Password para recuperación de contraseña
+- [ ] Suite de tests unitarios (70%+ coverage) — v2 TEST-01
+- [ ] WebP y optimización avanzada de imágenes — v2 PERF-01
+- [ ] Structured logging (structlog) — v2 INFRA-03
+- [ ] Monitoring (Sentry) — v2 INFRA-04
 
 ### Out of Scope
 
-<!-- Boundaries explícitos — por qué no están en este milestone -->
-
-- Suite de testing completa — Deferred. Primero establecer type safety, luego construir tests sobre base sólida.
-- Migraciones con Flask-Migrate — Deferred. Schema es estable, no hay cambios frecuentes que justifiquen migraciones ahora.
-- Cambio a PostgreSQL — Deferred. SQLite suficiente para tráfico actual, migrar cuando sea necesario.
-- Structured logging con structlog — Deferred. Print statements funcionan para debugging actual.
-- Forms con Flask-WTF — Deferred. Validación manual funciona, refactorizar cuando type hints estén completos.
+| Feature | Reason |
+|---------|--------|
+| CAPTCHA | Honeypot + rate limit suficientes |
+| Campo separado featured image | Extracción desde Markdown (D-01) |
+| OAuth login | Email/password suficiente para blog personal |
+| Migración PostgreSQL | SQLite OK hasta escalar |
 
 ## Context
 
-**Brownfield project:** El blog ya está en producción con funcionalidades completas. Este milestone se centra en mejorar la base de código existente antes de agregar más capacidades.
+**Stack:** Python 3.11, Flask, SQLAlchemy, SQLite, Flask-Mail, Flask-WTF, EasyMDE, Docker + Gunicorn.
 
-**Stack técnico:** Python 3.11, Flask con Blueprint pattern, SQLAlchemy ORM, SQLite (dev) / PostgreSQL (prod potencial), Docker + Gunicorn, templates Jinja2.
+**Deployment:** Plesk + MariaDB documentado en `DEPLOY.md`.
 
-**Estado actual:** Código funcional pero sin type hints, con validación manual de formularios, y configuración de email incompleta. Identificadas áreas de mejora en seguridad, testing y arquitectura (ver `.planning/codebase/CONCERNS.md`).
-
-**Siguiente fase:** Una vez la base esté reforzada con type safety y las mejoras de UX implementadas (imagen destacada, contacto), el proyecto estará listo para funcionalidades más ambiciosas sin acumular deuda técnica.
+**Planning:** Milestone v1.0 archivado en `.planning/milestones/`. Siguiente: `/gsd-new-milestone`.
 
 ## Constraints
 
-- **Tech Stack:** Flask + SQLAlchemy — Mantener. No migrar a otro framework.
-- **Database:** SQLite para desarrollo, PostgreSQL solo si se requiere escalabilidad.
-- **Python:** 3.11+ — Aprovechar type hints modernos.
-- **Deployment:** Docker + Gunicorn — Mantener estrategia actual.
-- **Editor:** EasyMDE — No cambiar, los usuarios ya lo conocen.
+- **Tech Stack:** Flask + SQLAlchemy — sin migrar de framework
+- **Database:** SQLite dev; PostgreSQL solo si escala
+- **Python:** 3.11+
+- **Editor:** EasyMDE — mantener
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Type hints antes que testing | Type safety facilita escribir tests después. Tests sobre código sin tipos son más frágiles. | — Pending |
-| Incremental type coverage | Empezar por models/views críticos, expandir gradualmente. Evita reescribir todo de golpe. | — Pending |
-| Gmail App Password para email | Solución simple y confiable. No requiere servidor SMTP propio. Documentado en README. | — Pending |
-| Image destacada desde Markdown | Extraer primera imagen del contenido en lugar de campo separado. Menos cambios al schema. | — Pending |
+| Type hints antes que testing | Base sólida para tests | ✓ Good — Phase 1 |
+| Pyright strict | Máxima detección de errores | ✓ Good — CI activo |
+| Imagen desde Markdown | Sin campo extra en CMS | ✓ Good — Phase 2 |
+| Gmail App Password | SMTP simple sin servidor propio | ✓ Good — contacto + reset OK |
+| CSRF Flask-WTF global | ASVS L1 | ✓ Good — hidden inputs corregidos |
+| Rate limit en memoria | Simplicidad v1 | ⚠️ Revisit — no comparte entre workers Gunicorn |
+| Email en hilo daemon | No bloquear HTTP | ✓ Good — Phase 3 |
 
-## Evolution
+## Next Milestone Goals
 
-Este documento evoluciona en transiciones de fase y límites de milestone.
+Candidatos v1.1/v2 (priorizar con `/gsd-new-milestone`):
 
-**Después de cada transición de fase** (via `/gsd-transition`):
-1. ¿Requisitos invalidados? → Mover a Out of Scope con razón
-2. ¿Requisitos validados? → Mover a Validated con referencia de fase
-3. ¿Nuevos requisitos emergieron? → Agregar a Active
-4. ¿Decisiones para registrar? → Agregar a Key Decisions
-5. ¿"What This Is" sigue siendo preciso? → Actualizar si hay deriva
-
-**Después de cada milestone** (via `/gsd-complete-milestone`):
-1. Revisión completa de todas las secciones
-2. Verificación de Core Value — ¿sigue siendo la prioridad correcta?
-3. Auditoría de Out of Scope — ¿razones aún válidas?
-4. Actualizar Context con el estado actual
+1. Testing automatizado (pytest + cobertura)
+2. Hardening producción (ProxyFix, rate limit Redis, validación URLs imagen)
+3. Performance (WebP, CDN)
+4. Observabilidad (structlog, Sentry)
 
 ---
-*Last updated: 2026-05-20 after Phase 01 completion*
+*Last updated: 2026-05-20 after v1.0 milestone*
