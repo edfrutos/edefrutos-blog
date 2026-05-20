@@ -21,7 +21,7 @@ progress:
 
 See: `.planning/PROJECT.md`
 
-**Current focus:** Fase 8 — Views strict (Ola B)
+**Current focus:** Fase 8 — Views strict (Ola B) — contexto listo
 
 ## Current Position
 
@@ -30,14 +30,15 @@ Plan: —
 **Status:** Ready to plan
 
 ```
-Progress: [███░░░░░░░] 1/3 fases v1.2 — Fase 7: 3/3 planes ✓
+Progress: [███░░░░░░░] 1/3 fases v1.2 — Fase 8: contexto ✓
 ```
 
-**What's next:** `/gsd-discuss-phase 8` o `/gsd-plan-phase 8`
+**What's next:** `/gsd-plan-phase 8`
 
 ## Session Continuity
 
-**Resume command:** `/gsd-discuss-phase 8`
+**Resume command:** `/gsd-plan-phase 8`  
+**Context:** `.planning/phases/08-views-strict-ola-b/08-CONTEXT.md`
 
 ---
 *Ola A: utils sin executionEnvironment relajado — ver PYRIGHT-ROLLOUT.md*
