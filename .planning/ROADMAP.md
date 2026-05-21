@@ -56,7 +56,10 @@
 3. Sin DSN: cero overhead, app arranca normal
 4. Documentado en `.env.example` y README sección deploy
 
-**Plans:** 0/? pending
+**Plans:** 2/2 pending
+
+- [ ] 14-01 — sentry-sdk + init_sentry opt-in
+- [ ] 14-02 — capture 500 + context + docs
 
 ### Phase 15: Rate limit Redis
 
@@ -114,4 +117,4 @@
 - PERF-01 WebP, TEST-11 benchmarks, INFRA-01 Migrate, INFRA-02 PostgreSQL
 
 ---
-*Last updated: 2026-05-21 — Phase 13 planned (2 plans)*
+*Last updated: 2026-05-21 — Phase 14 planned (2 plans)*

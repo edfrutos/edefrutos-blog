@@ -2,12 +2,12 @@
 gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Production Readiness & Observability
-status: context_gathered
-last_updated: "2026-05-21T20:00:00Z"
+status: planned
+last_updated: "2026-05-21T21:00:00Z"
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 2
+  total_plans: 4
   completed_plans: 2
 ---
 
@@ -26,11 +26,11 @@ See: `.planning/PROJECT.md`
 ## Current Position
 
 Phase: 14 — Monitorización Sentry
-Plan: —
-**Status:** Context gathered — ready for planning
+Plan: 14-01 (ready)
+**Status:** Planned — 2 plans ready for execution
 
 ```
-Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ○ (Phase 13 ✓ · Phase 14 context ✓)
+Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ○ (Phase 13 ✓ · Phase 14 planned)
 ```
 
 ## Accumulated Context
@@ -44,8 +44,8 @@ Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ○ (Phase 13 ✓
 
 ## Session Continuity
 
-**Resume command:** `/gsd-plan-phase 14`
-**Context:** `.planning/phases/14-monitorizacion-sentry/14-CONTEXT.md`
+**Resume command:** `/gsd-execute-phase 14`
+**Plans:** `.planning/phases/14-monitorizacion-sentry/14-01-PLAN.md`
 
 ---
 *Milestone v1.4 — Production Readiness & Observability*
