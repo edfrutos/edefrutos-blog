@@ -8,12 +8,23 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
+## Current Milestone: v1.4 Production Readiness & Observability
+
+**Goal:** Preparar la app para producción con logs estructurados, monitorización de errores, rate limiting fiable multi-worker y hardening de seguridad.
+
+**Target features:**
+- structlog unificado en toda la aplicación (reemplazar `current_app.logger` / `print` en runtime)
+- Sentry opt-in vía `SENTRY_DSN`
+- Rate limit con Redis en prod, fallback local sin Redis
+- Validación de URL `next` en login + prueba de regresión
+
 ## Current State (post-v1.3)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
 - **Tests:** 56 pytest (unit + integration, cobertura ≥70%) + 4 E2E Chromium
 - **CI:** Tres workflows en paralelo — `tests.yml`, `type-check.yml`, `e2e.yml`
 - **E2E:** Login admin, publicar post, contacto, smoke home; servidor efímero en `tests/e2e/`
+- **Gaps prod:** Rate limit en memoria (no compartido entre workers Gunicorn), structlog parcial, sin Sentry, redirect externo en `next=`
 
 ## Requirements
 
@@ -31,15 +42,19 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - ✓ TEST-12 — Flujos E2E críticos (login, post, contacto)
 - ✓ TEST-13 — CI E2E headless en PRs
 
+### Active (v1.4)
+
+- INFRA-03 — Structured logging con structlog en toda la app
+- INFRA-04 — Monitoring con Sentry (opt-in)
+- INFRA-05 — Redis rate limit con fallback in-memory
+- SEC-01 — Validación de redirect post-login (solo rutas internas)
+
 ### Deferred (backlog)
 
 - TEST-11 — Benchmarks de carga
-- INFRA — Redis rate limit, structlog, Sentry
 - PERF-01 — WebP auto-generation
-
-## Next Milestone Goals
-
-Definir con `/gsd-new-milestone`. Candidatos del backlog: TEST-11, INFRA observability, ampliación E2E (multi-browser o visual regression).
+- INFRA-01 — Flask-Migrate
+- INFRA-02 — PostgreSQL
 
 ## Context
 
@@ -53,8 +68,9 @@ Definir con `/gsd-new-milestone`. Candidatos del backlog: TEST-11, INFRA observa
 
 - **Tech Stack:** Flask + SQLAlchemy — sin migrar de framework
 - **Python:** 3.11+
-- **CI:** Mantener tres jobs; nuevos checks como jobs paralelos
+- **CI:** Mantener tres jobs; nuevos checks como jobs paralelos si aplica
 - **Puerto dev:** 5003 (E2E usa servidor efímero, no 5003)
+- **Redis:** Opt-in vía env; entorno local sin Redis obligatorio
 
 ## Key Decisions
 
@@ -65,6 +81,8 @@ Definir con `/gsd-new-milestone`. Candidatos del backlog: TEST-11, INFRA observa
 | E2E tras pytest estable (v1.3) | HTTP cubre lógica; browser valida UX | ✓ Good — 4 E2E en CI |
 | Servidor efímero E2E | Evita conflicto con dev :5003 | ✓ Mantener |
 | Job `e2e.yml` separado | No sustituye cobertura ni Pyright | ✓ Mantener |
+| Redis opt-in (v1.4) | Dev local sin dependencias extra | Pending |
+| Sentry opt-in (v1.4) | Sin DSN = sin overhead | Pending |
 
 ## Evolution
 
@@ -99,4 +117,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-21 after v1.3 milestone*
+*Last updated: 2026-05-21 — Milestone v1.4 started*

@@ -1,11 +1,11 @@
 ---
 gsd_state_version: 1.0
-milestone: none
-milestone_name: —
-status: planning_next
-last_updated: "2026-05-21T14:30:00Z"
+milestone: v1.4
+milestone_name: Production Readiness & Observability
+status: defining_requirements
+last_updated: "2026-05-21T16:00:00Z"
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -13,7 +13,7 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-05-21 — Milestone v1.3 archived
+**Last updated:** 2026-05-21 — Milestone v1.4 started
 
 ## Project Reference
 
@@ -21,31 +21,32 @@ See: `.planning/PROJECT.md`
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** Planning next milestone
+**Current focus:** v1.4 Production Readiness & Observability
 
 ## Current Position
 
-Phase: —
+Phase: Not started (defining requirements)
 Plan: —
-**Status:** Between milestones
+**Status:** Defining requirements
 
 ```
-Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓
+Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ○
 ```
-
-**What's next:** `/gsd-new-milestone`
 
 ## Accumulated Context
 
 - CI: `tests.yml` + `type-check.yml` + `e2e.yml` (56 pytest + 4 E2E)
 - Pyright strict completo; Playwright Chromium headless en PRs
 - Credenciales E2E: `admin` / `admin123`
+- Rate limit actual: in-memory por IP (`utils/rate_limit.py`) — no compartido entre workers
+- structlog configurado en `logging_config.py` pero views usan `current_app.logger`
+- Redirect externo pendiente: `views/auth.py` acepta `next=` externo
 
 ## Session Continuity
 
-**Resume command:** `/gsd-new-milestone`
+**Resume command:** `/gsd-discuss-phase 13`
 **Roadmap:** `.planning/ROADMAP.md`
-**Milestones:** `.planning/MILESTONES.md`
+**Requirements:** `.planning/REQUIREMENTS.md`
 
 ---
-*Between milestones — v1.3 shipped 2026-05-21*
+*Milestone v1.4 — Production Readiness & Observability*
