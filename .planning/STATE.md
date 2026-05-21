@@ -1,11 +1,11 @@
 ---
 gsd_state_version: 1.0
-milestone: none
-milestone_name: none
-status: ready_for_new_milestone
-last_updated: "2026-05-21T15:45:00Z"
+milestone: v1.5
+milestone_name: Performance & Media
+status: defining_requirements
+last_updated: "2026-05-21T18:00:00Z"
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -13,7 +13,7 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-05-21 — Milestone v1.4 archived
+**Last updated:** 2026-05-21 — Milestone v1.5 started
 
 ## Project Reference
 
@@ -21,24 +21,31 @@ See: `.planning/PROJECT.md`
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** Between milestones — define v1.5
+**Current focus:** v1.5 Performance & Media
 
 ## Current Position
 
-**Status:** v1.4 shipped and archived
+Phase: Not started (defining requirements)
+Plan: —
+**Status:** Defining requirements
 
 ```
-Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ✓
+Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ✓ · v1.5 ○
 ```
 
-## Shipped (v1.4 recap)
+## Accumulated Context
 
-- structlog + request_id, Sentry opt-in, Redis rate limit opt-in, login redirect seguro
-- 65 pytest + 4 E2E; pyright strict 0 errores
+- CI: `tests.yml` + `type-check.yml` + `e2e.yml` (65 pytest + 4 E2E)
+- Pyright strict completo; Playwright Chromium headless en PRs
+- Upload admin: `optimize_image_bytes_for_upload` → solo `.jpg` ≤200KB
+- Research WebP previo: `.planning/research/FEATURES.md`, STACK.md
+- blog.html: `<img loading="lazy">` sin `<picture>` ni WebP
 
 ## Session Continuity
 
-**Next:** `/gsd-new-milestone` — backlog: TEST-11, PERF-01, INFRA-01, INFRA-02
+**Resume command:** `/gsd-discuss-phase 17`
+**Roadmap:** `.planning/ROADMAP.md`
+**Requirements:** `.planning/REQUIREMENTS.md`
 
 ---
-*Awaiting next milestone definition*
+*Milestone v1.5 — Performance & Media*

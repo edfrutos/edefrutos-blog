@@ -7,10 +7,90 @@
 - ✅ **v1.2 Type Safety Completion** — Phases 7-9 (shipped 2026-05-20) — [archivo](milestones/v1.2-ROADMAP.md)
 - ✅ **v1.3 E2E & Browser Confidence** — Phases 10-12 (shipped 2026-05-21) — [archivo](milestones/v1.3-ROADMAP.md)
 - ✅ **v1.4 Production Readiness & Observability** — Phases 13-16 (shipped 2026-05-21) — [archivo](milestones/v1.4-ROADMAP.md)
+- 🚧 **v1.5 Performance & Media** — Phases 17-19 (active)
 
-## Next Milestone
+## Active Work
 
-Sin milestone activo. Ejecuta `/gsd-new-milestone` para definir v1.5 (backlog: TEST-11, PERF-01, INFRA-01, INFRA-02).
+**Milestone Goal:** Reducir peso de imágenes y mejorar LCP con WebP auto-generado en uploads y entrega `<picture>` en frontend.
+
+| # | Phase | Goal | Requirements | Status |
+|---|-------|------|--------------|--------|
+| 17 | Pipeline WebP | Dual-output JPEG+WebP en image_helpers | PERF-01, PERF-01b | Pending |
+| 18 | Upload dual-format | Admin guarda `.jpg` + `.webp`; helper URL companion | PERF-01, PERF-01d | Pending |
+| 19 | Entrega frontend | `<picture>` en listado y contenido Markdown | PERF-01c, PERF-01d | Pending |
+
+## Phase Details
+
+### Phase 17: Pipeline WebP
+
+**Goal:** Operadores obtienen bytes JPEG y WebP optimizados desde una sola función reutilizable.
+
+**Depends on:** Phase 16 (v1.4 shipped)
+
+**Requirements:** PERF-01, PERF-01b
+
+**Success Criteria:**
+
+1. `image_helpers` expone API dual-output (JPEG + WebP) con ladder de calidad hasta ≤200KB
+2. WebP usa método Pillow estándar; RGB como JPEG (alpha → fondo blanco)
+3. Tests unitarios cubren tamaño, formatos y casos PNG/JPEG de entrada
+4. Pyright strict sigue en 0 errores; pytest existente en verde
+
+**Plans:** 0/? pending
+
+### Phase 18: Upload dual-format
+
+**Goal:** Cada imagen subida vía EasyMDE persiste par `.jpg` + `.webp` en `static/uploads/`.
+
+**Depends on:** Phase 17
+
+**Requirements:** PERF-01, PERF-01d
+
+**Success Criteria:**
+
+1. `upload_image` guarda ambos ficheros con mismo UUID base
+2. Respuesta JSON a EasyMDE sigue devolviendo URL `.jpg` (compatibilidad Markdown)
+3. Helper `webp_url_for_jpeg(path)` devuelve URL WebP si existe companion, else None
+4. Tests unitarios del helper y integración upload (mock filesystem)
+
+**Plans:** 0/? pending
+
+### Phase 19: Entrega frontend
+
+**Goal:** Navegadores compatibles cargan WebP; el resto recibe JPEG sin URLs rotas.
+
+**Depends on:** Phase 18
+
+**Requirements:** PERF-01c, PERF-01d
+
+**Success Criteria:**
+
+1. Macro Jinja `<picture>` reutilizable con source WebP + img JPEG fallback
+2. `blog.html` featured images usan macro cuando companion WebP existe
+3. Imágenes en contenido Markdown renderizado usan macro (post-proceso o filter)
+4. Pyright + pytest + E2E CI en verde; sin regresión visual en smoke E2E
+
+**Plans:** 0/? pending
+
+## Progress
+
+| Phase | Plans | Completed |
+|-------|-------|-----------|
+| 17 | — | — |
+| 18 | — | — |
+| 19 | — | — |
+
+## Milestone Summary (planned)
+
+**Key decisions:**
+
+- Extender Pillow existente — sin flask-imagekit ni CDN
+- JPEG fallback obligatorio — URLs históricas y Markdown intactos
+- WebP solo en uploads nuevos — sin batch re-process
+
+**Deferred to future:**
+
+- TEST-11 benchmarks, INFRA-01 Migrate, INFRA-02 PostgreSQL, PERF-02 OG images, PERF-03 AVIF
 
 ---
-*Last updated: 2026-05-21 — v1.4 shipped*
+*Last updated: 2026-05-21 — v1.5 roadmap created*

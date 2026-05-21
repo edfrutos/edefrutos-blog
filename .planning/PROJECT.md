@@ -8,13 +8,14 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
-## Current Milestone
+## Current Milestone: v1.5 Performance & Media
 
-**Shipped:** v1.4 Production Readiness & Observability (2026-05-21)
+**Goal:** Reducir peso de imágenes y mejorar LCP generando WebP automáticamente en uploads y sirviéndolo con fallback JPEG en el frontend.
 
-**Next:** Sin milestone activo — ejecutar `/gsd-new-milestone` para v1.5.
-
-**Backlog candidatos:** TEST-11 benchmarks, PERF-01 WebP, INFRA-01 Flask-Migrate, INFRA-02 PostgreSQL.
+**Target features:**
+- Pipeline Pillow que produce JPEG + WebP ≤200KB en `utils/image_helpers.py`
+- Upload admin guarda par `.jpg` + `.webp` por imagen optimizada
+- Templates usan `<picture>` con source WebP y fallback JPEG (listado y contenido)
 
 ## Current State (post-v1.4)
 
@@ -23,6 +24,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **CI:** Tres workflows en paralelo — `tests.yml`, `type-check.yml`, `e2e.yml`
 - **Observabilidad:** structlog JSON en prod, Sentry opt-in, Redis rate limit opt-in
 - **Seguridad:** Login `next=` validado (`utils/url_safe.py`)
+- **Imágenes:** Solo JPEG optimizado en upload; sin variantes WebP ni `<picture>`
 
 ## Requirements
 
@@ -52,16 +54,26 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - ✓ SEC-01 — Redirect post-login solo rutas internas
 - ✓ SEC-01b — Regresión HTTP redirect malicioso
 
+### Active (v1.5)
+
+- PERF-01 — WebP auto-generation en pipeline de upload
+- PERF-01b — Variantes JPEG y WebP ≤200KB
+- PERF-01c — `<picture>` con source WebP y fallback JPEG en templates
+- PERF-01d — Helper URL companion `.webp` desde ruta `.jpg`
+
 ### Deferred (backlog)
 
 - TEST-11 — Benchmarks de carga
-- PERF-01 — WebP auto-generation
 - INFRA-01 — Flask-Migrate
 - INFRA-02 — PostgreSQL
+- PERF-02 — OG image auto-generation
+- PERF-03 — AVIF variants
 
 ## Context
 
-**Stack:** Python 3.11, Flask, SQLAlchemy, SQLite, Pyright strict, pytest, Playwright.
+**Stack:** Python 3.11, Flask, SQLAlchemy, SQLite, Pyright strict, pytest, Playwright, Pillow.
+
+**Imágenes:** `utils/image_helpers.py` comprime a JPEG; `views/admin.py` upload EasyMDE; research previo en `.planning/research/FEATURES.md`.
 
 **Testing:** `pytest.ini` excluye `e2e` por defecto; E2E con `-o addopts="-ra" -m e2e tests/e2e/`.
 
@@ -73,19 +85,18 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **Python:** 3.11+
 - **CI:** Mantener tres jobs; nuevos checks como jobs paralelos si aplica
 - **Puerto dev:** 5003 (E2E usa servidor efímero, no 5003)
-- **Redis:** Opt-in vía env; entorno local sin Redis obligatorio
+- **Pillow:** Extender pipeline existente; no introducir flask-imagekit
+- **Compatibilidad:** URLs `.jpg` existentes siguen válidas; WebP es mejora progresiva
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Rollout por capas (v1.0) | CI verde sin bloquear entrega | ✓ Good |
-| Cerrar TYPE-06 antes de E2E | Tipado estable reduce flakiness | ✓ v1.2 |
-| E2E tras pytest estable (v1.3) | HTTP cubre lógica; browser valida UX | ✓ Good — 4 E2E en CI |
-| Servidor efímero E2E | Evita conflicto con dev :5003 | ✓ Mantener |
-| Job `e2e.yml` separado | No sustituye cobertura ni Pyright | ✓ Mantener |
-| Redis opt-in (v1.4) | Dev local sin dependencias extra | ✓ Good |
-| Login redirect validation (v1.4) | Path-relative only | ✓ Good |
+| E2E tras pytest estable (v1.3) | HTTP cubre lógica; browser valida UX | ✓ Good |
+| Redis/Sentry opt-in (v1.4) | Dev local sin dependencias extra | ✓ Good |
+| Pillow dual-output (v1.5) | Reutilizar `image_helpers`; sin nueva dependencia | Pending |
+| JPEG fallback obligatorio (v1.5) | Compatibilidad navegadores antiguos y URLs existentes | Pending |
 
 ## Evolution
 
@@ -127,4 +138,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-21 after v1.4 milestone shipped*
+*Last updated: 2026-05-21 — Milestone v1.5 started*
