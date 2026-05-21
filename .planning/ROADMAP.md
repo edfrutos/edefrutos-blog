@@ -95,7 +95,10 @@
 2. Prueba HTTP: login con `next` externo → redirect interno
 3. Pyright + pytest + E2E CI en verde
 
-**Plans:** 0/? pending
+**Plans:** 2/2 pending
+
+- [ ] 16-01 — url_safe helper + login view + template
+- [ ] 16-02 — unit + integración HTTP SEC-01b
 
 ## Progress
 
@@ -120,4 +123,4 @@
 - PERF-01 WebP, TEST-11 benchmarks, INFRA-01 Migrate, INFRA-02 PostgreSQL
 
 ---
-*Last updated: 2026-05-21 — Phase 15 complete*
+*Last updated: 2026-05-21 — Phase 16 planned (2 plans)*
