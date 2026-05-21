@@ -36,7 +36,10 @@
 3. `request_id` presente en cada línea de log HTTP
 4. Pyright strict sigue en 0 errores; pytest existente en verde
 
-**Plans:** 0/? pending
+**Plans:** 2/2 pending
+
+- [ ] 13-01 — setup_logging + RequestID + prod/dev renderer
+- [ ] 13-02 — migrar admin/mail + log handler 500
 
 ### Phase 14: Monitorización Sentry
 
@@ -111,4 +114,4 @@
 - PERF-01 WebP, TEST-11 benchmarks, INFRA-01 Migrate, INFRA-02 PostgreSQL
 
 ---
-*Last updated: 2026-05-21 — v1.4 roadmap created*
+*Last updated: 2026-05-21 — Phase 13 planned (2 plans)*
