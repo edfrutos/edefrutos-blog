@@ -36,7 +36,10 @@
 3. Tests unitarios cubren tamaño, formatos y casos PNG/JPEG de entrada
 4. Pyright strict sigue en 0 errores; pytest existente en verde
 
-**Plans:** 0/? pending
+**Plans:** 1 plan
+
+Plans:
+- [ ] 17-01-PLAN.md — API dual JPEG+WebP en image_helpers con tests y retrocompat wrapper
 
 ### Phase 18: Upload dual-format
 
@@ -76,7 +79,7 @@
 
 | Phase | Plans | Completed |
 |-------|-------|-----------|
-| 17 | — | — |
+| 17 | 1 | 0/1 |
 | 18 | — | — |
 | 19 | — | — |
 
