@@ -17,7 +17,7 @@
 |---|-------|------|--------------|--------|
 | 17 | Pipeline WebP | 1/1 | Complete    | 2026-05-21 |
 | 18 | Upload dual-format | 1/1 | Complete    | 2026-05-21 |
-| 19 | Entrega frontend | 0/1 | Planned    |  |
+| 19 | Entrega frontend | 1/1 | Complete    | 2026-05-21 |
 
 ## Phase Details
 
@@ -76,10 +76,10 @@ Plans:
 3. Imágenes en contenido Markdown renderizado usan macro (post-proceso o filter)
 4. Pyright + pytest + E2E CI en verde; sin regresión visual en smoke E2E
 
-**Plans:** 1/1 plans ready
+**Plans:** 1/1 plans complete
 
 Plans:
-- [ ] 19-01-PLAN.md — Macro picture + build_responsive_image_html + rewrite Markdown + tests
+- [x] 19-01-PLAN.md — Macro picture + build_responsive_image_html + rewrite Markdown + tests
 
 ## Progress
 

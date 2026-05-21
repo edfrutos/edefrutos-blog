@@ -17,14 +17,14 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - Upload admin guarda par `.jpg` + `.webp` por imagen optimizada
 - Templates usan `<picture>` con source WebP y fallback JPEG (listado y contenido)
 
-## Current State (post-v1.5, phase 18)
+## Current State (post-v1.5, milestone complete)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
-- **Tests:** 65+ pytest (unit + integration) + 4 E2E Chromium
+- **Tests:** 56+ pytest unit + integration + 4 E2E Chromium
 - **CI:** Tres workflows en paralelo — `tests.yml`, `type-check.yml`, `e2e.yml`
 - **Observabilidad:** structlog JSON en prod, Sentry opt-in, Redis rate limit opt-in
 - **Seguridad:** Login `next=` validado (`utils/url_safe.py`)
-- **Imágenes:** Upload admin persiste par `.jpg` + `.webp`; helper `webp_url_for_jpeg` listo para fase 19
+- **Imágenes:** Pipeline dual JPEG+WebP en upload; entrega `<picture>` en listado y Markdown
 
 ## Requirements
 
@@ -54,15 +54,16 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - ✓ SEC-01 — Redirect post-login solo rutas internas
 - ✓ SEC-01b — Regresión HTTP redirect malicioso
 
-### Validated (v1.5 — partial)
+### Validated (v1.5)
 
-- ✓ PERF-01b — Variantes JPEG y WebP ≤200KB en capa helper (Phase 17)
-- ✓ PERF-01 — Upload admin persiste par `.jpg` + `.webp` (Phase 18)
-- ✓ PERF-01d — Helper `webp_url_for_jpeg` para companion URL (Phase 18)
+- ✓ PERF-01 — Pipeline upload dual JPEG+WebP end-to-end (Phases 17–18)
+- ✓ PERF-01b — Variantes ≤200KB en capa helper (Phase 17)
+- ✓ PERF-01c — `<picture>` WebP + fallback JPEG en listado y Markdown (Phase 19)
+- ✓ PERF-01d — Helper companion URL consumido en entrega (Phases 18–19)
 
 ### Active (v1.5)
 
-- PERF-01c — `<picture>` con source WebP y fallback JPEG en templates
+_None — milestone v1.5 complete_
 
 ### Deferred (backlog)
 
@@ -76,7 +77,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 **Stack:** Python 3.11, Flask, SQLAlchemy, SQLite, Pyright strict, pytest, Playwright, Pillow.
 
-**Imágenes:** Upload admin guarda par JPEG+WebP; `webp_url_for_jpeg` resuelve companion para templates (fase 19).
+**Imágenes:** Upload dual-format + entrega `<picture>` en blog y contenido Markdown (milestone v1.5 completo).
 
 **Testing:** `pytest.ini` excluye `e2e` por defecto; E2E con `-o addopts="-ra" -m e2e tests/e2e/`.
 

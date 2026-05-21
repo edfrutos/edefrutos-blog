@@ -10,7 +10,7 @@
 
 - [x] **PERF-01**: Pipeline de upload genera variante WebP automáticamente junto al JPEG
 - [x] **PERF-01b**: Ambas variantes respetan presupuesto ≤200KB (misma política que JPEG actual)
-- [ ] **PERF-01c**: Templates sirven WebP vía `<picture>` con `<source type="image/webp">` y fallback `<img>` JPEG
+- [x] **PERF-01c**: Templates sirven WebP vía `<picture>` con `<source type="image/webp">` y fallback `<img>` JPEG
 - [x] **PERF-01d**: Helper resuelve URL companion `.webp` desde ruta `.jpg` cuando el fichero existe
 
 ## Future Requirements
