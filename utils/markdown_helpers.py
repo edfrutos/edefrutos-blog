@@ -7,6 +7,8 @@ import re
 
 from flask import current_app
 
+from utils.image_helpers import build_responsive_image_html
+
 
 def extract_first_markdown_image_url(markdown_content: str | None) -> str | None:
     """Extrae la URL de la primera imagen Markdown para IMG-01 (imagen destacada)."""
@@ -59,7 +61,16 @@ def resolve_public_media_url(url: str | None) -> str | None:
     return None
 
 
-_IMG_SRC_RE = re.compile(r'(<img\b[^>]*\bsrc=")([^"]+)(")', re.IGNORECASE)
+_IMG_TAG_RE = re.compile(
+    r'<img\b(?P<prefix>[^>]*?)src="(?P<src>[^"]+)"(?P<suffix>[^>]*)>',
+    re.IGNORECASE,
+)
+
+
+def _img_attrs_from_tag_parts(prefix: str, suffix: str) -> str:
+    """Atributos img excepto src, con espacio inicial para concatenar en markup."""
+    combined = f'{prefix} {suffix}'.strip()
+    return f' {combined}' if combined else ''
 
 
 def rewrite_markdown_image_urls(html: str) -> str:
@@ -68,9 +79,10 @@ def rewrite_markdown_image_urls(html: str) -> str:
         return html
 
     def _repl(match: re.Match[str]) -> str:
-        resolved = resolve_public_media_url(match.group(2))
+        resolved = resolve_public_media_url(match.group('src'))
         if not resolved:
             return ''
-        return f'{match.group(1)}{resolved}{match.group(3)}'
+        img_attrs = _img_attrs_from_tag_parts(match.group('prefix'), match.group('suffix'))
+        return build_responsive_image_html(resolved, img_attrs)
 
-    return _IMG_SRC_RE.sub(_repl, html)
+    return _IMG_TAG_RE.sub(_repl, html)

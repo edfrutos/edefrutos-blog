@@ -48,3 +48,52 @@ def test_rewrite_markdown_image_urls_drops_missing(app):
     with app.app_context():
         html = '<p><img src="missing.jpg" alt="x"></p>'
         assert 'missing.jpg' not in rewrite_markdown_image_urls(html)
+
+
+def test_rewrite_markdown_image_urls_emits_picture(app):
+    with app.app_context():
+        uploads = os.path.join(app.root_path, 'static', 'uploads')
+        os.makedirs(uploads, exist_ok=True)
+        jpg_path = os.path.join(uploads, 'pair.jpg')
+        webp_path = os.path.join(uploads, 'pair.webp')
+        with open(jpg_path, 'wb') as f:
+            f.write(b'x')
+        with open(webp_path, 'wb') as f:
+            f.write(b'x')
+        try:
+            html = '<p><img src="uploads/pair.jpg" alt="demo" class="center"></p>'
+            result = rewrite_markdown_image_urls(html)
+            assert '<picture>' in result
+            assert 'type="image/webp"' in result
+            assert 'pair.webp' in result
+            assert 'alt="demo"' in result
+            assert 'class="center"' in result
+        finally:
+            os.remove(jpg_path)
+            os.remove(webp_path)
+
+
+def test_rewrite_markdown_image_urls_img_only_without_companion(app):
+    with app.app_context():
+        uploads = os.path.join(app.root_path, 'static', 'uploads')
+        os.makedirs(uploads, exist_ok=True)
+        jpg_path = os.path.join(uploads, 'old.jpg')
+        with open(jpg_path, 'wb') as f:
+            f.write(b'x')
+        try:
+            html = '<p><img src="uploads/old.jpg" alt="legacy"></p>'
+            result = rewrite_markdown_image_urls(html)
+            assert '<img' in result
+            assert '/static/uploads/old.jpg' in result
+            assert '<picture>' not in result
+        finally:
+            os.remove(jpg_path)
+
+
+def test_rewrite_markdown_image_urls_external_stays_img(app):
+    with app.app_context():
+        html = '<p><img src="https://cdn.example/x.jpg" alt="remote"></p>'
+        result = rewrite_markdown_image_urls(html)
+        assert '<img' in result
+        assert 'https://cdn.example/x.jpg' in result
+        assert '<picture>' not in result
