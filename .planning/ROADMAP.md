@@ -76,7 +76,10 @@ Plans:
 3. Imágenes en contenido Markdown renderizado usan macro (post-proceso o filter)
 4. Pyright + pytest + E2E CI en verde; sin regresión visual en smoke E2E
 
-**Plans:** 0/1 plans executed
+**Plans:** 1/1 plans ready
+
+Plans:
+- [ ] 19-01-PLAN.md — Macro picture + build_responsive_image_html + rewrite Markdown + tests
 
 ## Progress
 
