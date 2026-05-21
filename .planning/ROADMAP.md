@@ -4,7 +4,7 @@
 
 - ✅ **v1.0 Type Safety & UX Enhancements** — Phases 1-3 (shipped 2026-05-20) — [archivo](milestones/v1.0-ROADMAP.md)
 - ✅ **v1.1 Testing & Quality Foundation** — Phases 4-6 (shipped 2026-05-20) — [archivo](milestones/v1.1-ROADMAP.md)
-- 🚧 **v1.2 Type Safety Completion** — Phases 7-9 (in progress) — cerrar TYPE-06
+- ✅ **v1.2 Type Safety Completion** — Phases 7-9 (shipped 2026-05-20) — TYPE-06 cerrado
 
 ## Phases
 
@@ -15,13 +15,13 @@ Ver `.planning/milestones/v1.0-ROADMAP.md` y `v1.1-ROADMAP.md`.
 
 </details>
 
-### 🚧 v1.2 Type Safety Completion (In Progress)
+### ✅ v1.2 Type Safety Completion (Shipped 2026-05-20)
 
 **Milestone Goal:** Pyright strict en `views/` y `utils/` sin relajaciones; CI Type Checking a 0 errores.
 
 - [x] **Phase 7: Utils strict (Ola A)** — mail, wxr y utilidades restantes (3 planes) — completed 2026-05-20
 - [x] **Phase 8: Views strict (Ola B)** — auth, admin, main, api — completed 2026-05-20
-- [ ] **Phase 9: Config y verificación CI (Ola C)** — quitar executionEnvironments y validar
+- [x] **Phase 9: Config y verificación CI (Ola C)** — quitar executionEnvironments y validar — completed 2026-05-20
 
 ## Phase Details
 
@@ -71,7 +71,10 @@ Plans:
   2. `pyright` en raíz del proyecto → 0 errors, 0 warnings
   3. Push a `main` deja workflow **Type Checking** en success sin cambios de umbral
   4. `.planning/intel/PYRIGHT-ROLLOUT.md` y REQUIREMENTS marcan TYPE-06–09 como completados
-**Plans:** TBD (`/gsd-plan-phase 9`)
+**Plans:** 1 plan (verificación, 2026-05-20)
+
+Plans:
+- [x] 09-VERIFICATION.md — pyright 0 errors, CI verde, PYRIGHT-ROLLOUT + TYPE-09
 
 **Reference:** `.planning/intel/PYRIGHT-ROLLOUT.md` — Ola C
 
@@ -81,8 +84,8 @@ Plans:
 |-------|-----------|-------|--------|-----------|
 | 1–6 | v1.0–v1.1 | — | Complete | 2026-05-20 |
 | 7. Utils strict | v1.2 | 3/3 | Complete | 2026-05-20 |
-| 8. Views strict | v1.2 | 0/? | Not started | — |
-| 9. Config y CI | v1.2 | 0/? | Not started | — |
+| 8. Views strict | v1.2 | 4/4 | Complete | 2026-05-20 |
+| 9. Config y CI | v1.2 | 1/1 | Complete | 2026-05-20 |
 
 ---
 *Last updated: 2026-05-20 — milestone v1.2 roadmap created*

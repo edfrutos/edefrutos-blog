@@ -8,18 +8,15 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
-## Current Milestone: v1.2 Type Safety Completion
+## Current Milestone: v1.2 Type Safety Completion (shipped 2026-05-20)
 
 **Goal:** Cerrar la deuda TYPE-06 — Pyright strict en toda la capa `views/` y `utils/` sin `executionEnvironments` relajados, con CI en verde a 0 errores.
 
-**Target features:**
-- Ola A: `utils/mail.py`, `utils/wxr.py` y utilidades restantes en `strict[]`
-- Ola B: `views/auth.py`, `views/admin.py`, `views/main.py`, `views/api.py` strict
-- Ola C: Eliminar relajaciones en `pyrightconfig.json`; verificar workflow Type Checking
+**Delivered:** Olas A–C completadas; `pyright` 0 errores; `strict[]` en models, config, app, utils y views.
 
-## Current State (v1.1 shipped 2026-05-20)
+## Current State
 
-- **Type safety:** Pyright strict en `models/`; `views/` y parte de `utils/` relajados vía `executionEnvironments` (~204 errores históricos sin relajar)
+- **Type safety:** Pyright strict en `models/`, `config/`, `app.py`, `utils/*`, `views/*`; sin `executionEnvironments`
 - **UX:** Imagen destacada, contacto CSRF, email en cola
 - **Tests:** 53 tests, 96.9% cov models/utils, CI `tests.yml` + `type-check.yml`
 
@@ -29,12 +26,12 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 - ✓ Type hints, Pyright CI por capas, UX, email, pytest — v1.0–v1.1
 
-### Active (v1.2)
+### Shipped (v1.2)
 
-- [ ] TYPE-06 — `utils/mail.py` y `utils/wxr.py` strict sin relajación
-- [ ] TYPE-07 — Resto `utils/` en strict; bloque relajado eliminado
+- [x] TYPE-06 — `utils/mail.py` y `utils/wxr.py` strict sin relajación
+- [x] TYPE-07 — Resto `utils/` en strict; bloque relajado eliminado
 - [x] TYPE-08 — `views/` completo en strict
-- [ ] TYPE-09 — `pyrightconfig` sin relajaciones; CI 0 errores
+- [x] TYPE-09 — `pyrightconfig` sin relajaciones; CI 0 errores
 
 ### Deferred (post-v1.2)
 

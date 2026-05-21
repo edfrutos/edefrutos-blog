@@ -1,10 +1,17 @@
 # Milestones
 
-## v1.2 Type Safety Completion (In Progress)
+## v1.2 Type Safety Completion (Shipped: 2026-05-20)
 
 **Phases:** 3 (7–9) | **Requirements:** TYPE-06–09
 
 **Goal:** Pyright strict en `views/` y `utils/` sin `executionEnvironments` relajados; CI 0 errores.
+
+**Delivered:** Olas A–C; `strict[]` completo; `pyright` 0 errores; workflows Tests + Type Checking en verde.
+
+**Archives:**
+
+- [Pyright rollout](intel/PYRIGHT-ROLLOUT.md)
+- [Phase 7](phases/07-utils-strict-ola-a/) · [Phase 8](phases/08-views-strict-ola-b/) · [Phase 9](phases/09-config-ci-verificacion/)
 
 ---
 
@@ -29,7 +36,7 @@
 
 ### Known Gaps
 
-- **TYPE-06:** Pyright strict en `views/`, `utils/mail.py`, `utils/wxr.py` (deuda documentada, no bloqueó v1.1)
+- *(ninguno crítico; TYPE-06 cerrado en v1.2)*
 
 ---
 
