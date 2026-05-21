@@ -22,13 +22,13 @@ See: `.planning/PROJECT.md`
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** Phase 17 — pipeline-webp
+**Current focus:** Phase 18 — upload-dual-format
 
 ## Current Position
 
 Phase: 18
 Plan: Not started
-**Status:** Ready to plan
+**Status:** Context gathered — ready to plan
 
 ```
 Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ✓ · v1.5 ○
@@ -38,13 +38,15 @@ Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ✓ · v1.5 ○
 
 - CI: `tests.yml` + `type-check.yml` + `e2e.yml` (65 pytest + 4 E2E)
 - Pyright strict completo; Playwright Chromium headless en PRs
-- Upload admin: `optimize_image_bytes_for_upload` → solo `.jpg` ≤200KB
+- Upload admin: variants API lista (f17); f18 persiste `.jpg`+`.webp`, helper `webp_url_for_jpeg`
+- F18 decisions: graceful JPEG si WebP falla; helper `uploads/*.jpg` → url_for o None
 - Research WebP previo: `.planning/research/FEATURES.md`, STACK.md
 - blog.html: `<img loading="lazy">` sin `<picture>` ni WebP
 
 ## Session Continuity
 
-**Resume command:** `/gsd-discuss-phase 17`
+**Resume command:** `/gsd-plan-phase 18`
+**Context:** `.planning/phases/18-upload-dual-format/18-CONTEXT.md`
 **Roadmap:** `.planning/ROADMAP.md`
 **Requirements:** `.planning/REQUIREMENTS.md`
 
