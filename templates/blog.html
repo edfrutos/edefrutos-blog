@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% from 'macros/images.html' import responsive_image %}
+
 {% block title %}Blog{% endblock %}
 
 {% block content %}
@@ -16,8 +18,7 @@
     <article class="card mb-2" style="margin-bottom: 20px;">
         <div class="post-card-content">
             {% if post.featured_image_url %}
-            <img src="{{ post.featured_image_url }}" alt="{{ post.title }}"
-                 class="post-featured-image" loading="lazy" width="400" height="300">
+            {{ responsive_image(post.featured_image_url, alt=post.title) }}
             {% else %}
             <div class="post-card-placeholder" role="img" aria-label="Sin imagen destacada">🖼️<br>Sin imagen</div>
             {% endif %}

@@ -83,6 +83,12 @@ def create_app(config_name: str | None = None) -> Flask:
 
     # Filtro Jinja2 para renderizar Markdown
     # attr_list permite ![alt](url){.center} → <img class="center">
+    from utils.image_helpers import webp_url_for_jpeg
+
+    @app.template_global(name='webp_url_for_jpeg')
+    def _template_webp_url_for_jpeg(relative_path: str) -> str | None:
+        return webp_url_for_jpeg(relative_path)
+
     @app.template_filter('markdown')
     def markdown_filter(text: str | None) -> Markup:
         from utils.markdown_helpers import rewrite_markdown_image_urls

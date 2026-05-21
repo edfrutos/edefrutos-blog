@@ -98,3 +98,26 @@ def webp_url_for_jpeg(relative_path: str) -> str | None:
     if not os.path.isfile(os.path.join(static_root, webp_rel)):
         return None
     return url_for('static', filename=webp_rel)
+
+
+def public_url_to_uploads_relative(public_url: str) -> str | None:
+    """Convierte URL pública /static/uploads/*.jpg a ruta relativa uploads/*.jpg."""
+    if not public_url.startswith('/static/uploads/') or not public_url.lower().endswith('.jpg'):
+        return None
+    return public_url[len('/static/'):]
+
+
+def build_responsive_image_html(resolved_jpeg_url: str, img_attrs: str) -> str:
+    """Emite markup picture+webp o img JPEG según companion y tipo de URL."""
+    if resolved_jpeg_url.startswith(('http://', 'https://', 'data:')):
+        return f'<img{img_attrs} src="{resolved_jpeg_url}">'
+    rel = public_url_to_uploads_relative(resolved_jpeg_url)
+    webp = webp_url_for_jpeg(rel) if rel else None
+    if webp:
+        return (
+            f'<picture>'
+            f'<source type="image/webp" srcset="{webp}">'
+            f'<img{img_attrs} src="{resolved_jpeg_url}">'
+            f'</picture>'
+        )
+    return f'<img{img_attrs} src="{resolved_jpeg_url}">'

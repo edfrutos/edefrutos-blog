@@ -1,0 +1,16 @@
+{% macro responsive_image(jpeg_url, alt='', css_class='post-featured-image', loading='lazy', width='400', height='300') %}
+  {% if jpeg_url.startswith('http://') or jpeg_url.startswith('https://') %}
+    <img src="{{ jpeg_url }}" alt="{{ alt }}" class="{{ css_class }}" loading="{{ loading }}" width="{{ width }}" height="{{ height }}">
+  {% else %}
+    {% set rel = jpeg_url[8:] if jpeg_url.startswith('/static/') else jpeg_url %}
+    {% set webp = webp_url_for_jpeg(rel) if rel.startswith('uploads/') and rel.lower().endswith('.jpg') else none %}
+    {% if webp %}
+    <picture>
+      <source type="image/webp" srcset="{{ webp }}">
+      <img src="{{ jpeg_url }}" alt="{{ alt }}" class="{{ css_class }}" loading="{{ loading }}" width="{{ width }}" height="{{ height }}">
+    </picture>
+    {% else %}
+    <img src="{{ jpeg_url }}" alt="{{ alt }}" class="{{ css_class }}" loading="{{ loading }}" width="{{ width }}" height="{{ height }}">
+    {% endif %}
+  {% endif %}
+{% endmacro %}
