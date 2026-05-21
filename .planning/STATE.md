@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.5
 milestone_name: Performance & Media
 status: executing
-last_updated: "2026-05-21T15:54:15.539Z"
+last_updated: "2026-05-21T15:57:42.386Z"
 progress:
   total_phases: 3
   completed_phases: 0
@@ -22,13 +22,13 @@ See: `.planning/PROJECT.md`
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** v1.5 Performance & Media
+**Current focus:** Phase 17 — pipeline-webp
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-**Status:** Ready to execute
+Phase: 17 (pipeline-webp) — EXECUTING
+Plan: 1 of 1
+**Status:** Executing Phase 17
 
 ```
 Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ✓ · v1.5 ○

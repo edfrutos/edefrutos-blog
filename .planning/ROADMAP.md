@@ -15,7 +15,7 @@
 
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
-| 17 | Pipeline WebP | Dual-output JPEG+WebP en image_helpers | PERF-01, PERF-01b | Pending |
+| 17 | Pipeline WebP | 1/1 | Complete   | 2026-05-21 |
 | 18 | Upload dual-format | Admin guarda `.jpg` + `.webp`; helper URL companion | PERF-01, PERF-01d | Pending |
 | 19 | Entrega frontend | `<picture>` en listado y contenido Markdown | PERF-01c, PERF-01d | Pending |
 
@@ -36,10 +36,10 @@
 3. Tests unitarios cubren tamaño, formatos y casos PNG/JPEG de entrada
 4. Pyright strict sigue en 0 errores; pytest existente en verde
 
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
-- [ ] 17-01-PLAN.md — API dual JPEG+WebP en image_helpers con tests y retrocompat wrapper
+- [x] 17-01-PLAN.md — API dual JPEG+WebP en image_helpers con tests y retrocompat wrapper
 
 ### Phase 18: Upload dual-format
 
