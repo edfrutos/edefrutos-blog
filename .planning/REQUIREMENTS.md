@@ -12,7 +12,7 @@
 
 ### E2E Critical Flows
 
-- [ ] **TEST-12**: Suite E2E verifica en navegador: (1) login admin con sesión persistente, (2) crear o publicar una entrada desde el panel admin, (3) envío exitoso del formulario de contacto (con CSRF) — usando app en modo testing y datos seed conocidos (`admin123`)
+- [x] **TEST-12**: Suite E2E verifica en navegador: (1) login admin con sesión persistente, (2) crear o publicar una entrada desde el panel admin, (3) envío exitoso del formulario de contacto (con CSRF) — usando app en modo testing y datos seed conocidos (`admin123`)
 
 ### E2E CI
 
@@ -46,7 +46,7 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | TEST-10 | Phase 10 | Complete |
-| TEST-12 | Phase 11 | Pending |
+| TEST-12 | Phase 11 | Complete |
 | TEST-13 | Phase 12 | Pending |
 
 **Coverage:**

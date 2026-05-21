@@ -16,7 +16,7 @@ Validar en navegador real los flujos que más importan al usuario (admin, conten
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
 | 10 | Infraestructura Playwright | Playwright instalable y ejecutable en el repo | TEST-10 | Complete |
-| 11 | Flujos E2E críticos | Login, post y contacto pasan en browser | TEST-12 | Pending |
+| 11 | Flujos E2E críticos | Login, post y contacto pasan en browser | TEST-12 | Complete |
 | 12 | E2E en CI | GitHub Actions corre E2E headless en PRs | TEST-13 | Pending |
 
 ## Phase Details
@@ -62,9 +62,9 @@ Plans:
 **Plans:** 3 plans
 
 Plans:
-- [ ] 11-01-PLAN.md — conftest CSRF + helpers + login E2E (TEST-12)
-- [ ] 11-02-PLAN.md — publicar post + README flujos (TEST-12)
-- [ ] 11-03-PLAN.md — contacto CSRF + mock mail (TEST-12)
+- [x] 11-01-PLAN.md — conftest CSRF + helpers + login E2E (TEST-12)
+- [x] 11-02-PLAN.md — publicar post + README flujos (TEST-12)
+- [x] 11-03-PLAN.md — contacto CSRF + mock mail (TEST-12)
 
 ---
 
