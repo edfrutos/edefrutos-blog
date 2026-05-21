@@ -76,7 +76,10 @@
 3. Tests unitarios cubren ambos backends
 4. Test de integración confirma límite compartido con Redis (mock o fakeredis)
 
-**Plans:** 0/? pending
+**Plans:** 2/2 pending
+
+- [ ] 15-01 — backends memory/Redis + init opt-in
+- [ ] 15-02 — tests fakeredis + docs + conftest
 
 ### Phase 16: Hardening seguridad
 
@@ -117,4 +120,4 @@
 - PERF-01 WebP, TEST-11 benchmarks, INFRA-01 Migrate, INFRA-02 PostgreSQL
 
 ---
-*Last updated: 2026-05-21 — Phase 14 planned (2 plans)*
+*Last updated: 2026-05-21 — Phase 15 planned (2 plans)*
