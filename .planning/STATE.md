@@ -27,10 +27,10 @@ See: `.planning/PROJECT.md`
 
 Phase: 16 — Hardening seguridad
 Plan: pending planning
-**Status:** Phase 15 complete — ready for Phase 16
+**Status:** Context gathered — ready for `/gsd-plan-phase 16`
 
 ```
-Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ○ (Phase 13–15 ✓ · Phase 16 pending)
+Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ○ (Phase 13–15 ✓ · Phase 16 context ready)
 ```
 
 ## Accumulated Context
@@ -42,8 +42,8 @@ Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ○ (Phase 13–1
 
 ## Session Continuity
 
-**Resume command:** `/gsd-plan-phase 16` or `/gsd-discuss-phase 16`
-**Next:** Phase 16 — Hardening seguridad (SEC-01)
+**Resume command:** `/gsd-plan-phase 16`
+**Context:** `.planning/phases/16-hardening-seguridad/16-CONTEXT.md`
 
 ---
 *Milestone v1.4 — Production Readiness & Observability*
