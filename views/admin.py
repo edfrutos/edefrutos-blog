@@ -11,7 +11,7 @@ from flask.typing import ResponseReturnValue
 from models import db
 from models.post import Post
 from models.user import User
-from utils.image_helpers import optimize_image_bytes_for_upload
+from utils.image_helpers import optimize_image_variants_for_upload
 
 admin_bp = Blueprint('admin', __name__)
 logger = structlog.get_logger(__name__)
@@ -364,27 +364,35 @@ def upload_image() -> ResponseReturnValue:
 
     max_optimized = _cfg_int('UPLOAD_OPTIMIZED_MAX_BYTES', 200_000)
     try:
-        optimized = optimize_image_bytes_for_upload(raw_bytes, max_bytes=max_optimized)
+        variants = optimize_image_variants_for_upload(raw_bytes, max_bytes=max_optimized)
     except Exception as e:
         logger.error("image_optimize_failed", error=str(e))
         return jsonify({'error': 'No se pudo procesar la imagen'}), 400
 
-    if len(optimized) > max_optimized:
-        logger.warning(
-            "image_optimize_over_budget",
-            optimized_bytes=len(optimized),
-            max_bytes=max_optimized,
-        )
+    for fmt, data in (('jpeg', variants.jpeg), ('webp', variants.webp)):
+        if len(data) > max_optimized:
+            logger.warning(
+                'image_optimize_over_budget',
+                format=fmt,
+                optimized_bytes=len(data),
+                max_bytes=max_optimized,
+            )
 
-    filename = f"{uuid.uuid4().hex}.jpg"
+    file_id = uuid.uuid4().hex
+    jpg_name = f'{file_id}.jpg'
+    webp_name = f'{file_id}.webp'
     upload_folder = _cfg_str('UPLOAD_FOLDER')
     os.makedirs(upload_folder, exist_ok=True)
-    filepath = os.path.join(upload_folder, filename)
-    with open(filepath, 'wb') as out:
-        out.write(optimized)
+    with open(os.path.join(upload_folder, jpg_name), 'wb') as out:
+        out.write(variants.jpeg)
+    try:
+        with open(os.path.join(upload_folder, webp_name), 'wb') as out:
+            out.write(variants.webp)
+    except OSError as e:
+        logger.warning('webp_write_failed', error=str(e))
 
     # EasyMDE espera: { "data": { "filePath": "<url>" } }
-    url = url_for('static', filename=f'uploads/{filename}')
+    url = url_for('static', filename=f'uploads/{jpg_name}')
     return jsonify({'data': {'filePath': url}}), 200
 
 
