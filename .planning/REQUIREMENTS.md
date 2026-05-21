@@ -1,16 +1,27 @@
 # Requirements: Flask Blog CMS
 
 **Defined:** 2026-05-20
-**Milestone:** *(pendiente — usar `/gsd-new-milestone`)*
+**Milestone:** v1.3 — E2E & Browser Confidence
 **Core Value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-## Backlog (candidatos próximo milestone)
+## v1.3 Requirements
 
-Requisitos diferidos de v1.2. Priorizar en `/gsd-new-milestone`.
+### E2E Infrastructure
 
-### Testing & E2E
+- [ ] **TEST-10**: Proyecto incluye Playwright + pytest-playwright: dependencias en `requirements.txt`, configuración (`pytest.ini` o `playwright.config`), directorio `tests/e2e/`, y documentación para instalar browsers (`playwright install`) y ejecutar la suite localmente
 
-- **TEST-10**: E2E con Playwright (login, publicar post, contacto)
+### E2E Critical Flows
+
+- [ ] **TEST-12**: Suite E2E verifica en navegador: (1) login admin con sesión persistente, (2) crear o publicar una entrada desde el panel admin, (3) envío exitoso del formulario de contacto (con CSRF) — usando app en modo testing y datos seed conocidos (`admin123`)
+
+### E2E CI
+
+- [ ] **TEST-13**: GitHub Actions ejecuta la suite E2E en headless en cada PR a `main` (job separado o step dedicado), sin desactivar el gate pytest+cobertura ni Pyright; falla el check si algún flujo E2E falla
+
+## Future Requirements
+
+### Performance & Load
+
 - **TEST-11**: Benchmarks de carga automatizados
 
 ### Production & Observability
@@ -20,20 +31,28 @@ Requisitos diferidos de v1.2. Priorizar en `/gsd-new-milestone`.
 - **INFRA-04**: Sentry
 - **PERF-01**: WebP auto-generation
 
-## Out of Scope (heredado)
+## Out of Scope
 
 | Feature | Reason |
 |---------|--------|
-| Migración a mypy | Pyright ya integrado en CI |
-| Tipar `migrations/` o `test_functional.py` | No en `include` de pyright |
+| E2E multi-navegador (Safari, mobile) | Solo Chromium en v1.3; ampliar después si hace falta |
+| E2E contra producción remota | Solo entorno local/CI controlado |
+| Visual regression / screenshots baseline | Complejidad; fuera del valor del milestone |
+| Sustituir tests de integración HTTP | E2E complementa pytest, no reemplaza |
+| TEST-11 benchmarks | Diferido explícitamente |
 
 ## Traceability
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| — | — | — |
+| TEST-10 | Phase 10 | Pending |
+| TEST-12 | Phase 11 | Pending |
+| TEST-13 | Phase 12 | Pending |
 
-*Sin milestone activo. Archivos v1.0–v1.2: `.planning/milestones/v*-REQUIREMENTS.md`*
+**Coverage:**
+- v1.3 requirements: 3 total
+- Mapped to phases: 3
+- Unmapped: 0 ✓
 
 ---
-*Fresh requirements file after v1.2 archive — 2026-05-20*
+*Requirements defined: 2026-05-20 — milestone v1.3*
