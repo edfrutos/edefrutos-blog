@@ -248,6 +248,23 @@ Solo unitarios (desarrollo rápido):
 
 **CI:** En cada push/PR a `main`, el workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) ejecuta `pytest tests/ --cov --cov-report=term-missing --cov-fail-under=70` (paralelo a `type-check.yml`). Integración focalizada: `tests/integration/test_auth_csrf.py`, `test_contact.py`, `test_health.py` (CSRF on vía `tests/integration/conftest.py`; el `tests/conftest.py` raíz mantiene CSRF off para la batería funcional).
 
+### E2E (Playwright)
+
+- Requiere dependencias de `requirements.txt` y el navegador Chromium: `.venv/bin/playwright install chromium`
+- Suite bajo `tests/e2e/`; marcador `e2e` (excluida del `pytest` habitual por `pytest.ini`)
+- Ejecutar solo pruebas en navegador:
+
+```bash
+.venv/bin/pytest -o addopts="-ra" -m e2e tests/e2e/ -v
+```
+
+(`pytest.ini` excluye `e2e` del run por defecto; hay que anular `addopts` al ejecutar solo browser.)
+
+- Depuración con ventana visible: `.venv/bin/pytest -o addopts="-ra" -m e2e tests/e2e/ --headed -v`
+- App bajo prueba: `create_app('testing')` en servidor local efímero (no usa el puerto 5003 del servidor de desarrollo)
+- Credenciales seed para flujos E2E futuros: usuario `admin`, contraseña `admin123`
+- CI con E2E: fase 12 (workflow pendiente)
+
 Ver `.planning/phases/01-type-hints-foundation/01-CONTEXT.md` para más detalles.
 
 ---

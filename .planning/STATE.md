@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: E2E & Browser Confidence
-status: ready_to_execute
+status: phase_10_complete
 last_updated: "2026-05-21T10:27:49.413Z"
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 2
-  completed_plans: 0
+  completed_plans: 2
 ---
 
 # Project State
@@ -23,15 +23,15 @@ See: `.planning/PROJECT.md`
 
 ## Current Position
 
-Phase: 10 — Infraestructura Playwright
+Phase: 11 — Flujos E2E críticos
 Plan: —
-**Status:** Ready to execute
+**Status:** Phase 10 complete
 
 ```
 Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ○ (0/3 phases)
 ```
 
-**What's next:** `/gsd-execute-phase 10`
+**What's next:** `/gsd-discuss-phase 11` o `/gsd-plan-phase 11`
 
 ## Accumulated Context
 

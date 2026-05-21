@@ -15,7 +15,7 @@ Validar en navegador real los flujos que más importan al usuario (admin, conten
 
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
-| 10 | Infraestructura Playwright | Playwright instalable y ejecutable en el repo | TEST-10 | Pending |
+| 10 | Infraestructura Playwright | Playwright instalable y ejecutable en el repo | TEST-10 | Complete |
 | 11 | Flujos E2E críticos | Login, post y contacto pasan en browser | TEST-12 | Pending |
 | 12 | E2E en CI | GitHub Actions corre E2E headless en PRs | TEST-13 | Pending |
 
@@ -39,8 +39,8 @@ Validar en navegador real los flujos que más importan al usuario (admin, conten
 **Plans:** 2 plans
 
 Plans:
-- [ ] 10-01-PLAN.md — deps Playwright, pytest.ini e2e, tests/e2e/conftest live server (TEST-10)
-- [ ] 10-02-PLAN.md — smoke home/blog + README E2E (TEST-10)
+- [x] 10-01-PLAN.md — deps Playwright, pytest.ini e2e, tests/e2e/conftest live server (TEST-10)
+- [x] 10-02-PLAN.md — smoke home/blog + README E2E (TEST-10)
 
 ---
 
@@ -84,7 +84,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 10. Infraestructura Playwright | 0/? | Pending | — |
+| 10. Infraestructura Playwright | 2/2 | Complete | 2026-05-20 |
 | 11. Flujos E2E críticos | 0/? | Pending | — |
 | 12. E2E en CI | 0/? | Pending | — |
 

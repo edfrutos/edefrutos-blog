@@ -8,7 +8,7 @@
 
 ### E2E Infrastructure
 
-- [ ] **TEST-10**: Proyecto incluye Playwright + pytest-playwright: dependencias en `requirements.txt`, configuración (`pytest.ini` o `playwright.config`), directorio `tests/e2e/`, y documentación para instalar browsers (`playwright install`) y ejecutar la suite localmente
+- [x] **TEST-10**: Proyecto incluye Playwright + pytest-playwright: dependencias en `requirements.txt`, configuración (`pytest.ini` o `playwright.config`), directorio `tests/e2e/`, y documentación para instalar browsers (`playwright install`) y ejecutar la suite localmente
 
 ### E2E Critical Flows
 
@@ -45,7 +45,7 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TEST-10 | Phase 10 | Pending |
+| TEST-10 | Phase 10 | Complete |
 | TEST-12 | Phase 11 | Pending |
 | TEST-13 | Phase 12 | Pending |
 
