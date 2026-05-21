@@ -3,17 +3,17 @@ gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Production Readiness & Observability
 status: planned
-last_updated: "2026-05-21T23:00:00Z"
+last_updated: "2026-05-21T24:00:00Z"
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 6
-  completed_plans: 4
+  completed_plans: 6
 ---
 
 # Project State
 
-**Last updated:** 2026-05-21 — Phase 15 planned
+**Last updated:** 2026-05-21 — Phase 15 complete
 
 ## Project Reference
 
@@ -25,26 +25,25 @@ See: `.planning/PROJECT.md`
 
 ## Current Position
 
-Phase: 15 — Rate limit Redis
-Plan: 15-01 (ready)
-**Status:** Planned — 2 plans ready for execution
+Phase: 16 — Hardening seguridad
+Plan: pending planning
+**Status:** Phase 15 complete — ready for Phase 16
 
 ```
-Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ○ (Phase 13 ✓ · Phase 14 ✓ · Phase 15 planned)
+Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ○ (Phase 13–15 ✓ · Phase 16 pending)
 ```
 
 ## Accumulated Context
 
-- CI: `tests.yml` + `type-check.yml` + `e2e.yml` (56 pytest + 4 E2E)
-- Pyright strict completo; Playwright Chromium headless en PRs
-- structlog + Sentry opt-in completados (fases 13–14)
-- Rate limit in-memory hoy: 3 POST/h por IP **por worker** — Redis corrige multi-worker
+- CI: `tests.yml` + `type-check.yml` + `e2e.yml` (59 pytest + 4 E2E)
+- structlog + Sentry + Redis rate limit opt-in completados
+- Sin REDIS_URL: rate limit in-memory por worker; con REDIS_URL: 3 POST/h contacto compartido
 - Redirect externo pendiente: `views/auth.py` (fase 16)
 
 ## Session Continuity
 
-**Resume command:** `/gsd-execute-phase 15`
-**Plans:** `.planning/phases/15-rate-limit-redis/15-01-PLAN.md`
+**Resume command:** `/gsd-plan-phase 16` or `/gsd-discuss-phase 16`
+**Next:** Phase 16 — Hardening seguridad (SEC-01)
 
 ---
 *Milestone v1.4 — Production Readiness & Observability*

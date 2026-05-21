@@ -16,7 +16,7 @@
 |---|-------|------|--------------|--------|
 | 13 | Logging estructurado | structlog unificado con request_id en toda la app | INFRA-03 | Complete |
 | 14 | Monitorización Sentry | Errores capturados opt-in vía SENTRY_DSN | INFRA-04 | Complete |
-| 15 | Rate limit Redis | Límite compartido entre workers con fallback in-memory | INFRA-05 | Pending |
+| 15 | Rate limit Redis | Límite compartido entre workers con fallback in-memory | INFRA-05 | Complete |
 | 16 | Hardening seguridad | Validación URL next en login + prueba regresión | SEC-01 | Pending |
 
 ## Phase Details
@@ -76,10 +76,10 @@
 3. Tests unitarios cubren ambos backends
 4. Test de integración confirma límite compartido con Redis (mock o fakeredis)
 
-**Plans:** 2/2 pending
+**Plans:** 2/2 complete
 
-- [ ] 15-01 — backends memory/Redis + init opt-in
-- [ ] 15-02 — tests fakeredis + docs + conftest
+- [x] 15-01 — backends memory/Redis + init opt-in
+- [x] 15-02 — tests fakeredis + docs + conftest
 
 ### Phase 16: Hardening seguridad
 
@@ -120,4 +120,4 @@
 - PERF-01 WebP, TEST-11 benchmarks, INFRA-01 Migrate, INFRA-02 PostgreSQL
 
 ---
-*Last updated: 2026-05-21 — Phase 15 planned (2 plans)*
+*Last updated: 2026-05-21 — Phase 15 complete*

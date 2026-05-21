@@ -24,7 +24,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **Tests:** 56 pytest (unit + integration, cobertura ≥70%) + 4 E2E Chromium
 - **CI:** Tres workflows en paralelo — `tests.yml`, `type-check.yml`, `e2e.yml`
 - **E2E:** Login admin, publicar post, contacto, smoke home; servidor efímero en `tests/e2e/`
-- **Gaps prod:** Rate limit en memoria (no compartido entre workers Gunicorn), redirect externo en `next=`
+- **Gaps prod:** Redirect externo en `next=` (`views/auth.py`, fase 16)
 
 ## Requirements
 
@@ -44,7 +44,6 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 ### Active (v1.4)
 
-- INFRA-05 — Redis rate limit con fallback in-memory
 - SEC-01 — Validación de redirect post-login (solo rutas internas)
 
 ### Validated (v1.4)
@@ -53,6 +52,9 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - ✓ INFRA-03b — Logs JSON en production, console en dev
 - ✓ INFRA-04 — Sentry opt-in vía `SENTRY_DSN`
 - ✓ INFRA-04b — Errores 500 y contexto request_id/user id en Sentry
+- ✓ INFRA-05 — Redis rate limit opt-in vía `REDIS_URL`
+- ✓ INFRA-05b — Fallback in-memory sin Redis
+- ✓ INFRA-05c — Límite compartido multi-worker con Redis
 
 ### Deferred (backlog)
 
@@ -86,7 +88,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 | E2E tras pytest estable (v1.3) | HTTP cubre lógica; browser valida UX | ✓ Good — 4 E2E en CI |
 | Servidor efímero E2E | Evita conflicto con dev :5003 | ✓ Mantener |
 | Job `e2e.yml` separado | No sustituye cobertura ni Pyright | ✓ Mantener |
-| Redis opt-in (v1.4) | Dev local sin dependencias extra | Pending |
+| Redis opt-in (v1.4) | Dev local sin dependencias extra | ✓ Good |
 | Sentry opt-in (v1.4) | Sin DSN = sin overhead | ✓ Good |
 
 ## Evolution
@@ -122,4 +124,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-21 — Phase 14 complete*
+*Last updated: 2026-05-21 — Phase 15 complete*

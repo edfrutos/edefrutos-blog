@@ -18,9 +18,9 @@
 
 ### Distributed Rate Limiting (INFRA-05)
 
-- [ ] **INFRA-05**: Rate limit de contacto respaldado por Redis cuando `REDIS_URL` está configurado
-- [ ] **INFRA-05b**: Fallback local in-memory sin Redis (comportamiento actual preservado)
-- [ ] **INFRA-05c**: Límite compartido entre workers Gunicorn en producción con Redis
+- [x] **INFRA-05**: Rate limit de contacto respaldado por Redis cuando `REDIS_URL` está configurado
+- [x] **INFRA-05b**: Fallback local in-memory sin Redis (comportamiento actual preservado)
+- [x] **INFRA-05c**: Límite compartido entre workers Gunicorn en producción con Redis
 
 ### Security Hardening (SEC)
 
@@ -54,7 +54,7 @@ Deferred a milestone futuro.
 |-------------|-------|--------|
 | INFRA-03, INFRA-03b | Phase 13 | Complete |
 | INFRA-04, INFRA-04b | Phase 14 | Complete |
-| INFRA-05, INFRA-05b, INFRA-05c | Phase 15 | Pending |
+| INFRA-05, INFRA-05b, INFRA-05c | Phase 15 | Complete |
 | SEC-01, SEC-01b | Phase 16 | Pending |
 
 **Coverage:** 4/4 requirement groups mapped ✓
