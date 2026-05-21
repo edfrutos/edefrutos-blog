@@ -18,13 +18,13 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - Rate limit con Redis en prod, fallback local sin Redis
 - Validación de URL `next` en login + prueba de regresión
 
-## Current State (post-v1.3)
+## Current State (post-v1.4)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
-- **Tests:** 56 pytest (unit + integration, cobertura ≥70%) + 4 E2E Chromium
+- **Tests:** 65 pytest (unit + integration) + 4 E2E Chromium
 - **CI:** Tres workflows en paralelo — `tests.yml`, `type-check.yml`, `e2e.yml`
-- **E2E:** Login admin, publicar post, contacto, smoke home; servidor efímero en `tests/e2e/`
-- **Gaps prod:** Redirect externo en `next=` (`views/auth.py`, fase 16)
+- **Observabilidad:** structlog JSON en prod, Sentry opt-in, Redis rate limit opt-in
+- **Seguridad:** Login `next=` validado (`utils/url_safe.py`)
 
 ## Requirements
 
@@ -42,10 +42,6 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - ✓ TEST-12 — Flujos E2E críticos (login, post, contacto)
 - ✓ TEST-13 — CI E2E headless en PRs
 
-### Active (v1.4)
-
-- SEC-01 — Validación de redirect post-login (solo rutas internas)
-
 ### Validated (v1.4)
 
 - ✓ INFRA-03 — Structured logging con structlog en toda la app
@@ -55,6 +51,8 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - ✓ INFRA-05 — Redis rate limit opt-in vía `REDIS_URL`
 - ✓ INFRA-05b — Fallback in-memory sin Redis
 - ✓ INFRA-05c — Límite compartido multi-worker con Redis
+- ✓ SEC-01 — Redirect post-login solo rutas internas
+- ✓ SEC-01b — Regresión HTTP redirect malicioso
 
 ### Deferred (backlog)
 
@@ -124,4 +122,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-21 — Phase 15 complete*
+*Last updated: 2026-05-21 — Milestone v1.4 complete*

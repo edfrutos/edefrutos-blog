@@ -24,8 +24,8 @@
 
 ### Security Hardening (SEC)
 
-- [ ] **SEC-01**: Redirect post-login solo permite rutas internas (validación de `next=`)
-- [ ] **SEC-01b**: Prueba de regresión HTTP para redirect malicioso
+- [x] **SEC-01**: Redirect post-login solo permite rutas internas (validación de `next=`)
+- [x] **SEC-01b**: Prueba de regresión HTTP para redirect malicioso
 
 ## Future Requirements
 
@@ -55,6 +55,6 @@ Deferred a milestone futuro.
 | INFRA-03, INFRA-03b | Phase 13 | Complete |
 | INFRA-04, INFRA-04b | Phase 14 | Complete |
 | INFRA-05, INFRA-05b, INFRA-05c | Phase 15 | Complete |
-| SEC-01, SEC-01b | Phase 16 | Pending |
+| SEC-01, SEC-01b | Phase 16 | Complete |
 
 **Coverage:** 4/4 requirement groups mapped ✓

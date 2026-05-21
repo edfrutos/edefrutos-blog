@@ -17,7 +17,7 @@
 | 13 | Logging estructurado | structlog unificado con request_id en toda la app | INFRA-03 | Complete |
 | 14 | Monitorización Sentry | Errores capturados opt-in vía SENTRY_DSN | INFRA-04 | Complete |
 | 15 | Rate limit Redis | Límite compartido entre workers con fallback in-memory | INFRA-05 | Complete |
-| 16 | Hardening seguridad | Validación URL next en login + prueba regresión | SEC-01 | Pending |
+| 16 | Hardening seguridad | Validación URL next en login + prueba regresión | SEC-01 | Complete |
 
 ## Phase Details
 
@@ -95,10 +95,10 @@
 2. Prueba HTTP: login con `next` externo → redirect interno
 3. Pyright + pytest + E2E CI en verde
 
-**Plans:** 2/2 pending
+**Plans:** 2/2 complete
 
-- [ ] 16-01 — url_safe helper + login view + template
-- [ ] 16-02 — unit + integración HTTP SEC-01b
+- [x] 16-01 — url_safe helper + login view + template
+- [x] 16-02 — unit + integración HTTP SEC-01b
 
 ## Progress
 
@@ -123,4 +123,4 @@
 - PERF-01 WebP, TEST-11 benchmarks, INFRA-01 Migrate, INFRA-02 PostgreSQL
 
 ---
-*Last updated: 2026-05-21 — Phase 16 planned (2 plans)*
+*Last updated: 2026-05-21 — Phase 16 complete (milestone v1.4 phases done)*
