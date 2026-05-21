@@ -1,14 +1,17 @@
-"""Fixtures E2E — app testing, servidor local efímero y base_url para Playwright."""
+"""Fixtures E2E — app testing con CSRF, servidor local efímero y base_url para Playwright."""
 
 from __future__ import annotations
 
+import re
 import threading
 from collections.abc import Generator
 
 import pytest
+from playwright.sync_api import Page, expect
 from werkzeug.serving import make_server
 
 from app import create_app
+import utils.rate_limit as rl
 from models import db
 from models.user import User
 
@@ -20,8 +23,9 @@ ADMIN_PASSWORD = 'admin123'  # _seed_admin() en app.py
 
 @pytest.fixture(scope='session')
 def e2e_app():
-    """App Flask con TestingConfig (SQLite en memoria, CSRF desactivado)."""
+    """App Flask testing con CSRF activo (SQLite en memoria)."""
     application = create_app('testing')
+    application.config['WTF_CSRF_ENABLED'] = True
     yield application
 
 
@@ -44,7 +48,7 @@ def browser_context_args(browser_context_args: dict, live_server: str) -> dict:
 
 @pytest.fixture(scope='session')
 def admin_user(e2e_app) -> User:
-    """Usuario admin del seed, aprobado y activo (para fases E2E posteriores)."""
+    """Usuario admin del seed, aprobado y activo."""
     with e2e_app.app_context():
         user = User.query.filter_by(username=ADMIN_USERNAME).first()
         assert user is not None, 'Seed admin no encontrado — revisar _seed_admin()'
@@ -52,3 +56,37 @@ def admin_user(e2e_app) -> User:
         user.is_active = True
         db.session.commit()
         return user
+
+
+@pytest.fixture(autouse=True)
+def clear_rate_limits():
+    """Limpia el almacén global de rate limit entre casos E2E."""
+    rl._rate_limit_storage.clear()
+    yield
+    rl._rate_limit_storage.clear()
+
+
+@pytest.fixture
+def mail_capture(monkeypatch: pytest.MonkeyPatch) -> list[dict]:
+    """Captura llamadas a enqueue_message sin enviar SMTP."""
+    captured: list[dict] = []
+
+    def fake_enqueue(msg, *, context: str = 'email') -> None:
+        captured.append({
+            'context': context,
+            'recipients': list(getattr(msg, 'recipients', []) or []),
+        })
+
+    monkeypatch.setattr('utils.mail.enqueue_message', fake_enqueue)
+    return captured
+
+
+@pytest.fixture
+def logged_in_page(page: Page) -> Page:
+    """Página con sesión admin tras login UI (CSRF)."""
+    page.goto('/auth/login')
+    page.locator('#username').fill(ADMIN_USERNAME)
+    page.locator('#password').fill(ADMIN_PASSWORD)
+    page.get_by_role('button', name='Entrar').click()
+    expect(page).to_have_url(re.compile(r'/blog'))
+    return page

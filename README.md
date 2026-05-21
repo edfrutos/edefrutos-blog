@@ -262,7 +262,8 @@ Solo unitarios (desarrollo rápido):
 
 - Depuración con ventana visible: `.venv/bin/pytest -o addopts="-ra" -m e2e tests/e2e/ --headed -v`
 - App bajo prueba: `create_app('testing')` en servidor local efímero (no usa el puerto 5003 del servidor de desarrollo)
-- Credenciales seed para flujos E2E futuros: usuario `admin`, contraseña `admin123`
+- Credenciales seed: usuario `admin`, contraseña `admin123`
+- Flujos cubiertos: login admin, publicar post, formulario de contacto (`tests/e2e/test_*.py`)
 - CI con E2E: fase 12 (workflow pendiente)
 
 Ver `.planning/phases/01-type-hints-foundation/01-CONTEXT.md` para más detalles.
