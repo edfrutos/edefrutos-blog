@@ -5,9 +5,12 @@ import threading
 from datetime import datetime, timezone
 from typing import Any, cast
 
+import structlog
 from flask import Flask, current_app, render_template, url_for
 from flask_mail import Mail, Message
 from models.user import User
+
+logger = structlog.get_logger(__name__)
 
 
 def _flask_app() -> Flask:
@@ -44,8 +47,11 @@ def _default_sender() -> str | None:
 
 def _log_mail_error(context: str, recipients: list[str], error: Exception) -> None:
     """Registra fallos de envío sin silenciar la excepción en logs (EMAIL-06)."""
-    _flask_app().logger.error(
-        f"Error enviando email ({context}) a {recipients}: {error}",
+    logger.error(
+        "mail_send_failed",
+        context=context,
+        recipients_count=len(recipients),
+        error=str(error),
         exc_info=_cfg_bool('DEBUG'),
     )
 
@@ -248,9 +254,7 @@ def enqueue_contact_email_to_admin(
     """
     admin_raw = _app_config().get('ADMIN_EMAIL')
     if not admin_raw:
-        _flask_app().logger.error(
-            'ADMIN_EMAIL no configurado; no se puede enviar mensaje de contacto'
-        )
+        logger.error("admin_email_not_configured", feature="contact_form")
         return
 
     admin = str(admin_raw)

@@ -3,6 +3,8 @@ import uuid
 from datetime import datetime, timezone
 from functools import wraps
 from typing import TypeVar, Callable, Any, cast
+
+import structlog
 from flask import Blueprint, render_template, redirect, url_for, request, flash, abort, jsonify, current_app
 from flask_login import login_required, current_user
 from flask.typing import ResponseReturnValue
@@ -12,6 +14,7 @@ from models.user import User
 from utils.image_helpers import optimize_image_bytes_for_upload
 
 admin_bp = Blueprint('admin', __name__)
+logger = structlog.get_logger(__name__)
 
 F = TypeVar('F', bound=Callable[..., Any])
 
@@ -363,12 +366,14 @@ def upload_image() -> ResponseReturnValue:
     try:
         optimized = optimize_image_bytes_for_upload(raw_bytes, max_bytes=max_optimized)
     except Exception as e:
-        current_app.logger.error(f'Error optimizando imagen: {e}')
+        logger.error("image_optimize_failed", error=str(e))
         return jsonify({'error': 'No se pudo procesar la imagen'}), 400
 
     if len(optimized) > max_optimized:
-        current_app.logger.warning(
-            f'Imagen optimizada supera {max_optimized} bytes ({len(optimized)} bytes)'
+        logger.warning(
+            "image_optimize_over_budget",
+            optimized_bytes=len(optimized),
+            max_bytes=max_optimized,
         )
 
     filename = f"{uuid.uuid4().hex}.jpg"

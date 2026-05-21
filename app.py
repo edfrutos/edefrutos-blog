@@ -9,10 +9,12 @@ from dotenv import load_dotenv
 # Cargar .env antes de leer cualquier variable de entorno.
 # override=True hace que .env tenga prioridad sobre el entorno del sistema.
 load_dotenv(override=True)
-from flask import Flask, jsonify, render_template, request
+import structlog
+from flask import Flask, Response, jsonify, render_template, request
 from flask.typing import ResponseReturnValue
 from flask_login import LoginManager, current_user
 from flask_cors import CORS
+from flask_log_request_id import RequestID
 from flask_mail import Mail
 from flask_wtf.csrf import CSRFProtect
 from markupsafe import Markup
@@ -20,6 +22,9 @@ from markupsafe import Markup
 from config.config import config_by_name
 from models import init_db, db
 from models.user import User
+from utils.logging_config import get_request_id, setup_logging
+
+logger = structlog.get_logger(__name__)
 
 
 def create_app(config_name: str | None = None) -> Flask:
@@ -29,6 +34,16 @@ def create_app(config_name: str | None = None) -> Flask:
 
     app = Flask(__name__)
     app.config.from_object(config_by_name[config_key])
+
+    setup_logging(app)
+    RequestID(app)
+
+    @app.after_request
+    def add_request_id_header(response: Response) -> Response:
+        request_id = get_request_id()
+        if request_id:
+            response.headers['X-Request-ID'] = request_id
+        return response
 
     # Extensiones
     init_db(app)
@@ -121,6 +136,14 @@ def create_app(config_name: str | None = None) -> Flask:
 
     @app.errorhandler(500)
     def internal_error(error: object) -> ResponseReturnValue:
+        logger.error(
+            "internal_server_error",
+            path=request.path,
+            method=request.method,
+            request_id=get_request_id(),
+            error=str(error),
+            exc_info=app.debug,
+        )
         db.session.rollback()
         if request.path.startswith('/api/'):
             return jsonify({'error': 'Internal Server Error', 'status_code': 500,

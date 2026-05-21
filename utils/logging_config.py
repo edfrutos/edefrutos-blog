@@ -1,19 +1,45 @@
 import logging
 import os
+import sys
+from typing import Any, cast
 
 import structlog
-from flask import Flask
-from flask_log_request_id import RequestIDLogFilter
-import sys
+from flask import Flask, current_app, g, has_request_context
 
-def setup_logging(app: Flask) -> logging.Logger:
-    """Configurar logging estructurado para la aplicación"""
-    
-    # Configurar nivel de logging
+
+class SafeRequestIDLogFilter(logging.Filter):
+    """Inyecta request_id en log records; compatible con Flask 3.x."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        setattr(record, 'request_id', get_request_id() or '-')
+        return True
+
+
+def get_request_id() -> str | None:
+    """Devuelve el request_id del contexto Flask actual, o None fuera de request."""
+    if not has_request_context():
+        return None
+    cfg = cast(dict[str, Any], current_app.config)
+    attr = str(cfg.get('LOG_REQUEST_ID_G_OBJECT_ATTRIBUTE', 'log_request_id'))
+    value = getattr(g, attr, None)
+    return str(value) if value is not None else None
+
+
+def setup_logging(app: Flask) -> structlog.stdlib.BoundLogger:
+    """Configura structlog con request_id y renderer según entorno."""
+
     level_name = os.environ.get('LOG_LEVEL', 'INFO').upper()
     log_level = getattr(logging, level_name, logging.INFO)
-    
-    # Configurar structlog
+
+    cfg = cast(dict[str, Any], app.config)
+    env_from_config = cfg.get('ENV')
+    config_name = (
+        str(env_from_config)
+        if env_from_config
+        else os.environ.get('FLASK_ENV', 'development')
+    )
+    use_json = config_name == 'production'
+
     structlog.configure(
         processors=[
             structlog.stdlib.filter_by_level,
@@ -24,45 +50,38 @@ def setup_logging(app: Flask) -> logging.Logger:
             structlog.processors.StackInfoRenderer(),
             structlog.processors.format_exc_info,
             structlog.processors.UnicodeDecoder(),
-            structlog.processors.JSONRenderer() if not app.debug else structlog.dev.ConsoleRenderer()
+            structlog.processors.JSONRenderer() if use_json else structlog.dev.ConsoleRenderer(),
         ],
         context_class=dict,
         logger_factory=structlog.stdlib.LoggerFactory(),
         wrapper_class=structlog.stdlib.BoundLogger,
         cache_logger_on_first_use=True,
     )
-    
-    # Configurar el handler principal
+
     handler = logging.StreamHandler(sys.stdout)
     handler.setLevel(log_level)
-    
-    # Agregar filtro de Request ID
-    handler.addFilter(RequestIDLogFilter())
-    
-    # Configurar formateo
-    if app.debug:
+    handler.addFilter(SafeRequestIDLogFilter())
+
+    if use_json:
+        formatter = logging.Formatter('%(message)s')
+    else:
         formatter = logging.Formatter(
             '%(asctime)s - %(name)s - %(levelname)s - [%(request_id)s] - %(message)s'
         )
-    else:
-        formatter = logging.Formatter('%(message)s')
-    
+
     handler.setFormatter(formatter)
-    
-    # Configurar logger de Flask
+
     app.logger.handlers.clear()
     app.logger.addHandler(handler)
     app.logger.setLevel(log_level)
     app.logger.propagate = False
-    
-    # Configurar logger raíz
+
     root_logger = logging.getLogger()
     root_logger.handlers.clear()
     root_logger.addHandler(handler)
     root_logger.setLevel(log_level)
-    
-    # Silenciar logs muy verbosos en desarrollo
-    if app.debug:
+
+    if not use_json:
         logging.getLogger('werkzeug').setLevel(logging.WARNING)
-    
+
     return structlog.get_logger()
