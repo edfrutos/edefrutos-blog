@@ -11,6 +11,9 @@
 
     <form method="POST" action="{{ url_for('auth.login') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if safe_next %}
+      <input type="hidden" name="next" value="{{ safe_next }}">
+      {% endif %}
       <div class="form-group">
         <label for="username">Usuario o email</label>
         <input type="text" id="username" name="username"

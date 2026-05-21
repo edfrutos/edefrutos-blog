@@ -11,6 +11,7 @@ from flask.typing import ResponseReturnValue
 from models import db
 from models.user import User
 from utils.mail import send_approval_pending_email, send_reset_email
+from utils.url_safe import is_safe_redirect_target
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -61,11 +62,13 @@ def login() -> ResponseReturnValue:
         user.last_login = datetime.now(timezone.utc)
         db.session.commit()
 
-        next_page = request.args.get('next')
+        raw_next = request.form.get('next') or request.args.get('next')
+        safe_target = is_safe_redirect_target(raw_next)
         flash(f'Bienvenido, {user.full_name}', 'success')
-        return redirect(next_page or url_for('main.blog'))
+        return redirect(safe_target or url_for('main.blog'))
 
-    return render_template('auth/login.html')
+    safe_next = is_safe_redirect_target(request.args.get('next'))
+    return render_template('auth/login.html', safe_next=safe_next)
 
 
 @auth_bp.route('/logout')

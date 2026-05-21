@@ -24,6 +24,7 @@
     "utils/sentry_config.py",
     "utils/rate_limit_backend.py",
     "utils/rate_limit.py",
+    "utils/url_safe.py",
     "utils/markdown_helpers.py",
     "utils/mail.py",
     "utils/wxr.py",
