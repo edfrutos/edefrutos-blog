@@ -44,10 +44,14 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 ### Active (v1.4)
 
-- INFRA-03 — Structured logging con structlog en toda la app
 - INFRA-04 — Monitoring con Sentry (opt-in)
 - INFRA-05 — Redis rate limit con fallback in-memory
 - SEC-01 — Validación de redirect post-login (solo rutas internas)
+
+### Validated (v1.4)
+
+- ✓ INFRA-03 — Structured logging con structlog en toda la app
+- ✓ INFRA-03b — Logs JSON en production, console en dev
 
 ### Deferred (backlog)
 

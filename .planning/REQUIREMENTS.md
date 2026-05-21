@@ -8,8 +8,8 @@
 
 ### Structured Logging (INFRA-03)
 
-- [ ] **INFRA-03**: Toda la aplicación usa structlog con `request_id` en contexto (sin `print` en runtime de app)
-- [ ] **INFRA-03b**: Logs JSON en producción y renderer legible en desarrollo
+- [x] **INFRA-03**: Toda la aplicación usa structlog con `request_id` en contexto (sin `print` en runtime de app)
+- [x] **INFRA-03b**: Logs JSON en producción y renderer legible en desarrollo
 
 ### Error Monitoring (INFRA-04)
 
@@ -52,7 +52,7 @@ Deferred a milestone futuro.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-03, INFRA-03b | Phase 13 | Pending |
+| INFRA-03, INFRA-03b | Phase 13 | Complete |
 | INFRA-04, INFRA-04b | Phase 14 | Pending |
 | INFRA-05, INFRA-05b, INFRA-05c | Phase 15 | Pending |
 | SEC-01, SEC-01b | Phase 16 | Pending |
