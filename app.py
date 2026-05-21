@@ -23,6 +23,7 @@ from config.config import config_by_name
 from models import init_db, db
 from models.user import User
 from utils.logging_config import get_request_id, setup_logging
+from utils.rate_limit import init_rate_limit_backend
 from utils.sentry_config import bind_sentry_request_context, capture_error, init_sentry
 
 logger = structlog.get_logger(__name__)
@@ -38,6 +39,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
     setup_logging(app)
     init_sentry(app)
+    init_rate_limit_backend(app)
     RequestID(app)
 
     @app.after_request

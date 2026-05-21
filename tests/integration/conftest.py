@@ -46,6 +46,6 @@ def csrf_client(csrf_app):
 @pytest.fixture(autouse=True)
 def clear_rate_limits():
     """Limpia el almacén global de rate limit entre pruebas de integración."""
-    rl._rate_limit_storage.clear()
+    rl.clear_rate_limits()
     yield
-    rl._rate_limit_storage.clear()
+    rl.clear_rate_limits()

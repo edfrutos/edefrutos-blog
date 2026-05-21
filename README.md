@@ -31,6 +31,8 @@ Cubre: estructura de directorios, virtualenv, Gunicorn como servicio systemd, Ng
 
 **Monitorización de errores (opcional):** configura `SENTRY_DSN` en `.env` para enviar excepciones a [Sentry](https://sentry.io). Crea un proyecto Flask en Sentry, copia el DSN y opcionalmente `SENTRY_ENVIRONMENT=production`. Los eventos incluyen el tag `request_id` (mismo valor que el header `X-Request-ID` y los logs structlog). Sin `SENTRY_DSN` la integración no se activa y no hay overhead.
 
+**Rate limiting compartido (opcional):** configura `REDIS_URL` en `.env` para que el límite del formulario de contacto (3 POST/h por IP) se comparta entre todos los workers Gunicorn. Sin `REDIS_URL` el límite es in-memory por proceso — válido en desarrollo, pero en producción con varios workers el límite efectivo se multiplica por el número de procesos.
+
 ---
 
 ## Descripción

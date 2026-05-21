@@ -1,14 +1,55 @@
-"""Rate limiting en memoria por IP para rutas públicas."""
+"""Rate limiting por IP para rutas públicas (memory o Redis opt-in)."""
+from __future__ import annotations
+
+import os
 import time
-from collections import defaultdict, deque
 from functools import wraps  # noqa: F401 — used by decorator
 from typing import Any, Callable, TypeVar, cast
 
-from flask import abort, request
+import structlog
+from flask import Flask, abort, request
+
+from utils.rate_limit_backend import MemoryRateLimitBackend, RateLimitBackend, create_redis_backend
 
 F = TypeVar('F', bound=Callable[..., Any])
 
-_rate_limit_storage: dict[str, deque[float]] = defaultdict(deque)
+logger = structlog.get_logger(__name__)
+
+_backend: RateLimitBackend = MemoryRateLimitBackend()
+_backend_name: str = 'memory'
+
+
+def init_rate_limit_backend(app: Flask) -> None:
+    """Selecciona backend memory o Redis según REDIS_URL."""
+    global _backend, _backend_name
+
+    _ = app  # reservado para override futuro vía app.config
+    url = os.environ.get('REDIS_URL', '').strip()
+    if not url:
+        _backend = MemoryRateLimitBackend()
+        _backend_name = 'memory'
+        return
+
+    redis_backend = create_redis_backend(url)
+    if redis_backend is not None:
+        _backend = redis_backend
+        _backend_name = 'redis'
+        logger.info('rate_limit_backend_selected', backend='redis')
+        return
+
+    logger.warning('rate_limit_redis_unavailable', fallback='memory')
+    _backend = MemoryRateLimitBackend()
+    _backend_name = 'memory'
+
+
+def clear_rate_limits() -> None:
+    """Limpia contadores del backend activo (tests)."""
+    _backend.clear()
+
+
+def get_rate_limit_backend_name() -> str:
+    """Nombre del backend activo: 'memory' o 'redis'."""
+    return _backend_name
 
 
 def rate_limited(max_calls: int = 3, period: int = 3600) -> Callable[[F], F]:
@@ -22,15 +63,9 @@ def rate_limited(max_calls: int = 3, period: int = 3600) -> Callable[[F], F]:
 
             client_ip = request.remote_addr or 'unknown'
             now = time.time()
-            calls = _rate_limit_storage[client_ip]
-
-            while calls and calls[0] <= now - period:
-                calls.popleft()
-
-            if len(calls) >= max_calls:
+            if not _backend.check_and_record(client_ip, max_calls, period, now):
                 abort(429)
 
-            calls.append(now)
             return func(*args, **kwargs)
 
         return cast(F, wrapper)

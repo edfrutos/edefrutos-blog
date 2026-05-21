@@ -61,9 +61,9 @@ def admin_user(e2e_app) -> User:
 @pytest.fixture(autouse=True)
 def clear_rate_limits():
     """Limpia el almacén global de rate limit entre casos E2E."""
-    rl._rate_limit_storage.clear()
+    rl.clear_rate_limits()
     yield
-    rl._rate_limit_storage.clear()
+    rl.clear_rate_limits()
 
 
 @pytest.fixture

@@ -11,10 +11,10 @@ import utils.rate_limit as rl
 
 
 @pytest.fixture(autouse=True)
-def _clear_rate_limit_storage():
-    rl._rate_limit_storage.clear()
+def _reset_rate_limits():
+    rl.clear_rate_limits()
     yield
-    rl._rate_limit_storage.clear()
+    rl.clear_rate_limits()
 
 
 def test_rate_limited_blocks_after_max_post_calls():
