@@ -1,0 +1,31 @@
+# Equivalente al comando documentado en README (sección E2E → Playwright).
+name: E2E
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Chromium (Playwright)
+        run: playwright install --with-deps chromium
+
+      - name: Run E2E suite (headless)
+        run: pytest -o addopts="-ra" -m e2e tests/e2e/ -q

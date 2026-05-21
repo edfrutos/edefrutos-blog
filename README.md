@@ -246,7 +246,7 @@ Solo unitarios (desarrollo rápido):
 
 `pytest.ini` no incluye `--cov` en `addopts` (ejecución rápida por defecto; gate explícito arriba). Reporte HTML opcional: añadir `--cov-report=html` (salida en `htmlcov/`, ya en `.gitignore`).
 
-**CI:** En cada push/PR a `main`, el workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) ejecuta `pytest tests/ --cov --cov-report=term-missing --cov-fail-under=70` (paralelo a `type-check.yml`). Integración focalizada: `tests/integration/test_auth_csrf.py`, `test_contact.py`, `test_health.py` (CSRF on vía `tests/integration/conftest.py`; el `tests/conftest.py` raíz mantiene CSRF off para la batería funcional).
+**CI:** En cada push/PR a `main` corren en paralelo tres workflows: [`.github/workflows/tests.yml`](.github/workflows/tests.yml) (`pytest tests/ --cov --cov-report=term-missing --cov-fail-under=70`), [`.github/workflows/type-check.yml`](.github/workflows/type-check.yml) (Pyright), y [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) (Playwright headless). Integración focalizada: `tests/integration/test_auth_csrf.py`, `test_contact.py`, `test_health.py` (CSRF on vía `tests/integration/conftest.py`; el `tests/conftest.py` raíz mantiene CSRF off para la batería funcional).
 
 ### E2E (Playwright)
 
@@ -264,7 +264,7 @@ Solo unitarios (desarrollo rápido):
 - App bajo prueba: `create_app('testing')` en servidor local efímero (no usa el puerto 5003 del servidor de desarrollo)
 - Credenciales seed: usuario `admin`, contraseña `admin123`
 - Flujos cubiertos: login admin, publicar post, formulario de contacto (`tests/e2e/test_*.py`)
-- CI con E2E: fase 12 (workflow pendiente)
+- **CI:** [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) — mismo comando que arriba en Ubuntu headless (`playwright install --with-deps chromium` en el job)
 
 Ver `.planning/phases/01-type-hints-foundation/01-CONTEXT.md` para más detalles.
 
