@@ -1,12 +1,23 @@
 """Utilidades de optimización de imágenes para uploads del CMS."""
 
+from __future__ import annotations
+
 import io
+from dataclasses import dataclass
 
 from PIL import Image
 
-# Calidades JPEG en orden descendente hasta mínimo 40 (REQ IMG-04)
-_JPEG_QUALITY_LADDER = (85, 75, 65, 55, 45, 40)
+# Calidades en orden descendente hasta mínimo 40 (REQ IMG-04) — formato-agnóstica
+_QUALITY_LADDER = (85, 75, 65, 55, 45, 40)
 _MAX_DIMENSION = 1280
+
+
+@dataclass(frozen=True, slots=True)
+class OptimizedImageVariants:
+    """Bytes JPEG y WebP optimizados desde la misma fuente."""
+
+    jpeg: bytes
+    webp: bytes
 
 
 def _to_rgb(img: Image.Image) -> Image.Image:
@@ -25,19 +36,52 @@ def _to_rgb(img: Image.Image) -> Image.Image:
     return img
 
 
-def optimize_image_bytes_for_upload(raw: bytes, max_bytes: int = 200_000) -> bytes:
-    """Redimensiona y comprime bytes de imagen a JPEG optimizado para web."""
-    img = Image.open(io.BytesIO(raw))
-    img = _to_rgb(img)
-    resample = Image.Resampling.LANCZOS
-    img.thumbnail((_MAX_DIMENSION, _MAX_DIMENSION), resample)
-
+def _encode_under_budget(
+    img: Image.Image,
+    *,
+    fmt: str,
+    max_bytes: int,
+    quality_ladder: tuple[int, ...],
+    extra_save_kwargs: dict[str, object] | None = None,
+) -> bytes:
+    """Comprime una imagen bajo presupuesto de bytes usando escalera de calidad."""
+    extra = extra_save_kwargs or {}
     best: bytes = b''
-    for quality in _JPEG_QUALITY_LADDER:
+    for quality in quality_ladder:
         output = io.BytesIO()
-        img.save(output, format='JPEG', quality=quality, optimize=True)
+        img.save(output, format=fmt, quality=quality, **extra)
         best = output.getvalue()
         if len(best) <= max_bytes:
             return best
-
     return best
+
+
+def optimize_image_variants_for_upload(
+    raw: bytes,
+    max_bytes: int = 200_000,
+) -> OptimizedImageVariants:
+    """Redimensiona y comprime a JPEG + WebP optimizados para web."""
+    img = Image.open(io.BytesIO(raw))
+    img = _to_rgb(img)
+    img.thumbnail((_MAX_DIMENSION, _MAX_DIMENSION), Image.Resampling.LANCZOS)
+
+    jpeg = _encode_under_budget(
+        img,
+        fmt='JPEG',
+        max_bytes=max_bytes,
+        quality_ladder=_QUALITY_LADDER,
+        extra_save_kwargs={'optimize': True},
+    )
+    webp = _encode_under_budget(
+        img,
+        fmt='WEBP',
+        max_bytes=max_bytes,
+        quality_ladder=_QUALITY_LADDER,
+        extra_save_kwargs={'method': 4},
+    )
+    return OptimizedImageVariants(jpeg=jpeg, webp=webp)
+
+
+def optimize_image_bytes_for_upload(raw: bytes, max_bytes: int = 200_000) -> bytes:
+    """Retrocompat: solo bytes JPEG."""
+    return optimize_image_variants_for_upload(raw, max_bytes=max_bytes).jpeg
