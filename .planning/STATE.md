@@ -2,12 +2,12 @@
 gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: E2E & Browser Confidence
-status: ready_to_plan
+status: ready_to_execute
 last_updated: "2026-05-21T10:27:49.413Z"
 progress:
   total_phases: 3
   completed_phases: 0
-  total_plans: 2
+  total_plans: 5
   completed_plans: 2
 ---
 
@@ -25,13 +25,13 @@ See: `.planning/PROJECT.md`
 
 Phase: 11 — Flujos E2E críticos
 Plan: —
-**Status:** Context gathered — ready to plan
+**Status:** Ready to execute
 
 ```
 Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ○ (0/3 phases)
 ```
 
-**What's next:** `/gsd-plan-phase 11`
+**What's next:** `/gsd-execute-phase 11`
 
 ## Accumulated Context
 
@@ -42,7 +42,7 @@ Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ○ (0/3 phases)
 
 ## Session Continuity
 
-**Resume command:** `/gsd-plan-phase 11`
+**Resume command:** `/gsd-execute-phase 11`
 **Context:** `.planning/phases/11-flujos-e2e-criticos/11-CONTEXT.md`
 **Requirements:** `.planning/REQUIREMENTS.md`
 **Roadmap:** `.planning/ROADMAP.md`

@@ -59,7 +59,12 @@ Plans:
 3. Test E2E: visitante envía formulario de contacto con CSRF válido y ve confirmación (mail mockeado o sin SMTP real)
 4. Flujos usan selectores resilientes (roles/labels); reintentos mínimos documentados si hay timing
 
-**Plans:** TBD (`/gsd-plan-phase 11`)
+**Plans:** 3 plans
+
+Plans:
+- [ ] 11-01-PLAN.md — conftest CSRF + helpers + login E2E (TEST-12)
+- [ ] 11-02-PLAN.md — publicar post + README flujos (TEST-12)
+- [ ] 11-03-PLAN.md — contacto CSRF + mock mail (TEST-12)
 
 ---
 
@@ -85,7 +90,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 10. Infraestructura Playwright | 2/2 | Complete | 2026-05-20 |
-| 11. Flujos E2E críticos | 0/? | Pending | — |
+| 11. Flujos E2E críticos | 0/3 | Pending | — |
 | 12. E2E en CI | 0/? | Pending | — |
 
 ## Shipped Phases (resumen)
