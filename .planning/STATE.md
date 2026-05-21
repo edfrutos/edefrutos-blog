@@ -1,19 +1,19 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.4
-milestone_name: Production Readiness & Observability
-status: complete
-last_updated: "2026-05-22T01:00:00Z"
+milestone: none
+milestone_name: none
+status: ready_for_new_milestone
+last_updated: "2026-05-21T15:45:00Z"
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 8
-  completed_plans: 8
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # Project State
 
-**Last updated:** 2026-05-21 — Milestone v1.4 complete (all phases)
+**Last updated:** 2026-05-21 — Milestone v1.4 archived
 
 ## Project Reference
 
@@ -21,26 +21,24 @@ See: `.planning/PROJECT.md`
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** v1.4 shipped — ready for archive / next milestone
+**Current focus:** Between milestones — define v1.5
 
 ## Current Position
 
-Phase: 16 — Hardening seguridad ✓
-**Status:** Milestone v1.4 complete — all 4 phases done
+**Status:** v1.4 shipped and archived
 
 ```
-Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ✓ (Phases 13–16 complete)
+Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ✓
 ```
 
-## Accumulated Context
+## Shipped (v1.4 recap)
 
-- CI: `tests.yml` + `type-check.yml` + `e2e.yml` (65 pytest + 4 E2E)
-- structlog + Sentry + Redis rate limit opt-in + login redirect seguro
-- Open redirect cerrado: `utils/url_safe.py` + tests integración
+- structlog + request_id, Sentry opt-in, Redis rate limit opt-in, login redirect seguro
+- 65 pytest + 4 E2E; pyright strict 0 errores
 
 ## Session Continuity
 
-**Next:** `/gsd-complete-milestone` or `/gsd-ship` to archive v1.4
+**Next:** `/gsd-new-milestone` — backlog: TEST-11, PERF-01, INFRA-01, INFRA-02
 
 ---
-*Milestone v1.4 — Production Readiness & Observability — COMPLETE*
+*Awaiting next milestone definition*

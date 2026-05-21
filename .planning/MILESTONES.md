@@ -1,5 +1,29 @@
 # Milestones
 
+## v1.4 Production Readiness & Observability (Shipped: 2026-05-21)
+
+**Phases:** 4 (13–16) | **Plans:** 8 | **Requirements:** INFRA-03/04/05, SEC-01
+
+**Goal:** Preparar la app para producción con logs estructurados, monitorización de errores, rate limiting fiable multi-worker y hardening de seguridad.
+
+**Delivered:** structlog unificado + request_id, Sentry opt-in, Redis rate limit opt-in con fallback in-memory, validación `next=` en login con regresión HTTP.
+
+**Key accomplishments:**
+
+- structlog JSON en prod, console en dev; migración admin/mail; handler 500 con structlog (INFRA-03)
+- Sentry opt-in vía `SENTRY_DSN`, capture 500 + tag request_id (INFRA-04)
+- Rate limit Redis compartido multi-worker; fakeredis tests (INFRA-05)
+- `is_safe_redirect_target` + hidden next en login; tests integración SEC-01b
+
+**Archives:**
+
+- [Roadmap](milestones/v1.4-ROADMAP.md) · [Requirements](milestones/v1.4-REQUIREMENTS.md)
+- [Phase artifacts](milestones/v1.4-phases/) — 13, 14, 15, 16
+
+**Pre-flight:** No milestone audit file; all phase summaries present; requirements 10/10 complete.
+
+---
+
 ## v1.3 E2E & Browser Confidence (Shipped: 2026-05-21)
 
 **Phases:** 3 (10–12) | **Plans:** 7 | **Requirements:** TEST-10, TEST-12, TEST-13

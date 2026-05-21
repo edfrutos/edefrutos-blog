@@ -8,15 +8,13 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
-## Current Milestone: v1.4 Production Readiness & Observability
+## Current Milestone
 
-**Goal:** Preparar la app para producción con logs estructurados, monitorización de errores, rate limiting fiable multi-worker y hardening de seguridad.
+**Shipped:** v1.4 Production Readiness & Observability (2026-05-21)
 
-**Target features:**
-- structlog unificado en toda la aplicación (reemplazar `current_app.logger` / `print` en runtime)
-- Sentry opt-in vía `SENTRY_DSN`
-- Rate limit con Redis en prod, fallback local sin Redis
-- Validación de URL `next` en login + prueba de regresión
+**Next:** Sin milestone activo — ejecutar `/gsd-new-milestone` para v1.5.
+
+**Backlog candidatos:** TEST-11 benchmarks, PERF-01 WebP, INFRA-01 Flask-Migrate, INFRA-02 PostgreSQL.
 
 ## Current State (post-v1.4)
 
@@ -67,7 +65,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 **Testing:** `pytest.ini` excluye `e2e` por defecto; E2E con `-o addopts="-ra" -m e2e tests/e2e/`.
 
-**Planning:** Milestones v1.0–v1.3 en `.planning/milestones/`.
+**Planning:** Milestones v1.0–v1.4 en `.planning/milestones/`.
 
 ## Constraints
 
@@ -87,11 +85,18 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 | Servidor efímero E2E | Evita conflicto con dev :5003 | ✓ Mantener |
 | Job `e2e.yml` separado | No sustituye cobertura ni Pyright | ✓ Mantener |
 | Redis opt-in (v1.4) | Dev local sin dependencias extra | ✓ Good |
-| Sentry opt-in (v1.4) | Sin DSN = sin overhead | ✓ Good |
+| Login redirect validation (v1.4) | Path-relative only | ✓ Good |
 
 ## Evolution
 
 **Tras cada milestone:** revisar Core Value, Validated/Deferred, y estado en intel.
+
+<details>
+<summary>v1.4 milestone (archived)</summary>
+
+INFRA-03–05, SEC-01, fases 13–16. Ver `milestones/v1.4-ROADMAP.md` y `v1.4-phases/`.
+
+</details>
 
 <details>
 <summary>v1.3 milestone (archived)</summary>
@@ -122,4 +127,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-21 — Milestone v1.4 complete*
+*Last updated: 2026-05-21 after v1.4 milestone shipped*
