@@ -5,7 +5,7 @@
 - ✅ **v1.0 Type Safety & UX Enhancements** — Phases 1-3 (shipped 2026-05-20) — [archivo](milestones/v1.0-ROADMAP.md)
 - ✅ **v1.1 Testing & Quality Foundation** — Phases 4-6 (shipped 2026-05-20) — [archivo](milestones/v1.1-ROADMAP.md)
 - ✅ **v1.2 Type Safety Completion** — Phases 7-9 (shipped 2026-05-20) — [archivo](milestones/v1.2-ROADMAP.md)
-- 🚧 **v1.3 E2E & Browser Confidence** — Phases 10-12 (active)
+- ✅ **v1.3 E2E & Browser Confidence** — Phases 10-12 (shipped 2026-05-21)
 
 ## Milestone Goal (v1.3)
 
@@ -17,7 +17,7 @@ Validar en navegador real los flujos que más importan al usuario (admin, conten
 |---|-------|------|--------------|--------|
 | 10 | Infraestructura Playwright | Playwright instalable y ejecutable en el repo | TEST-10 | Complete |
 | 11 | Flujos E2E críticos | Login, post y contacto pasan en browser | TEST-12 | Complete |
-| 12 | E2E en CI | GitHub Actions corre E2E headless en PRs | TEST-13 | Pending |
+| 12 | E2E en CI | GitHub Actions corre E2E headless en PRs | TEST-13 | Complete |
 
 ## Phase Details
 
@@ -83,15 +83,19 @@ Plans:
 3. PR falla si E2E falla; README indica cómo reproducir localmente
 4. Tiempo de job razonable (<10 min) o documentada limitación si se acota scope
 
-**Plans:** TBD (`/gsd-plan-phase 12`)
+**Plans:** 2 plans
+
+Plans:
+- [x] 12-01-PLAN.md — workflow e2e.yml (TEST-13)
+- [x] 12-02-PLAN.md — README CI + trazabilidad (TEST-13)
 
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 10. Infraestructura Playwright | 2/2 | Complete | 2026-05-20 |
-| 11. Flujos E2E críticos | 0/3 | Pending | — |
-| 12. E2E en CI | 0/? | Pending | — |
+| 11. Flujos E2E críticos | 3/3 | Complete | 2026-05-21 |
+| 12. E2E en CI | 2/2 | Complete | 2026-05-21 |
 
 ## Shipped Phases (resumen)
 

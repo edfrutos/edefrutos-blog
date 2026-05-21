@@ -16,7 +16,7 @@
 
 ### E2E CI
 
-- [ ] **TEST-13**: GitHub Actions ejecuta la suite E2E en headless en cada PR a `main` (job separado o step dedicado), sin desactivar el gate pytest+cobertura ni Pyright; falla el check si algún flujo E2E falla
+- [x] **TEST-13**: GitHub Actions ejecuta la suite E2E en headless en cada PR a `main` (job separado o step dedicado), sin desactivar el gate pytest+cobertura ni Pyright; falla el check si algún flujo E2E falla
 
 ## Future Requirements
 
@@ -47,7 +47,7 @@
 |-------------|-------|--------|
 | TEST-10 | Phase 10 | Complete |
 | TEST-12 | Phase 11 | Complete |
-| TEST-13 | Phase 12 | Pending |
+| TEST-13 | Phase 12 | Complete |
 
 **Coverage:**
 - v1.3 requirements: 3 total
