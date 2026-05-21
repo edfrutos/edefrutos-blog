@@ -8,13 +8,11 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
-## Current Milestone: v1.2 Type Safety Completion (shipped 2026-05-20)
+## Current Milestone
 
-**Goal:** Cerrar la deuda TYPE-06 — Pyright strict en toda la capa `views/` y `utils/` sin `executionEnvironments` relajados, con CI en verde a 0 errores.
+*(Ninguno activo — v1.2 shipped 2026-05-20. Usar `/gsd-new-milestone`.)*
 
-**Delivered:** Olas A–C completadas; `pyright` 0 errores; `strict[]` en models, config, app, utils y views.
-
-## Current State
+## Current State (post-v1.2)
 
 - **Type safety:** Pyright strict en `models/`, `config/`, `app.py`, `utils/*`, `views/*`; sin `executionEnvironments`
 - **UX:** Imagen destacada, contacto CSRF, email en cola
@@ -26,14 +24,11 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 - ✓ Type hints, Pyright CI por capas, UX, email, pytest — v1.0–v1.1
 
-### Shipped (v1.2)
+### Validated (v1.2)
 
-- [x] TYPE-06 — `utils/mail.py` y `utils/wxr.py` strict sin relajación
-- [x] TYPE-07 — Resto `utils/` en strict; bloque relajado eliminado
-- [x] TYPE-08 — `views/` completo en strict
-- [x] TYPE-09 — `pyrightconfig` sin relajaciones; CI 0 errores
+- ✓ TYPE-06–09 — Pyright strict utils + views; sin `executionEnvironments`; CI 0 errores
 
-### Deferred (post-v1.2)
+### Deferred (backlog)
 
 - TEST-10 — E2E Playwright
 - INFRA — Redis rate limit, structlog, Sentry
@@ -44,7 +39,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 **Reference:** `.planning/intel/PYRIGHT-ROLLOUT.md` (olas A/B/C, stubs, comandos).
 
-**Planning:** Milestones v1.0–v1.1 en `.planning/milestones/`.
+**Planning:** Milestones v1.0–v1.2 en `.planning/milestones/`.
 
 ## Constraints
 
@@ -57,7 +52,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Rollout por capas (v1.0) | CI verde sin bloquear entrega | ✓ Good — TYPE-05 |
-| Cerrar TYPE-06 antes de E2E | Tipado estable reduce flakiness futura | Pendiente v1.2 |
+| Cerrar TYPE-06 antes de E2E | Tipado estable reduce flakiness futura | ✓ v1.2 |
 | Stubs locales `typings/` | Flask/WTF sin tipos upstream | ✓ Mantener y ampliar si hace falta |
 
 ## Evolution
@@ -65,6 +60,13 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 Este documento evoluciona en transiciones de fase y límites de milestone.
 
 **Tras cada milestone:** revisar Core Value, Validated/Deferred, y estado en intel (PYRIGHT-ROLLOUT).
+
+<details>
+<summary>v1.2 milestone (archived)</summary>
+
+TYPE-06–09, Olas A–C. Ver `milestones/v1.2-ROADMAP.md` y `v1.2-phases/`.
+
+</details>
 
 <details>
 <summary>v1.1 milestone (archived)</summary>
@@ -81,4 +83,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-20 — milestone v1.2 started*
+*Last updated: 2026-05-20 — v1.2 archived*

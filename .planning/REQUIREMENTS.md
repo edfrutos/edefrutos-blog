@@ -1,19 +1,12 @@
 # Requirements: Flask Blog CMS
 
 **Defined:** 2026-05-20
-**Milestone:** v1.2 Type Safety Completion
+**Milestone:** *(pendiente — usar `/gsd-new-milestone`)*
 **Core Value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-## v1.2 Requirements
+## Backlog (candidatos próximo milestone)
 
-### Type Safety (deuda TYPE-06)
-
-- [x] **TYPE-06**: `utils/mail.py` y `utils/wxr.py` pasan `pyright` en modo strict (sin depender del bloque relajado de `utils/` en `executionEnvironments`)
-- [x] **TYPE-07**: `utils/rate_limit.py` y `utils/markdown_helpers.py` añadidos a `strict[]`; bloque `executionEnvironments` de `utils/` eliminado
-- [x] **TYPE-08**: Módulos `views/auth.py`, `views/admin.py`, `views/main.py`, `views/api.py` pasan `pyright` strict; bloque relajado de `views/` eliminado
-- [x] **TYPE-09**: `pyrightconfig.json` sin `executionEnvironments` relajados; `pyright` local y workflow **Type Checking** reportan 0 errores
-
-## v2 Requirements (deferred)
+Requisitos diferidos de v1.2. Priorizar en `/gsd-new-milestone`.
 
 ### Testing & E2E
 
@@ -27,29 +20,20 @@
 - **INFRA-04**: Sentry
 - **PERF-01**: WebP auto-generation
 
-## Out of Scope
+## Out of Scope (heredado)
 
 | Feature | Reason |
 |---------|--------|
 | Migración a mypy | Pyright ya integrado en CI |
 | Tipar `migrations/` o `test_functional.py` | No en `include` de pyright |
-| Refactor funcional de views | Solo tipado; comportamiento HTTP sin cambios |
-| E2E Playwright en v1.2 | Diferido; foco cerrar TYPE-06 |
 
 ## Traceability
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TYPE-06 | Phase 7 | Complete |
-| TYPE-07 | Phase 7 | Complete |
-| TYPE-08 | Phase 8 | Complete |
-| TYPE-09 | Phase 9 | Complete |
+| — | — | — |
 
-**Coverage:**
-- v1.2 requirements: 4 total
-- Mapped to phases: 4
-- Unmapped: 0 ✓
+*Sin milestone activo. Archivos v1.0–v1.2: `.planning/milestones/v*-REQUIREMENTS.md`*
 
 ---
-*Requirements defined: 2026-05-20*
-*Last updated: 2026-05-20 — milestone v1.2*
+*Fresh requirements file after v1.2 archive — 2026-05-20*

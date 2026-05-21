@@ -10,8 +10,9 @@
 
 **Archives:**
 
+- [Roadmap](milestones/v1.2-ROADMAP.md) · [Requirements](milestones/v1.2-REQUIREMENTS.md)
+- [Phase artifacts](milestones/v1.2-phases/) — 07, 08, 09
 - [Pyright rollout](intel/PYRIGHT-ROLLOUT.md)
-- [Phase 7](phases/07-utils-strict-ola-a/) · [Phase 8](phases/08-views-strict-ola-b/) · [Phase 9](phases/09-config-ci-verificacion/)
 
 ---
 
