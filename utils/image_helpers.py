@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import io
+import os
 from dataclasses import dataclass
 
+from flask import current_app, url_for
 from PIL import Image
 
 # Calidades en orden descendente hasta mínimo 40 (REQ IMG-04) — formato-agnóstica
@@ -85,3 +87,14 @@ def optimize_image_variants_for_upload(
 def optimize_image_bytes_for_upload(raw: bytes, max_bytes: int = 200_000) -> bytes:
     """Retrocompat: solo bytes JPEG."""
     return optimize_image_variants_for_upload(raw, max_bytes=max_bytes).jpeg
+
+
+def webp_url_for_jpeg(relative_path: str) -> str | None:
+    """Devuelve URL pública del companion WebP si existe; None si no aplica o falta fichero."""
+    if not relative_path.startswith('uploads/') or not relative_path.lower().endswith('.jpg'):
+        return None
+    webp_rel = f'{relative_path[:-4]}.webp'
+    static_root = os.path.join(current_app.root_path, 'static')
+    if not os.path.isfile(os.path.join(static_root, webp_rel)):
+        return None
+    return url_for('static', filename=webp_rel)

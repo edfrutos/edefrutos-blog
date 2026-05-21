@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import io
+import os
 
 from PIL import Image
 
 from utils.image_helpers import (
     optimize_image_bytes_for_upload,
     optimize_image_variants_for_upload,
+    webp_url_for_jpeg,
 )
 
 
@@ -105,3 +107,46 @@ def test_legacy_wrapper_matches_variants_jpeg():
         _image_bytes(400, 300, mode='RGBA', fmt='PNG'),
     ):
         assert optimize_image_bytes_for_upload(raw) == optimize_image_variants_for_upload(raw).jpeg
+
+
+def test_webp_url_returns_none_for_avatars_path(app):
+    with app.app_context():
+        assert webp_url_for_jpeg('uploads/avatars/x.jpg') is None
+
+
+def test_webp_url_returns_none_for_png(app):
+    with app.app_context():
+        assert webp_url_for_jpeg('uploads/x.png') is None
+
+
+def test_webp_url_returns_none_without_companion(app):
+    with app.app_context():
+        uploads = os.path.join(app.root_path, 'static', 'uploads')
+        os.makedirs(uploads, exist_ok=True)
+        path = os.path.join(uploads, 'pair.jpg')
+        with open(path, 'wb') as f:
+            f.write(b'x')
+        try:
+            assert webp_url_for_jpeg('uploads/pair.jpg') is None
+        finally:
+            os.remove(path)
+
+
+def test_webp_url_returns_url_when_companion_exists(app):
+    with app.app_context():
+        uploads = os.path.join(app.root_path, 'static', 'uploads')
+        os.makedirs(uploads, exist_ok=True)
+        jpg_path = os.path.join(uploads, 'pair.jpg')
+        webp_path = os.path.join(uploads, 'pair.webp')
+        with open(jpg_path, 'wb') as f:
+            f.write(b'x')
+        with open(webp_path, 'wb') as f:
+            f.write(b'x')
+        try:
+            result = webp_url_for_jpeg('uploads/pair.jpg')
+            assert result is not None
+            assert 'pair.webp' in result
+            assert result.startswith('/static/')
+        finally:
+            os.remove(jpg_path)
+            os.remove(webp_path)
