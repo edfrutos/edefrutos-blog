@@ -16,7 +16,7 @@
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
 | 17 | Pipeline WebP | 1/1 | Complete    | 2026-05-21 |
-| 18 | Upload dual-format | Admin guarda `.jpg` + `.webp`; helper URL companion | PERF-01, PERF-01d | Pending |
+| 18 | Upload dual-format | 1/1 | Complete    | 2026-05-21 |
 | 19 | Entrega frontend | `<picture>` en listado y contenido Markdown | PERF-01c, PERF-01d | Pending |
 
 ## Phase Details
@@ -56,7 +56,10 @@ Plans:
 3. Helper `webp_url_for_jpeg(path)` devuelve URL WebP si existe companion, else None
 4. Tests unitarios del helper y integración upload (mock filesystem)
 
-**Plans:** 0/? pending
+**Plans:** 1/1 plans complete
+
+Plans:
+- [x] 18-01-PLAN.md — Dual persist upload_image + webp_url_for_jpeg + tests
 
 ### Phase 19: Entrega frontend
 
@@ -80,7 +83,7 @@ Plans:
 | Phase | Plans | Completed |
 |-------|-------|-----------|
 | 17 | 1 | 0/1 |
-| 18 | — | — |
+| 18 | 1 | 0/1 |
 | 19 | — | — |
 
 ## Milestone Summary (planned)

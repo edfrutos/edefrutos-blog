@@ -17,14 +17,14 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - Upload admin guarda par `.jpg` + `.webp` por imagen optimizada
 - Templates usan `<picture>` con source WebP y fallback JPEG (listado y contenido)
 
-## Current State (post-v1.4, phase 17)
+## Current State (post-v1.5, phase 18)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
-- **Tests:** 65 pytest (unit + integration) + 4 E2E Chromium
+- **Tests:** 65+ pytest (unit + integration) + 4 E2E Chromium
 - **CI:** Tres workflows en paralelo — `tests.yml`, `type-check.yml`, `e2e.yml`
 - **Observabilidad:** structlog JSON en prod, Sentry opt-in, Redis rate limit opt-in
 - **Seguridad:** Login `next=` validado (`utils/url_safe.py`)
-- **Imágenes:** `image_helpers` expone API dual JPEG+WebP; upload admin aún solo persiste JPEG (fase 18)
+- **Imágenes:** Upload admin persiste par `.jpg` + `.webp`; helper `webp_url_for_jpeg` listo para fase 19
 
 ## Requirements
 
@@ -57,13 +57,12 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 ### Validated (v1.5 — partial)
 
 - ✓ PERF-01b — Variantes JPEG y WebP ≤200KB en capa helper (Phase 17)
-- ◐ PERF-01 — API dual WebP en `image_helpers`; persistencia upload pendiente (Phase 18)
+- ✓ PERF-01 — Upload admin persiste par `.jpg` + `.webp` (Phase 18)
+- ✓ PERF-01d — Helper `webp_url_for_jpeg` para companion URL (Phase 18)
 
 ### Active (v1.5)
 
-- PERF-01 — Completar pipeline upload (persistir `.webp` en admin)
 - PERF-01c — `<picture>` con source WebP y fallback JPEG en templates
-- PERF-01d — Helper URL companion `.webp` desde ruta `.jpg`
 
 ### Deferred (backlog)
 
@@ -77,7 +76,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 **Stack:** Python 3.11, Flask, SQLAlchemy, SQLite, Pyright strict, pytest, Playwright, Pillow.
 
-**Imágenes:** `utils/image_helpers.py` produce JPEG+WebP vía `optimize_image_variants_for_upload`; upload admin aún JPEG-only hasta fase 18.
+**Imágenes:** Upload admin guarda par JPEG+WebP; `webp_url_for_jpeg` resuelve companion para templates (fase 19).
 
 **Testing:** `pytest.ini` excluye `e2e` por defecto; E2E con `-o addopts="-ra" -m e2e tests/e2e/`.
 
