@@ -1,5 +1,28 @@
 # Milestones
 
+## v1.3 E2E & Browser Confidence (Shipped: 2026-05-21)
+
+**Phases:** 3 (10–12) | **Plans:** 7 | **Requirements:** TEST-10, TEST-12, TEST-13
+
+**Goal:** Validar flujos críticos en navegador real y ejecutarlos en CI sin regresionar pytest ni Pyright.
+
+**Delivered:** Playwright + pytest-playwright, `tests/e2e/` con servidor efímero, smoke + login + publicar post + contacto, workflow `e2e.yml` en paralelo a tests y type-check.
+
+**Key accomplishments:**
+
+- Infra E2E: marcador `e2e`, conftest `live_server`, smoke home/blog (TEST-10)
+- Flujos browser: CSRF on, `logged_in_page`, EasyMDE publish, contacto con mock mail (TEST-12)
+- CI: `playwright install --with-deps chromium` + 4 tests headless en cada PR (TEST-13)
+
+**Archives:**
+
+- [Roadmap](milestones/v1.3-ROADMAP.md) · [Requirements](milestones/v1.3-REQUIREMENTS.md)
+- [Phase artifacts](milestones/v1.3-phases/) — 10, 11, 12
+
+**Pre-flight:** No milestone audit file; all phase summaries present; requirements 3/3 complete.
+
+---
+
 ## v1.2 Type Safety Completion (Shipped: 2026-05-20)
 
 **Phases:** 3 (7–9) | **Requirements:** TYPE-06–09

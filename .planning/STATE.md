@@ -1,49 +1,51 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.3
-milestone_name: E2E & Browser Confidence
-status: milestone_complete
-last_updated: "2026-05-21T14:00:00Z"
+milestone: none
+milestone_name: —
+status: planning_next
+last_updated: "2026-05-21T14:30:00Z"
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 7
-  completed_plans: 7
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # Project State
 
-**Last updated:** 2026-05-21 — Milestone v1.3 complete
+**Last updated:** 2026-05-21 — Milestone v1.3 archived
 
 ## Project Reference
 
 See: `.planning/PROJECT.md`
 
-**Current focus:** v1.3 shipped — consider `/gsd-complete-milestone` o nuevo milestone
+**Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
+
+**Current focus:** Planning next milestone
 
 ## Current Position
 
 Phase: —
 Plan: —
-**Status:** Milestone v1.3 complete
+**Status:** Between milestones
 
 ```
-Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ (3/3 phases)
+Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓
 ```
 
-**What's next:** `/gsd-complete-milestone` para archivar v1.3, o `/gsd-new-milestone` para v1.4+
+**What's next:** `/gsd-new-milestone`
 
 ## Accumulated Context
 
-- CI: `tests.yml` + `type-check.yml` + `e2e.yml` en paralelo
-- E2E: 4 casos Chromium headless; comando local = comando CI
-- pytest 56 + E2E 4; Pyright strict en verde
+- CI: `tests.yml` + `type-check.yml` + `e2e.yml` (56 pytest + 4 E2E)
+- Pyright strict completo; Playwright Chromium headless en PRs
+- Credenciales E2E: `admin` / `admin123`
 
 ## Session Continuity
 
-**Resume command:** `/gsd-complete-milestone`
-**Requirements:** `.planning/REQUIREMENTS.md` (v1.3 all Complete)
+**Resume command:** `/gsd-new-milestone`
 **Roadmap:** `.planning/ROADMAP.md`
+**Milestones:** `.planning/MILESTONES.md`
 
 ---
-*Milestone v1.3 — E2E & Browser Confidence — SHIPPED*
+*Between milestones — v1.3 shipped 2026-05-21*
