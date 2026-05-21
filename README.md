@@ -29,6 +29,8 @@ Para desplegar en un servidor con **Plesk Obsidian + Ubuntu + MariaDB**, consult
 
 Cubre: estructura de directorios, virtualenv, Gunicorn como servicio systemd, Nginx como proxy inverso en Plesk, SSL con Let's Encrypt y script de actualización.
 
+**Monitorización de errores (opcional):** configura `SENTRY_DSN` en `.env` para enviar excepciones a [Sentry](https://sentry.io). Crea un proyecto Flask en Sentry, copia el DSN y opcionalmente `SENTRY_ENVIRONMENT=production`. Los eventos incluyen el tag `request_id` (mismo valor que el header `X-Request-ID` y los logs structlog). Sin `SENTRY_DSN` la integración no se activa y no hay overhead.
+
 ---
 
 ## Descripción

@@ -21,6 +21,7 @@
     "config",
     "utils/image_helpers.py",
     "utils/logging_config.py",
+    "utils/sentry_config.py",
     "utils/rate_limit.py",
     "utils/markdown_helpers.py",
     "utils/mail.py",

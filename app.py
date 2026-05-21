@@ -23,6 +23,7 @@ from config.config import config_by_name
 from models import init_db, db
 from models.user import User
 from utils.logging_config import get_request_id, setup_logging
+from utils.sentry_config import bind_sentry_request_context, capture_error, init_sentry
 
 logger = structlog.get_logger(__name__)
 
@@ -36,6 +37,7 @@ def create_app(config_name: str | None = None) -> Flask:
     app.config.from_object(config_by_name[config_key])
 
     setup_logging(app)
+    init_sentry(app)
     RequestID(app)
 
     @app.after_request
@@ -103,6 +105,10 @@ def create_app(config_name: str | None = None) -> Flask:
     app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(admin_bp, url_prefix='/admin')
 
+    @app.before_request
+    def _sentry_request_context() -> None:
+        bind_sentry_request_context()
+
     # Inicializar DB y crear usuario admin por defecto
     with app.app_context():
         db.create_all()
@@ -144,6 +150,10 @@ def create_app(config_name: str | None = None) -> Flask:
             error=str(error),
             exc_info=app.debug,
         )
+        if isinstance(error, BaseException):
+            capture_error(error)
+        else:
+            capture_error(RuntimeError(str(error)))
         db.session.rollback()
         if request.path.startswith('/api/'):
             return jsonify({'error': 'Internal Server Error', 'status_code': 500,

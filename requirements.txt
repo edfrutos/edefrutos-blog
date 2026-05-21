@@ -30,6 +30,9 @@ Flask-Mail>=0.10.0
 structlog>=24.1.0
 flask-log-request-id>=0.10.1
 
+# Monitorización (opt-in)
+sentry-sdk[flask]>=2.19.0
+
 # Procesamiento de imágenes (upload desde el editor)
 Pillow>=10.0.0
 
