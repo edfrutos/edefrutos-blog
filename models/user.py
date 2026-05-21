@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import os
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional, TYPE_CHECKING
+from flask import current_app
 from flask_login import UserMixin
 
 if TYPE_CHECKING:
@@ -68,9 +70,15 @@ class User(UserMixin, db.Model):
 
     @property
     def avatar_url(self) -> str | None:
-        """URL pública del avatar o None si usa la inicial por defecto."""
-        if self.avatar:
-            return f'/static/{self.avatar}'
+        """URL pública del avatar o None si no hay fichero en disco."""
+        if not self.avatar:
+            return None
+        stored = self.avatar.strip().lstrip('/').removeprefix('static/')
+        if not stored.startswith('uploads/'):
+            stored = f'uploads/avatars/{stored}'
+        full_path = os.path.join(current_app.root_path, 'static', stored)
+        if os.path.isfile(full_path):
+            return f'/static/{stored}'
         return None
 
     @property

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import re
+
+from flask import current_app
 
 
 def extract_first_markdown_image_url(markdown_content: str | None) -> str | None:
@@ -16,3 +19,58 @@ def extract_first_markdown_image_url(markdown_content: str | None) -> str | None
 
     url = match.group(1).strip()
     return url or None
+
+
+def resolve_public_media_url(url: str | None) -> str | None:
+    """Convierte rutas de imagen a URL pública solo si el fichero existe (evita 404)."""
+    if not url or not url.strip():
+        return None
+
+    raw = url.strip().split('?')[0].split('#')[0]
+    if raw.startswith(('http://', 'https://', 'data:')):
+        return raw
+
+    static_root = os.path.join(current_app.root_path, 'static')
+
+    if raw.startswith('/static/'):
+        rel = raw[len('/static/'):]
+        return raw if os.path.isfile(os.path.join(static_root, rel)) else None
+
+    if raw.startswith('/'):
+        if raw.startswith('/uploads/'):
+            rel = raw.lstrip('/')
+            return f'/static/{rel}' if os.path.isfile(os.path.join(static_root, rel)) else None
+        rel = raw.lstrip('/')
+        return raw if os.path.isfile(os.path.join(static_root, rel)) else None
+
+    normalized = raw.removeprefix('static/')
+    candidates = [normalized]
+    if '/' not in normalized:
+        candidates.extend([
+            f'uploads/{normalized}',
+            f'uploads/avatars/{normalized}',
+        ])
+    elif normalized.startswith('uploads/'):
+        candidates.append(normalized)
+
+    for rel in candidates:
+        if os.path.isfile(os.path.join(static_root, rel)):
+            return f'/static/{rel}'
+    return None
+
+
+_IMG_SRC_RE = re.compile(r'(<img\b[^>]*\bsrc=")([^"]+)(")', re.IGNORECASE)
+
+
+def rewrite_markdown_image_urls(html: str) -> str:
+    """Reescribe src de <img> en HTML renderizado; omite imágenes sin fichero."""
+    if not html:
+        return html
+
+    def _repl(match: re.Match[str]) -> str:
+        resolved = resolve_public_media_url(match.group(2))
+        if not resolved:
+            return ''
+        return f'{match.group(1)}{resolved}{match.group(3)}'
+
+    return _IMG_SRC_RE.sub(_repl, html)

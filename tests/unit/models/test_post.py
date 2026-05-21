@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 from models import db
 from models.post import Post
 
@@ -49,6 +51,12 @@ def test_featured_image_url_manual_and_markdown(app, admin_user, db_session):
             slug='manual-img',
             user_id=admin_user,
         )
+        uploads_dir = os.path.join(app.root_path, 'static', 'uploads')
+        os.makedirs(uploads_dir, exist_ok=True)
+        for name, data in (('foo.jpg', b'x'), ('sample.jpg', b'y')):
+            with open(os.path.join(uploads_dir, name), 'wb') as f:
+                f.write(data)
+
         manual.featured_image_url = '/static/uploads/foo.jpg'
         db.session.add(manual)
         db.session.commit()
@@ -62,7 +70,7 @@ def test_featured_image_url_manual_and_markdown(app, admin_user, db_session):
         )
         db.session.add(from_md)
         db.session.commit()
-        assert from_md.featured_image_url == 'sample.jpg'
+        assert from_md.featured_image_url == '/static/uploads/sample.jpg'
 
         none_img = Post(
             title='None',

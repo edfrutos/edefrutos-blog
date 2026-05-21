@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 if TYPE_CHECKING:
     from models.user import User
 from sqlalchemy import String, Text, ForeignKey
-from utils.markdown_helpers import extract_first_markdown_image_url
+from utils.markdown_helpers import extract_first_markdown_image_url, resolve_public_media_url
 from . import db
 
 class Post(db.Model):
@@ -84,8 +84,8 @@ class Post(db.Model):
     def featured_image_url(self) -> str | None:
         """URL efectiva de imagen destacada: manual en BD o primera del Markdown."""
         if self._manual_featured_image_url:
-            return self._manual_featured_image_url
-        return extract_first_markdown_image_url(self.content)
+            return resolve_public_media_url(self._manual_featured_image_url)
+        return resolve_public_media_url(extract_first_markdown_image_url(self.content))
 
     @featured_image_url.setter
     def featured_image_url(self, value: str | None) -> None:

@@ -66,10 +66,13 @@ def create_app(config_name: str | None = None) -> Flask:
     # attr_list permite ![alt](url){.center} → <img class="center">
     @app.template_filter('markdown')
     def markdown_filter(text: str | None) -> Markup:
-        return Markup(md_lib.markdown(
+        from utils.markdown_helpers import rewrite_markdown_image_urls
+
+        html = md_lib.markdown(
             text or '',
-            extensions=['fenced_code', 'tables', 'nl2br', 'attr_list']
-        ))
+            extensions=['fenced_code', 'tables', 'nl2br', 'attr_list'],
+        )
+        return Markup(rewrite_markdown_image_urls(html))
 
     # Blueprints
     from views.main import main_bp
