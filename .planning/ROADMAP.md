@@ -36,7 +36,11 @@ Validar en navegador real los flujos que más importan al usuario (admin, conten
 3. Instalación de Chromium documentada en README; comando local para la suite bajo `tests/e2e/` descubre al menos un smoke que abre la home
 4. La suite E2E no interfiere con la batería unitaria/integración (marcador `e2e` o directorio separado)
 
-**Plans:** TBD (`/gsd-plan-phase 10`)
+**Plans:** 2 plans
+
+Plans:
+- [ ] 10-01-PLAN.md — deps Playwright, pytest.ini e2e, tests/e2e/conftest live server (TEST-10)
+- [ ] 10-02-PLAN.md — smoke home/blog + README E2E (TEST-10)
 
 ---
 
