@@ -17,14 +17,14 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - Upload admin guarda par `.jpg` + `.webp` por imagen optimizada
 - Templates usan `<picture>` con source WebP y fallback JPEG (listado y contenido)
 
-## Current State (post-v1.4)
+## Current State (post-v1.4, phase 17)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
 - **Tests:** 65 pytest (unit + integration) + 4 E2E Chromium
 - **CI:** Tres workflows en paralelo — `tests.yml`, `type-check.yml`, `e2e.yml`
 - **Observabilidad:** structlog JSON en prod, Sentry opt-in, Redis rate limit opt-in
 - **Seguridad:** Login `next=` validado (`utils/url_safe.py`)
-- **Imágenes:** Solo JPEG optimizado en upload; sin variantes WebP ni `<picture>`
+- **Imágenes:** `image_helpers` expone API dual JPEG+WebP; upload admin aún solo persiste JPEG (fase 18)
 
 ## Requirements
 
@@ -54,10 +54,14 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - ✓ SEC-01 — Redirect post-login solo rutas internas
 - ✓ SEC-01b — Regresión HTTP redirect malicioso
 
+### Validated (v1.5 — partial)
+
+- ✓ PERF-01b — Variantes JPEG y WebP ≤200KB en capa helper (Phase 17)
+- ◐ PERF-01 — API dual WebP en `image_helpers`; persistencia upload pendiente (Phase 18)
+
 ### Active (v1.5)
 
-- PERF-01 — WebP auto-generation en pipeline de upload
-- PERF-01b — Variantes JPEG y WebP ≤200KB
+- PERF-01 — Completar pipeline upload (persistir `.webp` en admin)
 - PERF-01c — `<picture>` con source WebP y fallback JPEG en templates
 - PERF-01d — Helper URL companion `.webp` desde ruta `.jpg`
 
@@ -73,7 +77,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 **Stack:** Python 3.11, Flask, SQLAlchemy, SQLite, Pyright strict, pytest, Playwright, Pillow.
 
-**Imágenes:** `utils/image_helpers.py` comprime a JPEG; `views/admin.py` upload EasyMDE; research previo en `.planning/research/FEATURES.md`.
+**Imágenes:** `utils/image_helpers.py` produce JPEG+WebP vía `optimize_image_variants_for_upload`; upload admin aún JPEG-only hasta fase 18.
 
 **Testing:** `pytest.ini` excluye `e2e` por defecto; E2E con `-o addopts="-ra" -m e2e tests/e2e/`.
 
@@ -95,7 +99,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 | Rollout por capas (v1.0) | CI verde sin bloquear entrega | ✓ Good |
 | E2E tras pytest estable (v1.3) | HTTP cubre lógica; browser valida UX | ✓ Good |
 | Redis/Sentry opt-in (v1.4) | Dev local sin dependencias extra | ✓ Good |
-| Pillow dual-output (v1.5) | Reutilizar `image_helpers`; sin nueva dependencia | Pending |
+| Pillow dual-output (v1.5) | Reutilizar `image_helpers`; sin nueva dependencia | ✓ Phase 17 helper |
 | JPEG fallback obligatorio (v1.5) | Compatibilidad navegadores antiguos y URLs existentes | Pending |
 
 ## Evolution
@@ -138,4 +142,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-21 — Milestone v1.5 started*
+*Last updated: 2026-05-21 — Phase 17 complete*

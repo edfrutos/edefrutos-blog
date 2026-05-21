@@ -15,7 +15,7 @@
 
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
-| 17 | Pipeline WebP | 1/1 | Complete   | 2026-05-21 |
+| 17 | Pipeline WebP | 1/1 | Complete    | 2026-05-21 |
 | 18 | Upload dual-format | Admin guarda `.jpg` + `.webp`; helper URL companion | PERF-01, PERF-01d | Pending |
 | 19 | Entrega frontend | `<picture>` en listado y contenido Markdown | PERF-01c, PERF-01d | Pending |
 
