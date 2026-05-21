@@ -13,8 +13,8 @@
 
 ### Error Monitoring (INFRA-04)
 
-- [ ] **INFRA-04**: Integración Sentry opt-in vía `SENTRY_DSN` en `.env`
-- [ ] **INFRA-04b**: Excepciones no capturadas y errores 500 reportados con contexto Flask
+- [x] **INFRA-04**: Integración Sentry opt-in vía `SENTRY_DSN` en `.env`
+- [x] **INFRA-04b**: Excepciones no capturadas y errores 500 reportados con contexto Flask
 
 ### Distributed Rate Limiting (INFRA-05)
 
@@ -53,7 +53,7 @@ Deferred a milestone futuro.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | INFRA-03, INFRA-03b | Phase 13 | Complete |
-| INFRA-04, INFRA-04b | Phase 14 | Pending |
+| INFRA-04, INFRA-04b | Phase 14 | Complete |
 | INFRA-05, INFRA-05b, INFRA-05c | Phase 15 | Pending |
 | SEC-01, SEC-01b | Phase 16 | Pending |
 

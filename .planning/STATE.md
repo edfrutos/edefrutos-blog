@@ -3,17 +3,17 @@ gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Production Readiness & Observability
 status: planned
-last_updated: "2026-05-21T21:00:00Z"
+last_updated: "2026-05-21T22:00:00Z"
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 4
 ---
 
 # Project State
 
-**Last updated:** 2026-05-21 — Milestone v1.4 started
+**Last updated:** 2026-05-21 — Phase 14 complete
 
 ## Project Reference
 
@@ -25,12 +25,12 @@ See: `.planning/PROJECT.md`
 
 ## Current Position
 
-Phase: 14 — Monitorización Sentry
-Plan: 14-01 (ready)
-**Status:** Planned — 2 plans ready for execution
+Phase: 15 — Rate limit Redis
+Plan: pending planning
+**Status:** Phase 14 complete — ready for Phase 15
 
 ```
-Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ○ (Phase 13 ✓ · Phase 14 planned)
+Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ○ (Phase 13 ✓ · Phase 14 ✓ · Phase 15 pending)
 ```
 
 ## Accumulated Context
@@ -38,14 +38,14 @@ Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ○ (Phase 13 ✓
 - CI: `tests.yml` + `type-check.yml` + `e2e.yml` (56 pytest + 4 E2E)
 - Pyright strict completo; Playwright Chromium headless en PRs
 - Credenciales E2E: `admin` / `admin123`
+- structlog unificado con request_id; Sentry opt-in vía `SENTRY_DSN`
 - Rate limit actual: in-memory por IP (`utils/rate_limit.py`) — no compartido entre workers
-- structlog configurado en `logging_config.py` pero views usan `current_app.logger`
 - Redirect externo pendiente: `views/auth.py` acepta `next=` externo
 
 ## Session Continuity
 
-**Resume command:** `/gsd-execute-phase 14`
-**Plans:** `.planning/phases/14-monitorizacion-sentry/14-01-PLAN.md`
+**Resume command:** `/gsd-plan-phase 15` or `/gsd-discuss-phase 15`
+**Next:** Phase 15 — Rate limit Redis
 
 ---
 *Milestone v1.4 — Production Readiness & Observability*

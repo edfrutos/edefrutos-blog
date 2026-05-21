@@ -15,7 +15,7 @@
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
 | 13 | Logging estructurado | structlog unificado con request_id en toda la app | INFRA-03 | Complete |
-| 14 | Monitorización Sentry | Errores capturados opt-in vía SENTRY_DSN | INFRA-04 | Pending |
+| 14 | Monitorización Sentry | Errores capturados opt-in vía SENTRY_DSN | INFRA-04 | Complete |
 | 15 | Rate limit Redis | Límite compartido entre workers con fallback in-memory | INFRA-05 | Pending |
 | 16 | Hardening seguridad | Validación URL next en login + prueba regresión | SEC-01 | Pending |
 
@@ -56,10 +56,10 @@
 3. Sin DSN: cero overhead, app arranca normal
 4. Documentado en `.env.example` y README sección deploy
 
-**Plans:** 2/2 pending
+**Plans:** 2/2 complete
 
-- [ ] 14-01 — sentry-sdk + init_sentry opt-in
-- [ ] 14-02 — capture 500 + context + docs
+- [x] 14-01 — sentry-sdk + init_sentry opt-in
+- [x] 14-02 — capture 500 + context + docs
 
 ### Phase 15: Rate limit Redis
 

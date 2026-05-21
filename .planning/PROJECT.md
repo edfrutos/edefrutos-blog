@@ -24,7 +24,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **Tests:** 56 pytest (unit + integration, cobertura ≥70%) + 4 E2E Chromium
 - **CI:** Tres workflows en paralelo — `tests.yml`, `type-check.yml`, `e2e.yml`
 - **E2E:** Login admin, publicar post, contacto, smoke home; servidor efímero en `tests/e2e/`
-- **Gaps prod:** Rate limit en memoria (no compartido entre workers Gunicorn), structlog parcial, sin Sentry, redirect externo en `next=`
+- **Gaps prod:** Rate limit en memoria (no compartido entre workers Gunicorn), redirect externo en `next=`
 
 ## Requirements
 
@@ -44,7 +44,6 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 ### Active (v1.4)
 
-- INFRA-04 — Monitoring con Sentry (opt-in)
 - INFRA-05 — Redis rate limit con fallback in-memory
 - SEC-01 — Validación de redirect post-login (solo rutas internas)
 
@@ -52,6 +51,8 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 - ✓ INFRA-03 — Structured logging con structlog en toda la app
 - ✓ INFRA-03b — Logs JSON en production, console en dev
+- ✓ INFRA-04 — Sentry opt-in vía `SENTRY_DSN`
+- ✓ INFRA-04b — Errores 500 y contexto request_id/user id en Sentry
 
 ### Deferred (backlog)
 
@@ -86,7 +87,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 | Servidor efímero E2E | Evita conflicto con dev :5003 | ✓ Mantener |
 | Job `e2e.yml` separado | No sustituye cobertura ni Pyright | ✓ Mantener |
 | Redis opt-in (v1.4) | Dev local sin dependencias extra | Pending |
-| Sentry opt-in (v1.4) | Sin DSN = sin overhead | Pending |
+| Sentry opt-in (v1.4) | Sin DSN = sin overhead | ✓ Good |
 
 ## Evolution
 
@@ -121,4 +122,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-21 — Milestone v1.4 started*
+*Last updated: 2026-05-21 — Phase 14 complete*
