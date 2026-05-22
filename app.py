@@ -119,7 +119,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
     # Inicializar DB y crear usuario admin por defecto
     with app.app_context():
-        db.create_all()
+        _init_database(app)
         _seed_admin()
 
     # Manejadores de error
@@ -242,6 +242,16 @@ def create_app(config_name: str | None = None) -> Flask:
                                secret_key_set=app.config['SECRET_KEY'] != 'dev-secret-key-change-in-production')
 
     return app
+
+
+def _init_database(app: Flask) -> None:
+    """Aplica migraciones Alembic en dev/prod; create_all solo en tests."""
+    if app.testing:
+        db.create_all()
+    else:
+        from flask_migrate import upgrade
+
+        upgrade()
 
 
 def _seed_admin() -> None:
