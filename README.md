@@ -293,7 +293,24 @@ flask run
 # o explícito: flask run --port 5003
 ```
 
-La base de datos SQLite (`instance/app.db`) se crea automáticamente en el primer arranque junto con un usuario `admin` con contraseña `admin123`.
+La base de datos SQLite (`instance/app.db`) se crea en el primer arranque mediante migraciones Alembic (`flask db upgrade`), junto con un usuario `admin` con contraseña `admin123`.
+
+### Migraciones (Flask-Migrate)
+
+```bash
+source .venv/bin/activate
+export FLASK_APP=app.py   # también en .env.example
+
+# Crear revisión tras cambiar modelos
+flask db migrate -m "descripción del cambio"
+
+# Aplicar migraciones pendientes
+flask db upgrade
+```
+
+En desarrollo, `python app.py` aplica `upgrade` al arrancar. En tests (`TestingConfig`), el schema usa `create_all()` en SQLite `:memory:`.
+
+> **Brownfield:** si `instance/app.db` existía antes del baseline, ejecuta `flask db stamp head` una vez (ver [DEPLOY.md](DEPLOY.md) §7).
 
 > **Cambia la contraseña del admin** en cuanto puedas desde el panel o usando el script `create_admin.py`.
 
@@ -668,30 +685,22 @@ docker run -d -p 5003:5000 --name flask-blog edefrutos/edefrutos-blog:latest
 
 ### La app no arranca — error de base de datos
 
-Si la DB ya existía antes de añadir nuevas columnas al modelo, aplica la migración manual:
+Si ves `Can't locate revision identified by '...'`, la tabla `alembic_version` apunta a una revisión que ya no existe en `migrations/versions/`. Opciones:
 
 ```bash
 source .venv/bin/activate
-python3 -c "
-import sqlite3
-conn = sqlite3.connect('instance/app.db')
-cur = conn.cursor()
-# Añadir columnas nuevas si no existen
-for col, sql in [
-    ('is_approved', 'ALTER TABLE users ADD COLUMN is_approved BOOLEAN NOT NULL DEFAULT 0'),
-    ('reset_token', 'ALTER TABLE users ADD COLUMN reset_token VARCHAR(100)'),
-    ('reset_token_expires', 'ALTER TABLE users ADD COLUMN reset_token_expires DATETIME'),
-]:
-    try:
-        cur.execute(sql)
-        print(f'Añadida: {col}')
-    except Exception as e:
-        print(f'Ya existe: {col}')
-cur.execute('UPDATE users SET is_approved=1 WHERE is_admin=1')
-conn.commit()
-conn.close()
-"
+export FLASK_APP=app.py
+
+# Si el schema ya coincide con los modelos actuales:
+flask db stamp head
+
+# Si necesitas recrear desde cero (¡pierdes datos!):
+rm instance/app.db
+flask db upgrade
+python app.py
 ```
+
+Para columnas nuevas en instalaciones muy antiguas sin migraciones, preferir `flask db migrate` + `flask db upgrade` en lugar de ALTER manual.
 
 ### Conflicto con DATABASE\_URL del sistema
 

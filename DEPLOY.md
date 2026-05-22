@@ -235,41 +235,41 @@ chmod 600 /var/www/vhosts/blog.efjdefrutos.com/flask-blog/.env
 
 ## 7. Inicializar la base de datos
 
-Con el `.env` configurado, crea las tablas y el usuario admin inicial:
+Con el `.env` configurado, aplica las migraciones Alembic y crea el usuario admin inicial:
 
 ```bash
 cd /var/www/vhosts/blog.efjdefrutos.com/flask-blog
 source .venv/bin/activate
+export FLASK_APP=app.py
 
-# Crear todas las tablas
-python3 -c "from app import create_app; app = create_app('production'); print('DB inicializada OK')"
+# Aplicar schema versionado
+flask db upgrade
 ```
 
-Deberías ver:
-
-```
-DB inicializada OK
-```
+El arranque de Gunicorn (`create_app('production')`) también ejecuta `flask db upgrade` automáticamente; el comando anterior es idempotente y recomendado en el script de despliegue.
 
 Verifica que las tablas se crearon en MariaDB:
 
 ```bash
 mysql -u flaskblog_user -p flaskblog -e "SHOW TABLES;"
-# users, posts, ...
+# users, posts, alembic_version
 ```
 
-### Columnas añadidas tras el despliegue inicial
+### Instalación existente (brownfield)
 
-Si actualizas una instalación existente (en lugar de hacer un despliegue limpio), algunas columnas nuevas no se crean automáticamente. Aplícalas manualmente:
+Si la base de datos ya tenía tablas creadas con `db.create_all()` u otro método anterior al baseline de migraciones:
+
+1. Haz **backup** de la base de datos.
+2. Comprueba que el schema coincide con los modelos actuales (`users`, `posts` y columnas del baseline).
+3. Marca la revisión actual sin re-ejecutar DDL:
 
 ```bash
-mysql -u flaskblog_user -p flaskblog <<'SQL'
--- Avatar de usuario (añadido en v2.1.0)
-ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar VARCHAR(200) NULL;
-SQL
+export FLASK_APP=app.py
+flask db stamp head
+flask db upgrade   # solo migraciones futuras
 ```
 
-> `ADD COLUMN IF NOT EXISTS` es seguro: no falla si la columna ya existe (MariaDB 10.3+).
+> Si el schema difiere del baseline, genera una migración incremental con `flask db migrate -m "descripción"` antes de `upgrade`.
 
 Cambia la contraseña del admin por defecto:
 

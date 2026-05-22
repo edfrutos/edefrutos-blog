@@ -16,7 +16,7 @@
 
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
-| 20 | Migrate production path | Schema vía `flask db upgrade` | INFRA-01, INFRA-01b | Not started |
+| 20 | Migrate production path | Schema vía `flask db upgrade` | INFRA-01, INFRA-01b | Complete |
 | 21 | PostgreSQL readiness | PG validado en CI/docs | INFRA-02, INFRA-02b | Not started |
 | 22 | Load benchmarks | Baseline reproducible post-WebP | TEST-11, TEST-11b | Not started |
 | 23 | AVIF pipeline | Tercer formato + entrega picture | PERF-03, PERF-03b | Not started |
@@ -38,10 +38,10 @@
 3. Tests de integración siguen pasando con SQLite `:memory:` tras el cambio
 4. README/DEPLOY documentan flujo `flask db migrate` / `flask db upgrade`
 
-**Plans:** 0/1 plans complete
+**Plans:** 1/1 plans complete
 
 Plans:
-- [ ] 20-01-PLAN.md — Baseline migration squashed + _init_database upgrade + docs + tests
+- [x] 20-01-PLAN.md — Baseline migration squashed + _init_database upgrade + docs + tests
 
 ### Phase 21: PostgreSQL readiness
 
@@ -107,7 +107,7 @@ Plans:
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 20. Migrate production path | v1.6 | 0/1 | Not started | — |
+| 20. Migrate production path | v1.6 | 1/1 | Complete | 2026-05-22 |
 | 21. PostgreSQL readiness | v1.6 | 0/1 | Not started | — |
 | 22. Load benchmarks | v1.6 | 0/1 | Not started | — |
 | 23. AVIF pipeline | v1.6 | 0/1 | Not started | — |
