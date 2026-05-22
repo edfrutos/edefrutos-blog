@@ -38,10 +38,10 @@
 3. Tests de integración siguen pasando con SQLite `:memory:` tras el cambio
 4. README/DEPLOY documentan flujo `flask db migrate` / `flask db upgrade`
 
-**Plans:** 0/1 plans
+**Plans:** 0/1 plans complete
 
 Plans:
-- [ ] 20-01-PLAN.md — Reemplazar create_all + consolidar migraciones + docs
+- [ ] 20-01-PLAN.md — Baseline migration squashed + _init_database upgrade + docs + tests
 
 ### Phase 21: PostgreSQL readiness
 
