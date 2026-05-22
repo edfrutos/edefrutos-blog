@@ -19,7 +19,7 @@
 **Archives:**
 
 - [Roadmap](milestones/v1.5-ROADMAP.md) · [Requirements](milestones/v1.5-REQUIREMENTS.md)
-- Phase artifacts en `.planning/phases/` — 17, 18, 19
+- Phase artifacts en [milestones/v1.5-phases/](milestones/v1.5-phases/) — 17, 18, 19
 
 **Pre-flight:** No milestone audit file; all phase summaries present; requirements 4/4 complete.
 
