@@ -8,6 +8,17 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
+## Current Milestone: v1.6 Production Scale & Media Evolution
+
+**Goal:** Preparar escalado de base de datos (migraciones + PostgreSQL), medir impacto real del pipeline WebP con benchmarks, y extender el pipeline de imágenes con AVIF.
+
+**Target features:**
+
+- Flask-Migrate como camino principal de schema (`upgrade` vs `create_all`)
+- PostgreSQL validado en tests y documentado para producción
+- Benchmarks reproducibles de rutas críticas post-WebP
+- Variante AVIF en upload y entrega `<picture>` progresiva
+
 ## Current State (post-v1.5)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
@@ -16,16 +27,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **Observabilidad:** structlog JSON en prod, Sentry opt-in, Redis rate limit opt-in
 - **Seguridad:** Login `next=` validado (`utils/url_safe.py`)
 - **Imágenes:** Pipeline dual JPEG+WebP en upload; entrega `<picture>` en listado y Markdown
-
-## Next Milestone Goals
-
-Candidatos del backlog (definir en `/gsd-new-milestone`):
-
-- TEST-11 — Benchmarks de carga (baseline post-WebP)
-- INFRA-01 — Flask-Migrate
-- INFRA-02 — PostgreSQL
-- PERF-02 — OG image auto-generation
-- PERF-03 — Variantes AVIF
+- **DB:** Flask-Migrate instalado con `migrations/` parcial; `app.py` aún usa `db.create_all()`
 
 ## Requirements
 
@@ -62,23 +64,28 @@ Candidatos del backlog (definir en `/gsd-new-milestone`):
 - ✓ PERF-01c — `<picture>` WebP + fallback JPEG en listado y Markdown (Phase 19)
 - ✓ PERF-01d — Helper companion URL consumido en entrega (Phases 18–19)
 
-### Active
+### Active (v1.6)
 
-_None — planificar próximo milestone con `/gsd-new-milestone`_
+- [ ] INFRA-01 — Migrate como camino principal de schema
+- [ ] INFRA-01b — Migraciones versionadas cubren modelos actuales
+- [ ] INFRA-02 — PostgreSQL validado en integración
+- [ ] INFRA-02b — Guía deploy PostgreSQL actualizada
+- [ ] TEST-11 — Benchmarks reproducibles rutas críticas
+- [ ] TEST-11b — Baseline documentado post-WebP
+- [ ] PERF-03 — Variante AVIF en pipeline upload
+- [ ] PERF-03b — Entrega `<picture>` con source AVIF
 
 ### Deferred (backlog)
 
-- TEST-11 — Benchmarks de carga
-- INFRA-01 — Flask-Migrate
-- INFRA-02 — PostgreSQL
 - PERF-02 — OG image auto-generation
-- PERF-03 — AVIF variants
 
 ## Context
 
-**Stack:** Python 3.11, Flask, SQLAlchemy, SQLite, Pyright strict, pytest, Playwright, Pillow.
+**Stack:** Python 3.11, Flask, SQLAlchemy, SQLite/PostgreSQL, Pyright strict, pytest, Playwright, Pillow.
 
-**Imágenes:** Upload dual-format + entrega `<picture>` en blog y contenido Markdown (milestone v1.5 completo).
+**Imágenes:** Upload dual-format + entrega `<picture>` en blog y Markdown (v1.5). AVIF como siguiente formato.
+
+**DB:** `DATABASE_URL` ya normaliza `postgres://` → `postgresql://`; falta validar PG en CI y migrar off `create_all()`.
 
 **Testing:** `pytest.ini` excluye `e2e` por defecto; E2E con `-o addopts="-ra" -m e2e tests/e2e/`.
 
@@ -89,9 +96,9 @@ _None — planificar próximo milestone con `/gsd-new-milestone`_
 - **Tech Stack:** Flask + SQLAlchemy — sin migrar de framework
 - **Python:** 3.11+
 - **CI:** Mantener tres jobs; nuevos checks como jobs paralelos si aplica
-- **Puerto dev:** 5003 (E2E usa servidor efímero, no 5003)
-- **Pillow:** Extender pipeline existente; no introducir flask-imagekit
-- **Compatibilidad:** URLs `.jpg` existentes siguen válidas; WebP es mejora progresiva
+- **SQLite dev:** Sigue siendo default local; PostgreSQL opt-in vía env
+- **Pillow:** Extender pipeline existente; AVIF solo si codec disponible
+- **Compatibilidad:** JPEG fallback obligatorio; AVIF/WebP son mejoras progresivas
 
 ## Key Decisions
 
@@ -103,6 +110,8 @@ _None — planificar próximo milestone con `/gsd-new-milestone`_
 | Pillow dual-output (v1.5) | Reutilizar `image_helpers`; sin nueva dependencia | ✓ Good |
 | JPEG fallback obligatorio (v1.5) | Compatibilidad navegadores antiguos y URLs existentes | ✓ Good |
 | WebP solo uploads nuevos (v1.5) | Sin batch re-process; entrega progresiva | ✓ Good |
+| Migrate antes de PG (v1.6) | Schema versionado antes de cambiar motor | Pending |
+| AVIF opcional/degradable (v1.6) | No todos los entornos Pillow tienen AVIF | Pending |
 
 ## Evolution
 
@@ -111,7 +120,7 @@ _None — planificar próximo milestone con `/gsd-new-milestone`_
 <details>
 <summary>v1.5 milestone (archived)</summary>
 
-PERF-01–01d, fases 17–19. Ver `milestones/v1.5-ROADMAP.md` y `v1.5-REQUIREMENTS.md`.
+PERF-01–01d, fases 17–19. Ver `milestones/v1.5-ROADMAP.md` y `v1.5-phases/`.
 
 </details>
 
@@ -151,4 +160,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-22 after v1.5 milestone*
+*Last updated: 2026-05-22 — v1.6 milestone started*

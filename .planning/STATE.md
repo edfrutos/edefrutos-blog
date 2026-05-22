@@ -1,20 +1,20 @@
 ---
 gsd_state_version: 1.0
-milestone: none
-milestone_name: null
+milestone: v1.6
+milestone_name: Production Scale & Media Evolution
 status: ready
-last_updated: "2026-05-22T18:00:00.000Z"
+last_updated: "2026-05-22T19:00:00.000Z"
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
-  total_plans: 0
+  total_plans: 4
   completed_plans: 0
   percent: 0
 ---
 
 # Project State
 
-**Last updated:** 2026-05-22 — Milestone v1.5 archived
+**Last updated:** 2026-05-22 — Milestone v1.6 started
 
 ## Project Reference
 
@@ -22,30 +22,30 @@ See: `.planning/PROJECT.md` (updated 2026-05-22)
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** Planificar próximo milestone (`/gsd-new-milestone`)
+**Current focus:** Phase 20 — migrate production path
 
 ## Current Position
 
-Phase: —
-Plan: —
-**Status:** v1.5 shipped; ready for v1.6 planning
+Phase: 20
+Plan: Not started
+**Status:** Ready to build
 
 ```
-Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ✓ · v1.5 ✓
+Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ✓ · v1.5 ✓ · v1.6 ○
 ```
 
 ## Accumulated Context
 
 - CI: `tests.yml` + `type-check.yml` + `e2e.yml` (56+ pytest + 4 E2E)
-- Pyright strict completo; Playwright Chromium headless en PRs
-- Imágenes: upload dual JPEG+WebP; entrega `<picture>` en listado y Markdown
-- Backlog candidatos: TEST-11, INFRA-01/02, PERF-02/03 (ver PROJECT.md)
+- Imágenes v1.5: upload dual JPEG+WebP; entrega `<picture>` en listado y Markdown
+- DB: Flask-Migrate + `migrations/` existente; `app.py` usa `db.create_all()` — migrar a upgrade
+- v1.6 scope: INFRA-01/02 (migrate+PG), TEST-11 (benchmarks), PERF-03 (AVIF); PERF-02 diferido
 
 ## Session Continuity
 
-**Resume command:** `/gsd-new-milestone`
+**Resume command:** `/gsd-discuss-phase 20`
 **Roadmap:** `.planning/ROADMAP.md`
-**Milestones:** `.planning/MILESTONES.md`
+**Requirements:** `.planning/REQUIREMENTS.md`
 
 ---
-*Awaiting next milestone*
+*Milestone v1.6 — Production Scale & Media Evolution*
