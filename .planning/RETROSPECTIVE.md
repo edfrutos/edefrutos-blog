@@ -69,9 +69,45 @@
 - Browser tests deben confiar en el DOM del formulario, no re-escribir campos hidden
 - Documentar conflicto `addopts` vs `-m e2e` en README evita confusión local/CI
 
+## Milestone: v1.5 — Performance & Media
+
+**Shipped:** 2026-05-22  
+**Phases:** 3 | **Plans:** 3
+
+### What Was Built
+
+- API dual JPEG+WebP en `image_helpers` con presupuesto ≤200KB
+- Upload admin persiste par `.jpg` + `.webp`; helper `webp_url_for_jpeg`
+- Macro Jinja + post-proceso Markdown emiten `<picture>` con fallback JPEG
+
+### What Worked
+
+- Pipeline en tres fases secuenciales (helper → upload → frontend) con contratos claros
+- Helper compartido `build_responsive_image_html` evita duplicar markup picture
+- Degradación graceful si WebP falla en upload (JPEG sigue disponible)
+
+### What Was Inefficient
+
+- `gsd-tools audit-open` sigue roto en Node 26 (`ReferenceError: output is not defined`)
+- Artefactos VERIFICATION/REVIEW bloqueados ocasionalmente por git-secrets en commits
+- Tabla Progress en ROADMAP desincronizada hasta el cierre del milestone
+
+### Patterns Established
+
+- `optimize_image_variants_for_upload()` como API central de variantes
+- `webp_url_for_jpeg(relative_path)` — companion lookup solo para `uploads/*.jpg`
+- Macro `responsive_image` + template global para Jinja
+
+### Key Lessons
+
+- Entrega progresiva (solo uploads nuevos) evita migración batch costosa
+- Post-proceso Markdown con regex de tag `<img>` completo es más robusto que reemplazar solo URL
+- Mantener JSON EasyMDE en URL `.jpg` preserva compatibilidad con contenido existente
+
 ## Cross-Milestone Trends
 
 | Milestone | Phases | Plans | Focus |
 |-----------|--------|-------|-------|
+| v1.5 | 3 | 3 | WebP dual-format + picture delivery |
 | v1.3 | 3 | 7 | Playwright E2E + CI |
 | v1.0 | 3 | 12 | Type safety + UX + Email |

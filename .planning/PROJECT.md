@@ -2,22 +2,13 @@
 
 ## What This Is
 
-Blog personal con CMS integrado: entradas en Markdown, panel de administración, autenticación con aprobación de usuarios, exportación WordPress, listado con imágenes destacadas, formulario de contacto con CSRF y envío de correo vía Gmail. La calidad se valida con pytest (unit + integración), Pyright strict y Playwright E2E en CI.
+Blog personal con CMS integrado: entradas en Markdown, panel de administración, autenticación con aprobación de usuarios, exportación WordPress, listado con imágenes destacadas, formulario de contacto con CSRF y envío de correo vía Gmail. Imágenes optimizadas en JPEG+WebP con entrega progresiva vía `<picture>`. La calidad se valida con pytest (unit + integración), Pyright strict y Playwright E2E en CI.
 
 ## Core Value
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
-## Current Milestone: v1.5 Performance & Media
-
-**Goal:** Reducir peso de imágenes y mejorar LCP generando WebP automáticamente en uploads y sirviéndolo con fallback JPEG en el frontend.
-
-**Target features:**
-- Pipeline Pillow que produce JPEG + WebP ≤200KB en `utils/image_helpers.py`
-- Upload admin guarda par `.jpg` + `.webp` por imagen optimizada
-- Templates usan `<picture>` con source WebP y fallback JPEG (listado y contenido)
-
-## Current State (post-v1.5, milestone complete)
+## Current State (post-v1.5)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
 - **Tests:** 56+ pytest unit + integration + 4 E2E Chromium
@@ -25,6 +16,16 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **Observabilidad:** structlog JSON en prod, Sentry opt-in, Redis rate limit opt-in
 - **Seguridad:** Login `next=` validado (`utils/url_safe.py`)
 - **Imágenes:** Pipeline dual JPEG+WebP en upload; entrega `<picture>` en listado y Markdown
+
+## Next Milestone Goals
+
+Candidatos del backlog (definir en `/gsd-new-milestone`):
+
+- TEST-11 — Benchmarks de carga (baseline post-WebP)
+- INFRA-01 — Flask-Migrate
+- INFRA-02 — PostgreSQL
+- PERF-02 — OG image auto-generation
+- PERF-03 — Variantes AVIF
 
 ## Requirements
 
@@ -61,9 +62,9 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - ✓ PERF-01c — `<picture>` WebP + fallback JPEG en listado y Markdown (Phase 19)
 - ✓ PERF-01d — Helper companion URL consumido en entrega (Phases 18–19)
 
-### Active (v1.5)
+### Active
 
-_None — milestone v1.5 complete_
+_None — planificar próximo milestone con `/gsd-new-milestone`_
 
 ### Deferred (backlog)
 
@@ -81,7 +82,7 @@ _None — milestone v1.5 complete_
 
 **Testing:** `pytest.ini` excluye `e2e` por defecto; E2E con `-o addopts="-ra" -m e2e tests/e2e/`.
 
-**Planning:** Milestones v1.0–v1.4 en `.planning/milestones/`.
+**Planning:** Milestones v1.0–v1.5 en `.planning/milestones/`.
 
 ## Constraints
 
@@ -99,12 +100,20 @@ _None — milestone v1.5 complete_
 | Rollout por capas (v1.0) | CI verde sin bloquear entrega | ✓ Good |
 | E2E tras pytest estable (v1.3) | HTTP cubre lógica; browser valida UX | ✓ Good |
 | Redis/Sentry opt-in (v1.4) | Dev local sin dependencias extra | ✓ Good |
-| Pillow dual-output (v1.5) | Reutilizar `image_helpers`; sin nueva dependencia | ✓ Phase 17 helper |
-| JPEG fallback obligatorio (v1.5) | Compatibilidad navegadores antiguos y URLs existentes | Pending |
+| Pillow dual-output (v1.5) | Reutilizar `image_helpers`; sin nueva dependencia | ✓ Good |
+| JPEG fallback obligatorio (v1.5) | Compatibilidad navegadores antiguos y URLs existentes | ✓ Good |
+| WebP solo uploads nuevos (v1.5) | Sin batch re-process; entrega progresiva | ✓ Good |
 
 ## Evolution
 
 **Tras cada milestone:** revisar Core Value, Validated/Deferred, y estado en intel.
+
+<details>
+<summary>v1.5 milestone (archived)</summary>
+
+PERF-01–01d, fases 17–19. Ver `milestones/v1.5-ROADMAP.md` y `v1.5-REQUIREMENTS.md`.
+
+</details>
 
 <details>
 <summary>v1.4 milestone (archived)</summary>
@@ -142,4 +151,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-21 — Phase 17 complete*
+*Last updated: 2026-05-22 after v1.5 milestone*

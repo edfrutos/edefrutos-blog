@@ -1,54 +1,51 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.5
-milestone_name: Performance & Media
-status: completed
-last_updated: "2026-05-21T16:37:23.869Z"
+milestone: none
+milestone_name: null
+status: ready
+last_updated: "2026-05-22T18:00:00.000Z"
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 3
-  completed_plans: 3
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
 
-**Last updated:** 2026-05-21 — Milestone v1.5 started
+**Last updated:** 2026-05-22 — Milestone v1.5 archived
 
 ## Project Reference
 
-See: `.planning/PROJECT.md`
+See: `.planning/PROJECT.md` (updated 2026-05-22)
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** Phase 19 — entrega-frontend
+**Current focus:** Planificar próximo milestone (`/gsd-new-milestone`)
 
 ## Current Position
 
-Phase: 19
-Plan: Not started
-**Status:** Milestone complete
+Phase: —
+Plan: —
+**Status:** v1.5 shipped; ready for v1.6 planning
 
 ```
-Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ✓ · v1.5 ○
+Progress: v1.0 ✓ · v1.1 ✓ · v1.2 ✓ · v1.3 ✓ · v1.4 ✓ · v1.5 ✓
 ```
 
 ## Accumulated Context
 
-- CI: `tests.yml` + `type-check.yml` + `e2e.yml` (65 pytest + 4 E2E)
+- CI: `tests.yml` + `type-check.yml` + `e2e.yml` (56+ pytest + 4 E2E)
 - Pyright strict completo; Playwright Chromium headless en PRs
-- Upload admin: variants API lista (f17); f18 persiste `.jpg`+`.webp`, helper `webp_url_for_jpeg`
-- F18 decisions: graceful JPEG si WebP falla; helper `uploads/*.jpg` → url_for o None
-- Research WebP previo: `.planning/research/FEATURES.md`, STACK.md
-- blog.html: `<img loading="lazy">` sin `<picture>` ni WebP
+- Imágenes: upload dual JPEG+WebP; entrega `<picture>` en listado y Markdown
+- Backlog candidatos: TEST-11, INFRA-01/02, PERF-02/03 (ver PROJECT.md)
 
 ## Session Continuity
 
-**Resume command:** `/gsd-plan-phase 18`
-**Context:** `.planning/phases/18-upload-dual-format/18-CONTEXT.md`
+**Resume command:** `/gsd-new-milestone`
 **Roadmap:** `.planning/ROADMAP.md`
-**Requirements:** `.planning/REQUIREMENTS.md`
+**Milestones:** `.planning/MILESTONES.md`
 
 ---
-*Milestone v1.5 — Performance & Media*
+*Awaiting next milestone*

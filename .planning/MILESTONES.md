@@ -1,5 +1,30 @@
 # Milestones
 
+## v1.5 Performance & Media (Shipped: 2026-05-22)
+
+**Phases:** 3 (17–19) | **Plans:** 3 | **Requirements:** PERF-01, PERF-01b, PERF-01c, PERF-01d
+
+**Goal:** Reducir peso de imágenes y mejorar LCP con WebP auto-generado en uploads y entrega `<picture>` en frontend.
+
+**Delivered:** Pipeline Pillow dual JPEG+WebP ≤200KB; upload admin persiste par `.jpg`/`.webp`; macro Jinja + post-proceso Markdown con `<picture>` y fallback JPEG.
+
+**Key accomplishments:**
+
+- API dual-output en `image_helpers` con wrapper JPEG retrocompatible (Phase 17)
+- Upload EasyMDE guarda companion WebP + helper `webp_url_for_jpeg` (Phase 18)
+- Entrega pública WebP vía `<picture>` en listado y contenido Markdown (Phase 19)
+
+**Stats:** 26 files, ~1950 insertions (feat 17-01 → phase-19 complete)
+
+**Archives:**
+
+- [Roadmap](milestones/v1.5-ROADMAP.md) · [Requirements](milestones/v1.5-REQUIREMENTS.md)
+- Phase artifacts en `.planning/phases/` — 17, 18, 19
+
+**Pre-flight:** No milestone audit file; all phase summaries present; requirements 4/4 complete.
+
+---
+
 ## v1.4 Production Readiness & Observability (Shipped: 2026-05-21)
 
 **Phases:** 4 (13–16) | **Plans:** 8 | **Requirements:** INFRA-03/04/05, SEC-01
