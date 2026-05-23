@@ -68,8 +68,8 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 - [ ] INFRA-01 — Migrate como camino principal de schema
 - [ ] INFRA-01b — Migraciones versionadas cubren modelos actuales
-- [ ] INFRA-02 — PostgreSQL validado en integración
-- [ ] INFRA-02b — Guía deploy PostgreSQL actualizada
+- [x] INFRA-02 — PostgreSQL validado en integración
+- [x] INFRA-02b — Guía deploy PostgreSQL actualizada
 - [ ] TEST-11 — Benchmarks reproducibles rutas críticas
 - [ ] TEST-11b — Baseline documentado post-WebP
 - [ ] PERF-03 — Variante AVIF en pipeline upload

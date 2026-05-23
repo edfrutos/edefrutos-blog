@@ -10,8 +10,8 @@
 
 - [x] **INFRA-01**: Arranque de app usa `flask db upgrade` como camino principal de schema (no `db.create_all()` en producción)
 - [x] **INFRA-01b**: Migraciones en `migrations/versions/` cubren modelos actuales (User, Post) y son aplicables desde cero
-- [ ] **INFRA-02**: Suite de integración pasa contra PostgreSQL además de SQLite (service container CI o marcador opt-in local)
-- [ ] **INFRA-02b**: `DEPLOY.md` documenta `DATABASE_URL` PostgreSQL y pasos de migración SQLite→PostgreSQL
+- [x] **INFRA-02**: Suite de integración pasa contra PostgreSQL además de SQLite (service container CI o marcador opt-in local)
+- [x] **INFRA-02b**: `DEPLOY.md` documenta `DATABASE_URL` PostgreSQL y pasos de migración SQLite→PostgreSQL
 
 ### Performance Measurement (TEST)
 
@@ -46,7 +46,7 @@ Deferred a milestone futuro.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | INFRA-01, INFRA-01b | Phase 20 | Complete |
-| INFRA-02, INFRA-02b | Phase 21 | Pending |
+| INFRA-02, INFRA-02b | Phase 21 | Complete |
 | TEST-11, TEST-11b | Phase 22 | Pending |
 | PERF-03, PERF-03b | Phase 23 | Pending |
 
