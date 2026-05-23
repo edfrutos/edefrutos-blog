@@ -20,8 +20,8 @@
 
 ### Image Optimization (PERF)
 
-- [ ] **PERF-03**: Pipeline `image_helpers` genera variante AVIF junto a JPEG+WebP cuando el codec está disponible en Pillow
-- [ ] **PERF-03b**: Entrega `<picture>` incluye `<source type="image/avif">` cuando companion AVIF existe; fallback JPEG intacto
+- [x] **PERF-03**: Pipeline `image_helpers` genera variante AVIF junto a JPEG+WebP cuando el codec está disponible en Pillow
+- [x] **PERF-03b**: Entrega `<picture>` incluye `<source type="image/avif">` cuando companion AVIF existe; fallback JPEG intacto
 
 ## Future Requirements
 
@@ -48,7 +48,7 @@ Deferred a milestone futuro.
 | INFRA-01, INFRA-01b | Phase 20 | Complete |
 | INFRA-02, INFRA-02b | Phase 21 | Complete |
 | TEST-11, TEST-11b | Phase 22 | Complete |
-| PERF-03, PERF-03b | Phase 23 | Pending |
+| PERF-03, PERF-03b | Phase 23 | Complete |
 
 **Coverage:** 8/8 requirement IDs mapped ✓
 

@@ -19,7 +19,7 @@
 | 20 | Migrate production path | Schema vía `flask db upgrade` | INFRA-01, INFRA-01b | Complete |
 | 21 | PostgreSQL readiness | PG validado en CI/docs | INFRA-02, INFRA-02b | Complete |
 | 22 | Load benchmarks | Baseline reproducible post-WebP | TEST-11, TEST-11b | Complete |
-| 23 | AVIF pipeline | Tercer formato + entrega picture | PERF-03, PERF-03b | Planned |
+| 23 | AVIF pipeline | Tercer formato + entrega picture | PERF-03, PERF-03b | Complete |
 
 ## Phase Details
 
@@ -98,10 +98,10 @@ Plans:
 3. `build_responsive_image_html` y macro Jinja emiten source AVIF + WebP + img JPEG
 4. Tests unitarios cubren generación, helper companion y markup; Pyright 0 errores
 
-**Plans:** 0/1 plans (planned, ready to execute)
+**Plans:** 1/1 plans complete
 
 Plans:
-- [ ] 23-01-PLAN.md — AVIF encode + upload persist + picture markup + unit suite
+- [x] 23-01-PLAN.md — AVIF encode + upload persist + picture markup + unit suite
 
 ## Progress
 

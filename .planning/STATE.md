@@ -3,18 +3,18 @@ gsd_state_version: 1.0
 milestone: v1.6
 milestone_name: Production Scale & Media Evolution
 status: ready
-last_updated: "2026-05-22T23:00:00.000Z"
+last_updated: "2026-05-22T23:30:00.000Z"
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 4
-  completed_plans: 3
-  percent: 75
+  completed_plans: 4
+  percent: 100
 ---
 
 # Project State
 
-**Last updated:** 2026-05-22 — Phase 22 complete
+**Last updated:** 2026-05-22 — Phase 23 complete; milestone v1.6 shipped
 
 ## Project Reference
 
@@ -22,29 +22,28 @@ See: `.planning/PROJECT.md` (updated 2026-05-22)
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** Phase 23 — AVIF pipeline
+**Current focus:** Milestone v1.6 complete — run `/gsd-complete-milestone`
 
 ## Current Position
 
-Phase: 23
-Plan: 23-01 planned
-**Status:** Ready to execute Phase 23 (final v1.6 phase)
+Phase: 23 (done)
+Plan: 23-01 complete
+**Status:** Ready for milestone archive
 
 ```
-Progress: v1.6 ○○○○ → ●●●○ (Phases 20–22 ✓)
+Progress: v1.6 ●●●● (Phases 20–23 ✓)
 ```
 
 ## Accumulated Context
 
-- Benchmarks opt-in: marker `benchmark`, suite `tests/benchmarks/`, intel `WEBP-ROUTE-BENCHMARKS.md`
-- PostgreSQL 16 validado en CI; SQLite default intacto
-- pytest 86 passed default; 4 benchmark passed opt-in
-- pyright 0 errors
+- AVIF: triple-format upload (jpg/webp/avif), picture AVIF→WebP→JPEG
+- Benchmarks opt-in; PostgreSQL CI; Alembic baseline
+- pytest 94 passed default; pyright 0 errors
 
 ## Session Continuity
 
-**Resume command:** `/gsd-plan-phase 23` or `/gsd-execute-phase 23`
+**Resume command:** `/gsd-complete-milestone`
 **Roadmap:** `.planning/ROADMAP.md`
 
 ---
-*Milestone v1.6 — Phase 22 shipped*
+*Milestone v1.6 — all phases shipped*

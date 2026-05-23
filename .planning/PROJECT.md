@@ -72,8 +72,8 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - [x] INFRA-02b — Guía deploy PostgreSQL actualizada
 - [x] TEST-11 — Benchmarks reproducibles rutas críticas
 - [x] TEST-11b — Baseline documentado post-WebP
-- [ ] PERF-03 — Variante AVIF en pipeline upload
-- [ ] PERF-03b — Entrega `<picture>` con source AVIF
+- [x] PERF-03 — Variante AVIF en pipeline upload
+- [x] PERF-03b — Entrega `<picture>` con source AVIF
 
 ### Deferred (backlog)
 
