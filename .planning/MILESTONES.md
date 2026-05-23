@@ -1,5 +1,31 @@
 # Milestones
 
+## v1.6 Production Scale & Media Evolution (Shipped: 2026-05-22)
+
+**Phases:** 4 (20–23) | **Plans:** 4 | **Requirements:** INFRA-01/01b, INFRA-02/02b, TEST-11/11b, PERF-03/03b
+
+**Goal:** Escalar base de datos con migraciones versionadas y PostgreSQL, medir impacto WebP con benchmarks, y extender pipeline de imágenes con AVIF.
+
+**Delivered:** Alembic baseline + upgrade path; PostgreSQL 16 en CI opt-in; pytest-benchmark rutas críticas con intel baseline; upload triple JPEG/WebP/AVIF y `<picture>` progresivo.
+
+**Key accomplishments:**
+
+- `_init_database()` + baseline `f20baseline001` — schema vía `flask db upgrade` (Phase 20)
+- `create_pg_app`, marker `postgresql`, workflow `postgresql.yml`, DEPLOY PG (Phase 21)
+- Suite `tests/benchmarks/`, intel `WEBP-ROUTE-BENCHMARKS.md`, CI smoke (Phase 22)
+- `OptimizedImageVariants.avif`, entrega AVIF→WebP→JPEG en macro y Markdown (Phase 23)
+
+**Stats:** 62 files, ~2900 insertions (v1.5..HEAD, 20 commits)
+
+**Archives:**
+
+- [Roadmap](milestones/v1.6-ROADMAP.md) · [Requirements](milestones/v1.6-REQUIREMENTS.md)
+- Phase artifacts en [milestones/v1.6-phases/](milestones/v1.6-phases/) — 20, 21, 22, 23
+
+**Pre-flight:** No milestone audit file; all phase summaries present; requirements 8/8 complete.
+
+---
+
 ## v1.5 Performance & Media (Shipped: 2026-05-22)
 
 **Phases:** 3 (17–19) | **Plans:** 3 | **Requirements:** PERF-01, PERF-01b, PERF-01c, PERF-01d

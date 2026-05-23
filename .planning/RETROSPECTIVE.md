@@ -104,10 +104,49 @@
 - Post-proceso Markdown con regex de tag `<img>` completo es más robusto que reemplazar solo URL
 - Mantener JSON EasyMDE en URL `.jpg` preserva compatibilidad con contenido existente
 
+## Milestone: v1.6 — Production Scale & Media Evolution
+
+**Shipped:** 2026-05-22  
+**Phases:** 4 | **Plans:** 4
+
+### What Was Built
+
+- Alembic baseline users/posts + `_init_database()` upgrade en dev/prod
+- PostgreSQL 16 integración opt-in (psycopg, `create_pg_app`, CI service container)
+- pytest-benchmark rutas `/`, `/blog`, post con imagen; intel baseline JPEG vs WebP
+- Pipeline AVIF: upload triple-format + `<picture>` AVIF→WebP→JPEG
+
+### What Worked
+
+- Secuencia Migrate → PG → benchmarks → AVIF respetó dependencias reales
+- Patrón marker opt-in (postgresql, benchmark) reutilizado sin ralentizar CI default
+- AVIF degradable con `features.check('avif')` y `@requires_avif` en tests
+- Helper `_companion_url_for_jpeg` unifica lookup webp/avif
+
+### What Was Inefficient
+
+- git-secrets bloquea commits con ciertas cadenas en artefactos `.planning/`
+- Tabla Progress en ROADMAP desincronizada hasta cierre (fases 21–23)
+- `gsd-tools audit-open` sigue roto en Node 26
+
+### Patterns Established
+
+- `_init_database()`: `upgrade()` salvo `app.testing` (create_all solo pytest)
+- `create_pg_app()` — rebind URI + upgrade + seed para integración PG
+- Markers CI opt-in: `postgresql`, `benchmark` excluidos de addopts default
+- `OptimizedImageVariants.avif: bytes | None` — tercer formato opcional
+
+### Key Lessons
+
+- Baseline Alembic squashed evita cadena de migraciones huérfanas en brownfield
+- Documentar `flask db stamp head` en DEPLOY ahorra incidentes en prod existente
+- Entrega picture progresiva (AVIF first) no rompe URLs JPEG almacenadas
+
 ## Cross-Milestone Trends
 
 | Milestone | Phases | Plans | Focus |
 |-----------|--------|-------|-------|
+| v1.6 | 4 | 4 | Migrate + PG + benchmarks + AVIF |
 | v1.5 | 3 | 3 | WebP dual-format + picture delivery |
 | v1.3 | 3 | 7 | Playwright E2E + CI |
 | v1.0 | 3 | 12 | Type safety + UX + Email |
