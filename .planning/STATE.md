@@ -27,8 +27,8 @@ See: `.planning/PROJECT.md` (updated 2026-05-22)
 ## Current Position
 
 Phase: 23
-Plan: Not started
-**Status:** Ready to plan/execute Phase 23
+Plan: 23-01 planned
+**Status:** Ready to execute Phase 23 (final v1.6 phase)
 
 ```
 Progress: v1.6 ○○○○ → ●●●○ (Phases 20–22 ✓)
