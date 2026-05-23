@@ -8,6 +8,7 @@ gunicorn==21.2.0
 # Base de datos y migraciones
 Flask-SQLAlchemy>=3.1.1
 Flask-Migrate>=4.0.5
+psycopg[binary]>=3.2.0
 
 # Autenticación
 Flask-Login>=0.6.3
