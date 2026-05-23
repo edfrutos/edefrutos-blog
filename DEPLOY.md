@@ -24,6 +24,8 @@
 11. [Verificación final](#11-verificación-final)
 12. [Script de actualización](#12-script-de-actualización)
 13. [Mantenimiento y operación](#13-mantenimiento-y-operación)
+14. [Apéndice: PostgreSQL (alternativa)](#14-apéndice-postgresql-alternativa)
+15. [Apéndice: Migración SQLite → PostgreSQL](#15-apéndice-migración-sqlite--postgresql)
 
 ---
 
@@ -652,6 +654,120 @@ Plesk permite configurar alertas de disponibilidad:
    - Método: GET
    - Texto esperado: `"healthy"`
    - Intervalo: 5 minutos
+
+---
+
+## 14. Apéndice: PostgreSQL (alternativa)
+
+La instalación actual en Plesk usa **MariaDB** (secciones 5–7). PostgreSQL 16 es un backend alternativo validado en CI (`/.github/workflows/postgresql.yml`).
+
+### Dependencia
+
+`psycopg[binary]` ya está en `requirements.txt`. Tras `pip install -r requirements.txt` no hace falta compilar drivers nativos.
+
+### Crear base de datos y usuario
+
+En el servidor PostgreSQL:
+
+```bash
+sudo -u postgres psql <<'SQL'
+CREATE USER flaskblog_user WITH PASSWORD 'TU_PASSWORD_SEGURA';
+CREATE DATABASE flaskblog OWNER flaskblog_user;
+GRANT ALL PRIVILEGES ON DATABASE flaskblog TO flaskblog_user;
+SQL
+```
+
+### Variables de entorno
+
+En `.env`:
+
+```dotenv
+DATABASE_URL=postgresql+psycopg://flaskblog_user:TU_PASSWORD_SEGURA@localhost:5432/flaskblog
+```
+
+> SQLAlchemy acepta `postgresql://`; el driver explícito `postgresql+psycopg://` evita ambigüedad con psycopg3.
+
+### Inicializar schema
+
+Igual que MariaDB (sección 7):
+
+```bash
+export FLASK_APP=app.py
+flask db upgrade
+python3 create_admin.py   # opcional si quieres admin distinto al seed
+```
+
+Verifica tablas:
+
+```bash
+psql -U flaskblog_user -d flaskblog -c "\dt"
+# users, posts, alembic_version
+```
+
+### systemd con PostgreSQL
+
+En `flask-blog.service`, cambia la dependencia:
+
+```ini
+After=network.target postgresql.service
+Wants=postgresql.service
+```
+
+---
+
+## 15. Apéndice: Migración SQLite → PostgreSQL
+
+Para mover datos de desarrollo (`instance/app.db`) o un despliegue SQLite a PostgreSQL:
+
+### 1. Backup
+
+```bash
+cp instance/app.db instance/app.db.bak.$(date +%Y%m%d)
+pg_dump -U flaskblog_user flaskblog > /root/backups/flaskblog_pg_$(date +%Y%m%d).sql 2>/dev/null || true
+```
+
+### 2. Schema en PostgreSQL
+
+Configura `DATABASE_URL` apuntando a una base **vacía** y aplica migraciones:
+
+```bash
+export FLASK_APP=app.py
+export DATABASE_URL=postgresql+psycopg://flaskblog_user:PASSWORD@localhost:5432/flaskblog
+flask db upgrade
+```
+
+### 3. Exportar datos desde SQLite
+
+Opción A — **pgloader** (recomendado para volúmenes medianos):
+
+```bash
+# Instalar pgloader (apt install pgloader)
+pgloader sqlite:///ruta/a/instance/app.db postgresql://flaskblog_user:PASSWORD@localhost/flaskblog
+```
+
+Opción B — **export manual** (tablas pequeñas):
+
+```bash
+sqlite3 instance/app.db .dump > /tmp/flaskblog_sqlite.sql
+# Revisar y adaptar tipos incompatible (BOOLEAN, DATETIME) antes de importar en psql
+psql -U flaskblog_user -d flaskblog -f /tmp/flaskblog_sqlite_adapted.sql
+```
+
+### 4. Marcar revisión Alembic (brownfield)
+
+Si importaste un schema que ya coincide con el baseline:
+
+```bash
+flask db stamp head
+flask db upgrade   # solo migraciones futuras
+```
+
+### 5. Verificación
+
+```bash
+curl -s http://127.0.0.1:5000/health | python3 -m json.tool
+# "database": "healthy"
+```
 
 ---
 

@@ -250,7 +250,21 @@ Solo unitarios (desarrollo rápido):
 
 `pytest.ini` no incluye `--cov` en `addopts` (ejecución rápida por defecto; gate explícito arriba). Reporte HTML opcional: añadir `--cov-report=html` (salida en `htmlcov/`, ya en `.gitignore`).
 
-**CI:** En cada push/PR a `main` corren en paralelo tres workflows: [`.github/workflows/tests.yml`](.github/workflows/tests.yml) (`pytest tests/ --cov --cov-report=term-missing --cov-fail-under=70`), [`.github/workflows/type-check.yml`](.github/workflows/type-check.yml) (Pyright), y [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) (Playwright headless). Integración focalizada: `tests/integration/test_auth_csrf.py`, `test_contact.py`, `test_health.py` (CSRF on vía `tests/integration/conftest.py`; el `tests/conftest.py` raíz mantiene CSRF off para la batería funcional).
+**CI:** En cada push/PR a `main` corren en paralelo cuatro workflows: [`.github/workflows/tests.yml`](.github/workflows/tests.yml) (`pytest tests/ --cov --cov-report=term-missing --cov-fail-under=70`), [`.github/workflows/type-check.yml`](.github/workflows/type-check.yml) (Pyright), [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) (Playwright headless), y [`.github/workflows/postgresql.yml`](.github/workflows/postgresql.yml) (integración PostgreSQL 16, marcador `postgresql`). Integración focalizada SQLite: `tests/integration/test_auth_csrf.py`, `test_contact.py`, `test_health.py` (CSRF on vía `tests/integration/conftest.py`; el `tests/conftest.py` raíz mantiene CSRF off para la batería funcional).
+
+### PostgreSQL (opt-in, INFRA-02)
+
+Requiere PostgreSQL accesible y `psycopg` (incluido en `requirements.txt`).
+
+```bash
+export TEST_DATABASE_URL=postgresql+psycopg://pguser:pgpass@localhost:5432/flaskblog_ci
+.venv/bin/pytest -o addopts="-ra" -m postgresql tests/integration/test_postgresql.py -v
+```
+
+- Marcador `postgresql` excluido del run por defecto (`pytest.ini`)
+- Sin `TEST_DATABASE_URL`, la suite se omite (`pytest.skip`)
+- CI: job dedicado con service container `postgres:16` (ver `postgresql.yml`)
+- Deploy producción PG: ver `DEPLOY.md` apéndices 14–15
 
 ### E2E (Playwright)
 
