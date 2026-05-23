@@ -250,7 +250,7 @@ Solo unitarios (desarrollo rápido):
 
 `pytest.ini` no incluye `--cov` en `addopts` (ejecución rápida por defecto; gate explícito arriba). Reporte HTML opcional: añadir `--cov-report=html` (salida en `htmlcov/`, ya en `.gitignore`).
 
-**CI:** En cada push/PR a `main` corren en paralelo cuatro workflows: [`.github/workflows/tests.yml`](.github/workflows/tests.yml) (`pytest tests/ --cov --cov-report=term-missing --cov-fail-under=70`), [`.github/workflows/type-check.yml`](.github/workflows/type-check.yml) (Pyright), [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) (Playwright headless), y [`.github/workflows/postgresql.yml`](.github/workflows/postgresql.yml) (integración PostgreSQL 16, marcador `postgresql`). Integración focalizada SQLite: `tests/integration/test_auth_csrf.py`, `test_contact.py`, `test_health.py` (CSRF on vía `tests/integration/conftest.py`; el `tests/conftest.py` raíz mantiene CSRF off para la batería funcional).
+**CI:** En cada push/PR a `main` corren en paralelo cinco workflows: [`.github/workflows/tests.yml`](.github/workflows/tests.yml) (`pytest tests/ --cov --cov-report=term-missing --cov-fail-under=70`), [`.github/workflows/type-check.yml`](.github/workflows/type-check.yml) (Pyright), [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) (Playwright headless), [`.github/workflows/postgresql.yml`](.github/workflows/postgresql.yml) (integración PostgreSQL 16, marcador `postgresql`), y [`.github/workflows/benchmarks.yml`](.github/workflows/benchmarks.yml) (latencia HTTP opt-in, marcador `benchmark`). Integración focalizada SQLite: `tests/integration/test_auth_csrf.py`, `test_contact.py`, `test_health.py` (CSRF on vía `tests/integration/conftest.py`; el `tests/conftest.py` raíz mantiene CSRF off para la batería funcional).
 
 ### PostgreSQL (opt-in, INFRA-02)
 
@@ -265,6 +265,19 @@ export TEST_DATABASE_URL=postgresql+psycopg://pguser:pgpass@localhost:5432/flask
 - Sin `TEST_DATABASE_URL`, la suite se omite (`pytest.skip`)
 - CI: job dedicado con service container `postgres:16` (ver `postgresql.yml`)
 - Deploy producción PG: ver `DEPLOY.md` apéndices 14–15
+
+### Benchmarks (opt-in, TEST-11)
+
+Latencia server-side en `/`, `/blog` y `/post/bench-webp-post` vía pytest-benchmark.
+
+```bash
+.venv/bin/pytest -o addopts="-ra" -m benchmark tests/benchmarks/ -v \
+  --benchmark-columns=min,max,mean,median
+```
+
+- Marcador `benchmark` excluido del run por defecto (`pytest.ini`)
+- Baseline JPEG vs WebP: [`.planning/intel/WEBP-ROUTE-BENCHMARKS.md`](.planning/intel/WEBP-ROUTE-BENCHMARKS.md)
+- CI: job smoke en [`benchmarks.yml`](.github/workflows/benchmarks.yml) (sin gate de regresión de latencia)
 
 ### E2E (Playwright)
 
