@@ -18,7 +18,7 @@
 |---|-------|------|--------------|--------|
 | 20 | Migrate production path | Schema vía `flask db upgrade` | INFRA-01, INFRA-01b | Complete |
 | 21 | PostgreSQL readiness | PG validado en CI/docs | INFRA-02, INFRA-02b | Complete |
-| 22 | Load benchmarks | Baseline reproducible post-WebP | TEST-11, TEST-11b | Not started |
+| 22 | Load benchmarks | Baseline reproducible post-WebP | TEST-11, TEST-11b | Planned |
 | 23 | AVIF pipeline | Tercer formato + entrega picture | PERF-03, PERF-03b | Not started |
 
 ## Phase Details
@@ -78,10 +78,10 @@ Plans:
 3. Documento en `.planning/intel/` con baseline y comparativa JPEG vs WebP delivery
 4. No degrada tiempo de CI por defecto (benchmarks opt-in o threshold laxo)
 
-**Plans:** 0/1 plans
+**Plans:** 0/1 plans (planned, ready to execute)
 
 Plans:
-- [ ] 22-01-PLAN.md — pytest-benchmark + intel baseline + CI opt-in
+- [ ] 22-01-PLAN.md — pytest-benchmark + seed + delivery compare + intel + CI smoke
 
 ### Phase 23: AVIF pipeline
 
