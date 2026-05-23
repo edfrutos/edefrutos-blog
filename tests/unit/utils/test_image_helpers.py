@@ -8,10 +8,13 @@ import os
 from PIL import Image
 
 from utils.image_helpers import (
+    avif_url_for_jpeg,
+    build_responsive_image_html,
     optimize_image_bytes_for_upload,
     optimize_image_variants_for_upload,
     webp_url_for_jpeg,
 )
+from tests.unit.conftest import requires_avif
 
 
 def _image_bytes(
@@ -38,6 +41,12 @@ def _assert_jpeg(data: bytes) -> None:
 def _assert_webp(data: bytes) -> None:
     assert data[:4] == b'RIFF'
     assert data[8:12] == b'WEBP'
+
+
+def _assert_avif(data: bytes) -> None:
+    assert len(data) > 12
+    assert data[4:8] == b'ftyp'
+    assert b'avif' in data[8:16] or b'avis' in data[8:16]
 
 
 def test_large_rgb_jpeg_under_max_bytes():
@@ -150,3 +159,73 @@ def test_webp_url_returns_url_when_companion_exists(app):
         finally:
             os.remove(jpg_path)
             os.remove(webp_path)
+
+
+@requires_avif
+def test_variants_includes_avif_when_codec_available():
+    raw = _image_bytes(2000, 1500)
+    variants = optimize_image_variants_for_upload(raw, max_bytes=200_000)
+    assert variants.avif is not None
+    _assert_avif(variants.avif)
+    assert len(variants.avif) <= 200_000
+
+
+def test_avif_url_returns_none_for_avatars_path(app):
+    with app.app_context():
+        assert avif_url_for_jpeg('uploads/avatars/x.jpg') is None
+
+
+def test_avif_url_returns_none_without_companion(app):
+    with app.app_context():
+        uploads = os.path.join(app.root_path, 'static', 'uploads')
+        os.makedirs(uploads, exist_ok=True)
+        path = os.path.join(uploads, 'pair.jpg')
+        with open(path, 'wb') as f:
+            f.write(b'x')
+        try:
+            assert avif_url_for_jpeg('uploads/pair.jpg') is None
+        finally:
+            os.remove(path)
+
+
+def test_avif_url_returns_url_when_companion_exists(app):
+    with app.app_context():
+        uploads = os.path.join(app.root_path, 'static', 'uploads')
+        os.makedirs(uploads, exist_ok=True)
+        jpg_path = os.path.join(uploads, 'pair.jpg')
+        avif_path = os.path.join(uploads, 'pair.avif')
+        with open(jpg_path, 'wb') as f:
+            f.write(b'x')
+        with open(avif_path, 'wb') as f:
+            f.write(b'x')
+        try:
+            result = avif_url_for_jpeg('uploads/pair.jpg')
+            assert result is not None
+            assert 'pair.avif' in result
+            assert result.startswith('/static/')
+        finally:
+            os.remove(jpg_path)
+            os.remove(avif_path)
+
+
+def test_build_responsive_image_html_emits_avif_and_webp(app):
+    with app.app_context():
+        uploads = os.path.join(app.root_path, 'static', 'uploads')
+        os.makedirs(uploads, exist_ok=True)
+        for name in ('triple.jpg', 'triple.webp', 'triple.avif'):
+            with open(os.path.join(uploads, name), 'wb') as f:
+                f.write(b'x')
+        try:
+            html = build_responsive_image_html(
+                '/static/uploads/triple.jpg',
+                ' alt="demo" class="center"',
+            )
+            assert '<picture>' in html
+            assert 'image/avif' in html
+            assert 'triple.avif' in html
+            assert 'image/webp' in html
+            assert 'triple.webp' in html
+            assert html.index('image/avif') < html.index('image/webp')
+        finally:
+            for name in ('triple.jpg', 'triple.webp', 'triple.avif'):
+                os.remove(os.path.join(uploads, name))

@@ -10,8 +10,14 @@ from app import create_app
 from models import db
 from models.user import User
 from tests.conftest import ADMIN_PASSWORD, ADMIN_USERNAME
+from utils.image_helpers import avif_codec_available
 
-__all__ = ['ADMIN_PASSWORD', 'ADMIN_USERNAME']
+__all__ = ['ADMIN_PASSWORD', 'ADMIN_USERNAME', 'requires_avif']
+
+requires_avif = pytest.mark.skipif(
+    not avif_codec_available(),
+    reason='Pillow AVIF codec not available',
+)
 
 
 @pytest.fixture(scope='function')

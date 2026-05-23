@@ -369,7 +369,11 @@ def upload_image() -> ResponseReturnValue:
         logger.error("image_optimize_failed", error=str(e))
         return jsonify({'error': 'No se pudo procesar la imagen'}), 400
 
-    for fmt, data in (('jpeg', variants.jpeg), ('webp', variants.webp)):
+    for fmt, data in (
+        ('jpeg', variants.jpeg),
+        ('webp', variants.webp),
+        *([('avif', variants.avif)] if variants.avif is not None else []),
+    ):
         if len(data) > max_optimized:
             logger.warning(
                 'image_optimize_over_budget',
@@ -381,6 +385,7 @@ def upload_image() -> ResponseReturnValue:
     file_id = uuid.uuid4().hex
     jpg_name = f'{file_id}.jpg'
     webp_name = f'{file_id}.webp'
+    avif_name = f'{file_id}.avif'
     upload_folder = _cfg_str('UPLOAD_FOLDER')
     os.makedirs(upload_folder, exist_ok=True)
     with open(os.path.join(upload_folder, jpg_name), 'wb') as out:
@@ -390,6 +395,12 @@ def upload_image() -> ResponseReturnValue:
             out.write(variants.webp)
     except OSError as e:
         logger.warning('webp_write_failed', error=str(e))
+    if variants.avif is not None:
+        try:
+            with open(os.path.join(upload_folder, avif_name), 'wb') as out:
+                out.write(variants.avif)
+        except OSError as e:
+            logger.warning('avif_write_failed', error=str(e))
 
     # EasyMDE espera: { "data": { "filePath": "<url>" } }
     url = url_for('static', filename=f'uploads/{jpg_name}')

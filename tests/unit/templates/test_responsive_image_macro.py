@@ -35,6 +35,25 @@ def test_responsive_image_with_webp_companion(app):
         os.remove(webp_path)
 
 
+def test_responsive_image_with_avif_and_webp_companions(app):
+    uploads = os.path.join(app.root_path, 'static', 'uploads')
+    os.makedirs(uploads, exist_ok=True)
+    for name in ('feat.jpg', 'feat.webp', 'feat.avif'):
+        with open(os.path.join(uploads, name), 'wb') as f:
+            f.write(b'x')
+    try:
+        html = _render_macro(app, jpeg_url='/static/uploads/feat.jpg')
+        assert '<picture>' in html
+        assert 'image/avif' in html
+        assert 'feat.avif' in html
+        assert 'image/webp' in html
+        assert 'feat.webp' in html
+        assert html.index('image/avif') < html.index('image/webp')
+    finally:
+        for name in ('feat.jpg', 'feat.webp', 'feat.avif'):
+            os.remove(os.path.join(uploads, name))
+
+
 def test_responsive_image_without_companion(app):
     uploads = os.path.join(app.root_path, 'static', 'uploads')
     os.makedirs(uploads, exist_ok=True)

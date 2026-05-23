@@ -8,6 +8,7 @@ import json
 from PIL import Image
 
 from tests.conftest import ADMIN_PASSWORD, ADMIN_USERNAME
+from tests.unit.conftest import requires_avif
 
 
 def _login(client) -> None:
@@ -63,6 +64,25 @@ def test_upload_image_response_jpeg_url_only(app, tmp_path, monkeypatch):
     file_path = resp['data']['filePath']
     assert file_path.endswith('.jpg')
     assert not file_path.endswith('.webp')
+
+
+@requires_avif
+def test_upload_image_writes_avif_when_available(app, tmp_path, monkeypatch):
+    monkeypatch.setitem(app.config, 'UPLOAD_FOLDER', str(tmp_path))
+    client = app.test_client()
+    _login(client)
+
+    r = client.post(
+        '/admin/upload-image',
+        data={'image': (_jpeg_bytes(), 'sample.jpg')},
+        content_type='multipart/form-data',
+    )
+
+    assert r.status_code == 200
+    avif_files = [f for f in tmp_path.iterdir() if f.suffix == '.avif']
+    assert len(avif_files) == 1
+    jpg_files = [f for f in tmp_path.iterdir() if f.suffix == '.jpg']
+    assert avif_files[0].stem == jpg_files[0].stem
 
 
 def test_upload_image_invalid_returns_400(app, tmp_path, monkeypatch):

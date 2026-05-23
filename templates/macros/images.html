@@ -3,10 +3,12 @@
     <img src="{{ jpeg_url }}" alt="{{ alt }}" class="{{ css_class }}" loading="{{ loading }}" width="{{ width }}" height="{{ height }}">
   {% else %}
     {% set rel = jpeg_url[8:] if jpeg_url.startswith('/static/') else jpeg_url %}
+    {% set avif = avif_url_for_jpeg(rel) if rel.startswith('uploads/') and rel.lower().endswith('.jpg') else none %}
     {% set webp = webp_url_for_jpeg(rel) if rel.startswith('uploads/') and rel.lower().endswith('.jpg') else none %}
-    {% if webp %}
+    {% if avif or webp %}
     <picture>
-      <source type="image/webp" srcset="{{ webp }}">
+      {% if avif %}<source type="image/avif" srcset="{{ avif }}">{% endif %}
+      {% if webp %}<source type="image/webp" srcset="{{ webp }}">{% endif %}
       <img src="{{ jpeg_url }}" alt="{{ alt }}" class="{{ css_class }}" loading="{{ loading }}" width="{{ width }}" height="{{ height }}">
     </picture>
     {% else %}
