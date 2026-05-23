@@ -17,7 +17,7 @@
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
 | 20 | Migrate production path | Schema vía `flask db upgrade` | INFRA-01, INFRA-01b | Complete |
-| 21 | PostgreSQL readiness | PG validado en CI/docs | INFRA-02, INFRA-02b | Not started |
+| 21 | PostgreSQL readiness | PG validado en CI/docs | INFRA-02, INFRA-02b | Planned |
 | 22 | Load benchmarks | Baseline reproducible post-WebP | TEST-11, TEST-11b | Not started |
 | 23 | AVIF pipeline | Tercer formato + entrega picture | PERF-03, PERF-03b | Not started |
 
@@ -58,10 +58,10 @@ Plans:
 3. `DEPLOY.md` incluye ejemplo `DATABASE_URL=postgresql://...` y notas Plesk/MariaDB→PG si aplica
 4. Pyright strict y pytest unitarios sin regresión en SQLite
 
-**Plans:** 0/1 plans
+**Plans:** 0/1 plans (planned, ready to execute)
 
 Plans:
-- [ ] 21-01-PLAN.md — Fixture PG + CI service + documentación deploy
+- [ ] 21-01-PLAN.md — psycopg + factory PG + tests marcados + CI postgresql.yml + docs
 
 ### Phase 22: Load benchmarks
 
