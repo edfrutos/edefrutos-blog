@@ -15,8 +15,8 @@
 
 ### Performance Measurement (TEST)
 
-- [ ] **TEST-11**: Benchmarks reproducibles (pytest-benchmark o script dedicado) para rutas críticas: home, listado blog, post individual
-- [ ] **TEST-11b**: Baseline documentado en `.planning/intel/` con métricas antes/después WebP en al menos una ruta con imágenes
+- [x] **TEST-11**: Benchmarks reproducibles (pytest-benchmark o script dedicado) para rutas críticas: home, listado blog, post individual
+- [x] **TEST-11b**: Baseline documentado en `.planning/intel/` con métricas antes/después WebP en al menos una ruta con imágenes
 
 ### Image Optimization (PERF)
 
@@ -47,7 +47,7 @@ Deferred a milestone futuro.
 |-------------|-------|--------|
 | INFRA-01, INFRA-01b | Phase 20 | Complete |
 | INFRA-02, INFRA-02b | Phase 21 | Complete |
-| TEST-11, TEST-11b | Phase 22 | Pending |
+| TEST-11, TEST-11b | Phase 22 | Complete |
 | PERF-03, PERF-03b | Phase 23 | Pending |
 
 **Coverage:** 8/8 requirement IDs mapped ✓
