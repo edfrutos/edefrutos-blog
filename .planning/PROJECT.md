@@ -8,6 +8,16 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
+## Current Milestone: v1.8 SEO Crawlability & Discovery
+
+**Goal:** Completar SEO técnico para crawlers: sitemap dinámico, robots/canonical y meta social en home y listado.
+
+**Target features:**
+
+- `sitemap.xml` con posts publicados y páginas clave (SEO-04)
+- `robots.txt` + `<link rel="canonical">` en rutas públicas (SEO-05)
+- Meta OG/Twitter en home y `/blog` reutilizando v1.7 (SEO-06)
+
 ## Current State (post-v1.7)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
@@ -23,7 +33,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 ## Next Milestone Goals
 
-Sin milestone activo. Candidatos en backlog: SEO-04–06 (sitemap, robots, meta en home/listado). Definir scope con `/gsd-new-milestone`.
+(v1.8 activo — ver Current Milestone arriba.)
 
 ## Requirements
 
@@ -61,9 +71,13 @@ Sin milestone activo. Candidatos en backlog: SEO-04–06 (sitemap, robots, meta 
 - ✓ SEO-01/02/03 — Meta Open Graph/Twitter + SITE_URL absoluto
 - ✓ PERF-02/02b — Companion OG 1200×630 + meta apunta al asset generado
 
-### Deferred (backlog)
+### Active (v1.8)
 
-- SEO-04–06 — sitemap, robots, meta en home/listado
+- SEO-04 — Sitemap dinámico
+- SEO-05 — robots.txt + canonical
+- SEO-06 — Meta home/listado
+
+### Deferred (backlog)
 
 ## Context
 
@@ -92,6 +106,7 @@ Sin milestone activo. Candidatos en backlog: SEO-04–06 (sitemap, robots, meta 
 | SITE_URL antes de meta tags (v1.7) | Crawlers exigen URLs absolutas | ✓ Good |
 | OG companion sin backfill (v1.7) | Política v1.5/v1.6 para uploads | ✓ Good |
 | Fallo OG no bloquea CMS (v1.7) | Resiliencia en upload/save admin | ✓ Good |
+| Sitemap antes de schema JSON-LD (v1.8) | Crawl basics primero; rich results después | — Pending |
 
 ## Evolution
 
@@ -154,4 +169,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-26 after v1.7 milestone*
+*Last updated: 2026-05-26 — v1.8 milestone started*
