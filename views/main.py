@@ -1,12 +1,13 @@
 from typing import Any, cast
 
-from flask import Blueprint, flash, current_app, render_template, request, redirect, url_for
+from flask import Blueprint, flash, current_app, render_template, request, redirect, url_for, Response
 from flask.typing import ResponseReturnValue
 
 from forms.contact import ContactForm
 from models.post import Post
 from utils.mail import enqueue_contact_email_to_admin
 from utils.rate_limit import rate_limited
+from utils.sitemap import collect_sitemap_urls, render_sitemap_xml
 
 main_bp = Blueprint('main', __name__)
 
@@ -78,3 +79,10 @@ def post_detail(slug: str) -> ResponseReturnValue:
     post = Post.query.filter_by(slug=slug, is_published=True).first_or_404()
     post.increment_views()
     return render_template('post_detail.html', post=post)
+
+
+@main_bp.route('/sitemap.xml')
+def sitemap() -> ResponseReturnValue:
+    """Sitemap XML para crawlers."""
+    body = render_sitemap_xml(collect_sitemap_urls())
+    return Response(body, mimetype='application/xml')

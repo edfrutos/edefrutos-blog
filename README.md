@@ -394,6 +394,7 @@ Los envíos (contacto, recuperación de contraseña, aprobaciones) se procesan e
 | URL | Descripción |
 |---|---|
 | `/blog` | Listado de posts publicados con paginación |
+| `/sitemap.xml` | Sitemap XML dinámico para buscadores |
 | `/post/<slug>` | Post individual (Markdown renderizado a HTML) |
 | `/auth/register` | Formulario de registro (queda pendiente de aprobación) |
 | `/auth/login` | Inicio de sesión (usuario o email + contraseña) |
