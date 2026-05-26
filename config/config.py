@@ -1,3 +1,4 @@
+"""Configuración de la aplicación por entornos (desarrollo, producción, testing)"""
 import os
 from datetime import timedelta
 
@@ -42,6 +43,11 @@ class Config:
     APP_NAME = 'edefrutos-blog'
     APP_VERSION = '2.0.0'
     ASSET_VERSION = os.environ.get('ASSET_VERSION', '2')
+    # URL pública del sitio (sin barra final) — meta OG/Twitter y crawlers
+    SITE_URL = os.environ.get(
+        'SITE_URL', 'http://localhost:5003'
+    ).strip().rstrip('/')
+    DEFAULT_OG_IMAGE = 'images/og-default.jpg'
     DEFAULT_PORT = 5003
 
     # Pagination
@@ -93,6 +99,7 @@ class TestingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
     WTF_CSRF_ENABLED = False
     ADMIN_EMAIL = 'contact-admin@localhost'
+    SITE_URL = 'https://test.example.com'
 
 
 config_by_name = {

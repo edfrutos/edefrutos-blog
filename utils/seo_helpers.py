@@ -1,0 +1,53 @@
+"""Helpers para meta tags sociales (Open Graph, Twitter Card)."""
+from __future__ import annotations
+
+import re
+from typing import TYPE_CHECKING
+
+from flask import current_app, url_for
+
+from utils.url_helpers import absolute_url
+
+if TYPE_CHECKING:
+    from models.post import Post
+
+META_DESCRIPTION_MAX = 160
+
+
+def truncate_meta_description(text: str, max_len: int = META_DESCRIPTION_MAX) -> str:
+    """Trunca texto plano para meta description sin cortar palabras."""
+    cleaned = ' '.join(text.split())
+    if len(cleaned) <= max_len:
+        return cleaned
+    cut = cleaned[: max_len - 1].rsplit(' ', 1)[0]
+    return f'{cut}…'
+
+
+def plain_text_from_markdown(content: str) -> str:
+    """Extrae texto legible aproximado del Markdown del post."""
+    text = re.sub(r'```.*?```', ' ', content, flags=re.DOTALL)
+    text = re.sub(r'!\[[^\]]*\]\([^)]+\)', ' ', text)
+    text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', text)
+    text = re.sub(r'[#*`>_~|]', '', text)
+    return ' '.join(text.split())
+
+
+def post_meta_description(post: Post) -> str:
+    """Descripción para og:description — summary o extracto del contenido."""
+    if post.summary and post.summary.strip():
+        return truncate_meta_description(post.summary.strip())
+    return truncate_meta_description(plain_text_from_markdown(post.content))
+
+
+def default_og_image_url() -> str:
+    """URL absoluta de la imagen OG por defecto del sitio."""
+    rel = str(current_app.config.get('DEFAULT_OG_IMAGE', 'images/og-default.jpg'))
+    return absolute_url(url_for('static', filename=rel))
+
+
+def post_social_image_url(post: Post) -> str:
+    """URL absoluta para og:image / twitter:image (featured o default)."""
+    img = post.featured_image_url
+    if img:
+        return absolute_url(img)
+    return default_og_image_url()

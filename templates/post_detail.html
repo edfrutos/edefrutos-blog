@@ -2,6 +2,21 @@
 
 {% block title %}{{ post.title }}{% endblock %}
 
+{% block meta %}
+{% set meta_description = post_meta_description(post) %}
+{% set social_image = post_social_image_url(post) %}
+{% set canonical_url = absolute_url(url_for('main.post_detail', slug=post.slug)) %}
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ post.title }}">
+<meta property="og:description" content="{{ meta_description }}">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:image" content="{{ social_image }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ post.title }}">
+<meta name="twitter:description" content="{{ meta_description }}">
+<meta name="twitter:image" content="{{ social_image }}">
+{% endblock %}
+
 {% block content %}
 
 <article>

@@ -17,8 +17,8 @@
 
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
-| 24 | Site URL foundation | URLs absolutas y contexto SEO reutilizable | SEO-03 | Pending |
-| 25 | Social meta tags | OG + Twitter Card en detalle de post | SEO-01, SEO-02 | Pending |
+| 24 | Site URL foundation | URLs absolutas y contexto SEO reutilizable | SEO-03 | Complete |
+| 25 | Social meta tags | OG + Twitter Card en detalle de post | SEO-01, SEO-02 | Complete |
 | 26 | OG image pipeline | Generar companion 1200×630 y enlazar en meta | PERF-02, PERF-02b | Pending |
 
 ## Phase Details
@@ -38,7 +38,9 @@
 3. `.env.example` y README/DEPLOY mencionan `SITE_URL` para producción
 4. Tests unitarios cubren normalización de base URL y paths relativos
 
-**Plans:** 0 plans
+**Plans:** 1/1 complete
+
+**Status:** Complete (2026-05-26)
 
 ### Phase 25: Social meta tags
 
@@ -55,7 +57,9 @@
 3. `og:description` usa `post.summary` o extracto truncado del contenido
 4. Tests de template o integración verifican presencia de tags en HTML de post publicado
 
-**Plans:** 0 plans
+**Plans:** 1/1 complete
+
+**Status:** Complete (2026-05-26)
 
 ### Phase 26: OG image pipeline
 

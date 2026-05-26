@@ -159,6 +159,16 @@ MAIL_DEFAULT_SENDER=tu_cuenta@gmail.com
 
 > Sin estas variables el blog funciona igualmente, pero no se enviarán emails de aprobación ni de recuperación de contraseña.
 
+### 4. URL pública del sitio (`SITE_URL`)
+
+Para meta Open Graph y Twitter Card (previews al compartir posts), define la URL absoluta del sitio **sin barra final**:
+
+```dotenv
+SITE_URL=https://blog.tudominio.com
+```
+
+En desarrollo local el valor por defecto es `http://localhost:5003`. En producción configúralo con el dominio real (ver también `DEPLOY.md`).
+
 ---
 
 ## Type Checking

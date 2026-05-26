@@ -22,6 +22,7 @@ from markupsafe import Markup
 from config.config import config_by_name
 from models import init_db, db
 from models.user import User
+from models.post import Post
 from utils.logging_config import get_request_id, setup_logging
 from utils.rate_limit import init_rate_limit_backend
 from utils.sentry_config import bind_sentry_request_context, capture_error, init_sentry
@@ -84,6 +85,8 @@ def create_app(config_name: str | None = None) -> Flask:
     # Filtro Jinja2 para renderizar Markdown
     # attr_list permite ![alt](url){.center} → <img class="center">
     from utils.image_helpers import avif_url_for_jpeg, webp_url_for_jpeg
+    from utils.url_helpers import absolute_url
+    from utils.seo_helpers import post_meta_description, post_social_image_url
 
     @app.template_global(name='webp_url_for_jpeg')
     def _template_webp_url_for_jpeg(relative_path: str) -> str | None:
@@ -92,6 +95,18 @@ def create_app(config_name: str | None = None) -> Flask:
     @app.template_global(name='avif_url_for_jpeg')
     def _template_avif_url_for_jpeg(relative_path: str) -> str | None:
         return avif_url_for_jpeg(relative_path)
+
+    @app.template_global(name='absolute_url')
+    def _template_absolute_url(path: str) -> str:
+        return absolute_url(path)
+
+    @app.template_global(name='post_meta_description')
+    def _template_post_meta_description(post: Post) -> str:
+        return post_meta_description(post)
+
+    @app.template_global(name='post_social_image_url')
+    def _template_post_social_image_url(post: Post) -> str:
+        return post_social_image_url(post)
 
     @app.template_filter('markdown')
     def markdown_filter(text: str | None) -> Markup:

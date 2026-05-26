@@ -1,0 +1,88 @@
+"""Tests unitarios de helpers SEO."""
+
+from __future__ import annotations
+
+from models import db
+from models.post import Post
+from utils.seo_helpers import (
+    plain_text_from_markdown,
+    post_meta_description,
+    post_social_image_url,
+    truncate_meta_description,
+)
+
+
+def test_truncate_meta_description_short_text():
+    text = 'Texto corto.'
+    assert truncate_meta_description(text) == text
+
+
+def test_truncate_meta_description_long_text():
+    text = 'palabra ' * 40
+    result = truncate_meta_description(text, max_len=50)
+    assert len(result) <= 50
+    assert result.endswith('…')
+
+
+def test_plain_text_from_markdown_strips_markup():
+    md = '## Título\n\n![alt](img.jpg)\n\nPárrafo con **negrita**.'
+    assert 'Título' in plain_text_from_markdown(md)
+    assert 'Párrafo con negrita' in plain_text_from_markdown(md)
+    assert '![' not in plain_text_from_markdown(md)
+
+
+def test_post_meta_description_prefers_summary(app, admin_user, db_session):
+    with app.app_context():
+        post = Post(
+            title='T',
+            content='Contenido largo ' * 20,
+            slug='meta-summary',
+            user_id=admin_user,
+            summary='Resumen del post',
+        )
+        assert post_meta_description(post) == 'Resumen del post'
+
+
+def test_post_meta_description_falls_back_to_content(app, admin_user, db_session):
+    with app.app_context():
+        post = Post(
+            title='T',
+            content='## Hola\n\nExtracto desde markdown.',
+            slug='meta-content',
+            user_id=admin_user,
+        )
+        desc = post_meta_description(post)
+        assert 'Extracto desde markdown' in desc
+
+
+def test_post_social_image_url_uses_default_without_featured(app, admin_user, db_session):
+    with app.app_context():
+        post = Post(
+            title='T',
+            content='Sin imagen',
+            slug='meta-default-img',
+            user_id=admin_user,
+        )
+        url = post_social_image_url(post)
+        assert url == 'https://test.example.com/static/images/og-default.jpg'
+
+
+def test_post_social_image_url_uses_featured_absolute(app, admin_user, db_session):
+    import os
+
+    with app.app_context():
+        uploads = os.path.join(app.root_path, 'static', 'uploads')
+        os.makedirs(uploads, exist_ok=True)
+        demo_path = os.path.join(uploads, 'seo-demo.jpg')
+        with open(demo_path, 'wb') as handle:
+            handle.write(b'x')
+
+        post = Post(
+            title='T',
+            content='Sin imagen',
+            slug='meta-featured-img',
+            user_id=admin_user,
+        )
+        post.featured_image_url = 'uploads/seo-demo.jpg'
+        url = post_social_image_url(post)
+        assert url == 'https://test.example.com/static/uploads/seo-demo.jpg'

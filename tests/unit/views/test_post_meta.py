@@ -1,0 +1,54 @@
+"""Tests de meta tags sociales en detalle de post."""
+
+from __future__ import annotations
+
+from models import db
+from models.post import Post
+
+
+def _published_post(app, admin_user, **kwargs) -> str:
+    with app.app_context():
+        post = Post(
+            title=kwargs.pop('title', 'Post SEO'),
+            content=kwargs.pop('content', 'Contenido del artículo.'),
+            slug=kwargs.pop('slug', 'post-seo-meta'),
+            user_id=admin_user,
+            summary=kwargs.pop('summary', None),
+            **kwargs,
+        )
+        post.publish()
+        db.session.add(post)
+        db.session.commit()
+        return post.slug
+
+
+def test_post_detail_emits_open_graph_and_twitter_tags(app, admin_user, db_session):
+    slug = _published_post(
+        app,
+        admin_user,
+        title='Time Machine Tips',
+        summary='Cómo gestionar copias de backup',
+    )
+    client = app.test_client()
+    response = client.get(f'/post/{slug}')
+    html = response.data.decode()
+
+    assert response.status_code == 200
+    assert 'property="og:type" content="article"' in html
+    assert 'property="og:title" content="Time Machine Tips"' in html
+    assert 'property="og:description" content="Cómo gestionar copias de backup"' in html
+    assert f'property="og:url" content="https://test.example.com/post/{slug}"' in html
+    assert 'property="og:image" content="https://test.example.com/static/images/og-default.jpg"' in html
+    assert 'name="twitter:card" content="summary_large_image"' in html
+    assert 'name="twitter:title" content="Time Machine Tips"' in html
+    assert 'name="twitter:description" content="Cómo gestionar copias de backup"' in html
+    assert 'name="twitter:image" content="https://test.example.com/static/images/og-default.jpg"' in html
+
+
+def test_blog_listing_has_no_open_graph_tags(app, admin_user, db_session):
+    _published_post(app, admin_user)
+    client = app.test_client()
+    html = client.get('/blog').data.decode()
+
+    assert 'property="og:title"' not in html
+    assert 'name="twitter:card"' not in html

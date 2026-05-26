@@ -217,6 +217,9 @@ MAIL_USERNAME=tu_cuenta@gmail.com
 MAIL_PASSWORD=abcdefghijklmnop
 MAIL_DEFAULT_SENDER=tu_cuenta@gmail.com
 ADMIN_EMAIL=tu_cuenta@gmail.com
+
+# URL pública del sitio (sin barra final) — obligatoria en producción para meta OG/Twitter
+SITE_URL=https://blog.efjdefrutos.com
 ```
 
 Genera las claves seguras directamente en el servidor:

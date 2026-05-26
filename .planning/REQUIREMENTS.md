@@ -8,9 +8,9 @@
 
 ### Social Meta (SEO)
 
-- [ ] **SEO-01**: Páginas de detalle de post emiten meta Open Graph completas (`og:title`, `og:description`, `og:url`, `og:type`, `og:image`) con URLs absolutas
-- [ ] **SEO-02**: Páginas de detalle de post emiten Twitter Card (`twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`) alineadas con Open Graph
-- [ ] **SEO-03**: `SITE_URL` configurable vía env/documentada en `.env.example`; helpers generan URLs absolutas para meta tags y og:image
+- [x] **SEO-01**: Páginas de detalle de post emiten meta Open Graph completas (`og:title`, `og:description`, `og:url`, `og:type`, `og:image`) con URLs absolutas
+- [x] **SEO-02**: Páginas de detalle de post emiten Twitter Card (`twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`) alineadas con Open Graph
+- [x] **SEO-03**: `SITE_URL` configurable vía env/documentada en `.env.example`; helpers generan URLs absolutas para meta tags y og:image
 
 ### OG Image Generation (PERF)
 
@@ -41,8 +41,8 @@ Deferred a milestone futuro.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SEO-03 | Phase 24 | Pending |
-| SEO-01, SEO-02 | Phase 25 | Pending |
+| SEO-03 | Phase 24 | Complete |
+| SEO-01, SEO-02 | Phase 25 | Complete |
 | PERF-02, PERF-02b | Phase 26 | Pending |
 
 **Coverage:**
