@@ -25,12 +25,12 @@ See: `.planning/PROJECT.md` (updated 2026-05-26)
 
 ## Current Position
 
-Phase: 27 — Dynamic sitemap (context gathered)
-Plan: —
-**Status:** Ready for `/gsd-plan-phase 27`
+Phase: 27 — Dynamic sitemap (planned)
+Plan: 27-01 ready
+**Status:** Ready for `/gsd-execute-phase 27`
 
 ```
-Progress: v1.0 ✓ · … · v1.7 ✓ · v1.8 ○ (0/3) — Phase 27 discussed
+Progress: v1.0 ✓ · … · v1.7 ✓ · v1.8 ○ (0/3) — Phase 27 planned (1 plan)
 ```
 
 ## Accumulated Context
@@ -42,7 +42,8 @@ Progress: v1.0 ✓ · … · v1.7 ✓ · v1.8 ○ (0/3) — Phase 27 discussed
 
 ## Session Continuity
 
-**Resume command:** `/gsd-plan-phase 27`
+**Resume command:** `/gsd-execute-phase 27`
+**Plan:** `.planning/phases/27-dynamic-sitemap/27-01-PLAN.md`
 **Context:** `.planning/phases/27-dynamic-sitemap/27-CONTEXT.md`
 
 ---

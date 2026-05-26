@@ -18,7 +18,7 @@
 
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
-| 27 | Dynamic sitemap | `sitemap.xml` con URLs absolutas de contenido publicado | SEO-04 | Planned |
+| 27 | Dynamic sitemap | 0/1 | Planned    |  |
 | 28 | Robots & canonical | `robots.txt` + `<link rel="canonical">` en rutas públicas | SEO-05 | Planned |
 | 29 | Listing meta tags | OG/Twitter en home y listado blog | SEO-06 | Planned |
 
@@ -39,7 +39,7 @@
 3. `lastmod` refleja `updated_at` o `published_at` del post cuando exista
 4. Tests unitarios/integración verifican presencia de URLs y formato XML
 
-**Plans:** 0/0 ready
+**Plans:** 1/1 ready
 
 ### Phase 28: Robots & canonical
 
