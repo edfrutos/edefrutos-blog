@@ -2,8 +2,8 @@
 gsd_state_version: 1.0
 milestone: v1.8
 milestone_name: SEO Crawlability & Discovery
-status: Ready for `/gsd-discuss-phase 27` or `/gsd-plan-phase 27`
-last_updated: "2026-05-26T18:21:48.392Z"
+status: planning
+last_updated: "2026-05-26T19:00:00.000Z"
 progress:
   total_phases: 3
   completed_phases: 0
@@ -13,7 +13,7 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-05-26 — Milestone v1.8 started
+**Last updated:** 2026-05-26 — Phase 27 context gathered
 
 ## Project Reference
 
@@ -25,12 +25,12 @@ See: `.planning/PROJECT.md` (updated 2026-05-26)
 
 ## Current Position
 
-Phase: Not started (requirements + roadmap defined)
+Phase: 27 — Dynamic sitemap (context gathered)
 Plan: —
-**Status:** Ready for `/gsd-discuss-phase 27` or `/gsd-plan-phase 27`
+**Status:** Ready for `/gsd-plan-phase 27`
 
 ```
-Progress: v1.0 ✓ · … · v1.7 ✓ · v1.8 ○ (0/3)
+Progress: v1.0 ✓ · … · v1.7 ✓ · v1.8 ○ (0/3) — Phase 27 discussed
 ```
 
 ## Accumulated Context
@@ -38,13 +38,12 @@ Progress: v1.0 ✓ · … · v1.7 ✓ · v1.8 ○ (0/3)
 - v1.7 shipped: SITE_URL, OG/Twitter post detail, companion `.og.jpg`
 - pytest 87 passed (unit default); pyright 0 errors
 - UI Pro aplicado en blog público (commit e6c6efc)
-- Backlog UI admin/auth (emojis) diferido a SEO-07/UI-01 futuro
+- Phase 27 decisions: /blog + /contacto + posts; lastmod mínimo; sin paginación ?page=
 
 ## Session Continuity
 
 **Resume command:** `/gsd-plan-phase 27`
-**Roadmap:** `.planning/ROADMAP.md`
-**Requirements:** `.planning/REQUIREMENTS.md`
+**Context:** `.planning/phases/27-dynamic-sitemap/27-CONTEXT.md`
 
 ---
 *Milestone v1.8 — SEO Crawlability & Discovery*
