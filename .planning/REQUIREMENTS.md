@@ -13,7 +13,7 @@
 
 ### Social Meta (SEO)
 
-- [ ] **SEO-06**: Home y listado de blog emiten meta Open Graph y Twitter Card básicas (title, description, url, type) con URLs absolutas; reutilizan helpers y `DEFAULT_OG_IMAGE` de v1.7
+- [x] **SEO-06**: Home y listado de blog emiten meta Open Graph y Twitter Card básicas (title, description, url, type) con URLs absolutas; reutilizan helpers y `DEFAULT_OG_IMAGE` de v1.7
 
 ## Future Requirements
 
@@ -41,7 +41,7 @@ Deferred a milestone futuro.
 |-------------|-------|--------|
 | SEO-04 | Phase 27 | Complete |
 | SEO-05 | Phase 28 | Complete |
-| SEO-06 | Phase 29 | Pending |
+| SEO-06 | Phase 29 | Complete |
 
 **Coverage:**
 - v1.8 requirements: 3 total
