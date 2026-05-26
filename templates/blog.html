@@ -8,6 +8,22 @@
 <link rel="canonical" href="{{ absolute_url(url_for('main.blog')) }}">
 {% endblock %}
 
+{% block meta %}
+{% set listing_title = site_meta_title() %}
+{% set listing_description = site_meta_description() %}
+{% set listing_url = site_listing_og_url() %}
+{% set listing_image = default_og_image_url() %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ listing_title }}">
+<meta property="og:description" content="{{ listing_description }}">
+<meta property="og:url" content="{{ listing_url }}">
+<meta property="og:image" content="{{ listing_image }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ listing_title }}">
+<meta name="twitter:description" content="{{ listing_description }}">
+<meta name="twitter:image" content="{{ listing_image }}">
+{% endblock %}
+
 {% block content %}
 
 <div class="flex items-center justify-between mb-2">

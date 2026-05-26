@@ -5,9 +5,13 @@ from __future__ import annotations
 from models import db
 from models.post import Post
 from utils.seo_helpers import (
+    default_og_image_url,
     plain_text_from_markdown,
     post_meta_description,
     post_social_image_url,
+    site_listing_og_url,
+    site_meta_description,
+    site_meta_title,
     truncate_meta_description,
 )
 
@@ -108,3 +112,27 @@ def test_post_social_image_url_prefers_og_companion(app, admin_user, db_session)
         post.featured_image_url = 'uploads/seo-demo.jpg'
         url = post_social_image_url(post)
         assert url == 'https://test.example.com/static/uploads/seo-demo.og.jpg'
+
+
+def test_site_meta_title_default(app):
+    with app.app_context():
+        assert site_meta_title() == 'EdeFrutos Blog'
+
+
+def test_site_meta_description_truncates(app):
+    with app.app_context():
+        desc = site_meta_description()
+        assert len(desc) <= 160
+        assert 'Artículos' in desc
+
+
+def test_site_listing_og_url_uses_blog(app):
+    with app.app_context():
+        assert site_listing_og_url() == 'https://test.example.com/blog'
+
+
+def test_default_og_image_url_absolute(app):
+    with app.app_context():
+        assert default_og_image_url() == (
+            'https://test.example.com/static/images/og-default.jpg'
+        )

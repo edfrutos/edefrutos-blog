@@ -83,10 +83,17 @@ def test_post_detail_meta_uses_og_companion(app, admin_user, db_session):
     )
 
 
-def test_blog_listing_has_no_open_graph_tags(app, admin_user, db_session):
+def test_blog_listing_emits_open_graph_and_twitter_tags(app, admin_user, db_session):
     _published_post(app, admin_user)
     client = app.test_client()
     html = client.get('/blog').data.decode()
 
-    assert 'property="og:title"' not in html
-    assert 'name="twitter:card"' not in html
+    assert 'property="og:type" content="website"' in html
+    assert 'property="og:title" content="EdeFrutos Blog"' in html
+    assert 'property="og:url" content="https://test.example.com/blog"' in html
+    assert 'property="og:image" content="https://test.example.com/static/images/og-default.jpg"' in html
+    assert 'name="twitter:card" content="summary_large_image"' in html
+    assert 'name="twitter:title" content="EdeFrutos Blog"' in html
+    assert 'name="twitter:image" content="https://test.example.com/static/images/og-default.jpg"' in html
+    assert 'property="og:description"' in html
+    assert 'name="twitter:description"' in html

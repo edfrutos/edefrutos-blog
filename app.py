@@ -86,7 +86,14 @@ def create_app(config_name: str | None = None) -> Flask:
     # attr_list permite ![alt](url){.center} → <img class="center">
     from utils.image_helpers import avif_url_for_jpeg, webp_url_for_jpeg
     from utils.url_helpers import absolute_url
-    from utils.seo_helpers import post_meta_description, post_social_image_url
+    from utils.seo_helpers import (
+        default_og_image_url,
+        post_meta_description,
+        post_social_image_url,
+        site_listing_og_url,
+        site_meta_description,
+        site_meta_title,
+    )
 
     @app.template_global(name='webp_url_for_jpeg')
     def _template_webp_url_for_jpeg(relative_path: str) -> str | None:
@@ -107,6 +114,22 @@ def create_app(config_name: str | None = None) -> Flask:
     @app.template_global(name='post_social_image_url')
     def _template_post_social_image_url(post: Post) -> str:
         return post_social_image_url(post)
+
+    @app.template_global(name='site_meta_title')
+    def _template_site_meta_title() -> str:
+        return site_meta_title()
+
+    @app.template_global(name='site_meta_description')
+    def _template_site_meta_description() -> str:
+        return site_meta_description()
+
+    @app.template_global(name='site_listing_og_url')
+    def _template_site_listing_og_url() -> str:
+        return site_listing_og_url()
+
+    @app.template_global(name='default_og_image_url')
+    def _template_default_og_image_url() -> str:
+        return default_og_image_url()
 
     @app.template_filter('markdown')
     def markdown_filter(text: str | None) -> Markup:

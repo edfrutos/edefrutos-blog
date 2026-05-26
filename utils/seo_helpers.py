@@ -14,6 +14,10 @@ if TYPE_CHECKING:
     from models.post import Post
 
 META_DESCRIPTION_MAX = 160
+SITE_META_TITLE = 'EdeFrutos Blog'
+SITE_META_DESCRIPTION = (
+    'Artículos, tutoriales y notas sobre desarrollo, sistemas y tecnología.'
+)
 
 
 def truncate_meta_description(text: str, max_len: int = META_DESCRIPTION_MAX) -> str:
@@ -46,6 +50,24 @@ def default_og_image_url() -> str:
     cfg = cast(dict[str, Any], current_app.config)
     rel = str(cfg.get('DEFAULT_OG_IMAGE', 'images/og-default.jpg'))
     return absolute_url(url_for('static', filename=rel))
+
+
+def site_meta_title() -> str:
+    """Título del sitio para meta OG/Twitter en home y listado."""
+    cfg = cast(dict[str, Any], current_app.config)
+    return str(cfg.get('SITE_META_TITLE', SITE_META_TITLE))
+
+
+def site_meta_description() -> str:
+    """Descripción del sitio para meta OG/Twitter en home y listado."""
+    cfg = cast(dict[str, Any], current_app.config)
+    raw = str(cfg.get('SITE_META_DESCRIPTION', SITE_META_DESCRIPTION))
+    return truncate_meta_description(raw)
+
+
+def site_listing_og_url() -> str:
+    """URL canónica absoluta del listado principal (/blog)."""
+    return absolute_url(url_for('main.blog'))
 
 
 def post_social_image_url(post: Post) -> str:
