@@ -79,6 +79,10 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 ### Deferred (backlog)
 
+- SEO-07 — JSON-LD BlogPosting / WebSite
+- SEO-08 — hreflang / i18n SEO
+- UI-01 — UI Pro Max en admin/auth (sin emojis)
+
 ## Context
 
 **Stack:** Python 3.11, Flask, SQLAlchemy, SQLite/PostgreSQL/MariaDB, Pyright strict, pytest, Playwright, Pillow.
