@@ -12,6 +12,7 @@ from models import db
 from models.post import Post
 from models.user import User
 from utils.image_helpers import optimize_image_variants_for_upload
+from utils.og_image import sync_post_og_image, write_og_companion_from_jpeg_bytes
 
 admin_bp = Blueprint('admin', __name__)
 logger = structlog.get_logger(__name__)
@@ -96,6 +97,10 @@ def post_new() -> ResponseReturnValue:
 
         db.session.add(post)
         db.session.commit()
+        try:
+            sync_post_og_image(post)
+        except Exception as e:
+            logger.warning('og_sync_failed', error=str(e), post_id=post.id)
         flash(f'Post "{title}" {"publicado" if post.is_published else "guardado como borrador"}.', 'success')
         return redirect(url_for('admin.dashboard'))
 
@@ -130,6 +135,10 @@ def post_edit(post_id: int) -> ResponseReturnValue:
             post.unpublish()
 
         db.session.commit()
+        try:
+            sync_post_og_image(post)
+        except Exception as e:
+            logger.warning('og_sync_failed', error=str(e), post_id=post.id)
         flash(f'Post "{title}" actualizado.', 'success')
         return redirect(url_for('admin.dashboard'))
 
@@ -386,10 +395,15 @@ def upload_image() -> ResponseReturnValue:
     jpg_name = f'{file_id}.jpg'
     webp_name = f'{file_id}.webp'
     avif_name = f'{file_id}.avif'
+    og_name = f'{file_id}.og.jpg'
     upload_folder = _cfg_str('UPLOAD_FOLDER')
     os.makedirs(upload_folder, exist_ok=True)
     with open(os.path.join(upload_folder, jpg_name), 'wb') as out:
         out.write(variants.jpeg)
+    try:
+        write_og_companion_from_jpeg_bytes(variants.jpeg, upload_folder, og_name)
+    except OSError as e:
+        logger.warning('og_write_failed', error=str(e))
     try:
         with open(os.path.join(upload_folder, webp_name), 'wb') as out:
             out.write(variants.webp)

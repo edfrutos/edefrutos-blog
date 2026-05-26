@@ -9,17 +9,17 @@
 - ✅ **v1.4 Production Readiness & Observability** — Phases 13-16 (shipped 2026-05-21) — [archivo](milestones/v1.4-ROADMAP.md)
 - ✅ **v1.5 Performance & Media** — Phases 17-19 (shipped 2026-05-22) — [archivo](milestones/v1.5-ROADMAP.md)
 - ✅ **v1.6 Production Scale & Media Evolution** — Phases 20-23 (shipped 2026-05-22) — [archivo](milestones/v1.6-ROADMAP.md)
-- 🚧 **v1.7 SEO & OG Images** — Phases 24-26 (in progress)
+- ✅ **v1.7 SEO & OG Images** — Phases 24-26 (shipped 2026-05-26)
 
 ## Active Work
 
-**Milestone Goal:** Mejorar previews en redes sociales con meta Open Graph/Twitter y generación automática de og:image desde la imagen destacada.
+**Milestone v1.7 complete.** Run `/gsd-complete-milestone` to archive and plan next milestone.
 
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
 | 24 | Site URL foundation | URLs absolutas y contexto SEO reutilizable | SEO-03 | Complete |
 | 25 | Social meta tags | OG + Twitter Card en detalle de post | SEO-01, SEO-02 | Complete |
-| 26 | OG image pipeline | Generar companion 1200×630 y enlazar en meta | PERF-02, PERF-02b | Pending |
+| 26 | OG image pipeline | Generar companion 1200×630 y enlazar en meta | PERF-02, PERF-02b | Complete |
 
 ## Phase Details
 
@@ -76,7 +76,12 @@
 3. Asset OG por defecto del sitio (`static/...`) cuando el post no tiene featured image
 4. Tests unitarios del generador OG y al menos un test de integración admin→meta HTML
 
-**Plans:** 0 plans
+**Plans:** 1/1 complete
+
+Plans:
+- [x] 26-01-PLAN.md — OG generate/sync + seo_helpers + admin hooks + tests
+
+**Status:** Complete (2026-05-26)
 
 <details>
 <summary>✅ v1.6 Production Scale & Media Evolution (Phases 20-23) — SHIPPED 2026-05-22</summary>

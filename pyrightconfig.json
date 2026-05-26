@@ -27,6 +27,7 @@
     "utils/url_safe.py",
     "utils/url_helpers.py",
     "utils/seo_helpers.py",
+    "utils/og_image.py",
     "utils/markdown_helpers.py",
     "utils/mail.py",
     "utils/wxr.py",

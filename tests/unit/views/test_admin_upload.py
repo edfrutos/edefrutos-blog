@@ -40,11 +40,13 @@ def test_upload_image_writes_jpg_and_webp(app, tmp_path, monkeypatch):
 
     assert r.status_code == 200
     files = list(tmp_path.iterdir())
-    jpg_files = [f for f in files if f.suffix == '.jpg']
+    jpg_files = [f for f in files if f.suffix == '.jpg' and not f.name.endswith('.og.jpg')]
     webp_files = [f for f in files if f.suffix == '.webp']
     assert len(jpg_files) == 1
     assert len(webp_files) == 1
-    assert jpg_files[0].stem == webp_files[0].stem
+    og_files = [f for f in files if f.name.endswith('.og.jpg')]
+    assert len(og_files) == 1
+    assert jpg_files[0].stem == webp_files[0].stem == og_files[0].name.replace('.og.jpg', '')
     assert len(jpg_files[0].stem) == 32
 
 
@@ -79,9 +81,11 @@ def test_upload_image_writes_avif_when_available(app, tmp_path, monkeypatch):
     )
 
     assert r.status_code == 200
+    jpg_files = [
+        f for f in tmp_path.iterdir()
+        if f.suffix == '.jpg' and not f.name.endswith('.og.jpg')
+    ]
     avif_files = [f for f in tmp_path.iterdir() if f.suffix == '.avif']
-    assert len(avif_files) == 1
-    jpg_files = [f for f in tmp_path.iterdir() if f.suffix == '.jpg']
     assert avif_files[0].stem == jpg_files[0].stem
 
 

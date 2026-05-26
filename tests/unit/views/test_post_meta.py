@@ -45,6 +45,44 @@ def test_post_detail_emits_open_graph_and_twitter_tags(app, admin_user, db_sessi
     assert 'name="twitter:image" content="https://test.example.com/static/images/og-default.jpg"' in html
 
 
+def test_post_detail_meta_uses_og_companion(app, admin_user, db_session):
+    import os
+
+    from PIL import Image as PilImage
+    from utils.og_image import sync_post_og_image
+
+    with app.app_context():
+        uploads = os.path.join(app.root_path, 'static', 'uploads')
+        os.makedirs(uploads, exist_ok=True)
+        jpg_path = os.path.join(uploads, 'og-meta-test.jpg')
+        PilImage.new('RGB', (900, 600), color=(12, 34, 56)).save(jpg_path, 'JPEG')
+
+        post = Post(
+            title='OG Companion',
+            content='Intro\n\n![hero](/static/uploads/og-meta-test.jpg)',
+            slug='og-companion-meta',
+            user_id=admin_user,
+        )
+        post.publish()
+        db.session.add(post)
+        db.session.commit()
+        sync_post_og_image(post)
+
+    client = app.test_client()
+    response = client.get('/post/og-companion-meta')
+    html = response.data.decode()
+
+    assert response.status_code == 200
+    assert (
+        'property="og:image" content="https://test.example.com/static/uploads/og-meta-test.og.jpg"'
+        in html
+    )
+    assert (
+        'name="twitter:image" content="https://test.example.com/static/uploads/og-meta-test.og.jpg"'
+        in html
+    )
+
+
 def test_blog_listing_has_no_open_graph_tags(app, admin_user, db_session):
     _published_post(app, admin_user)
     client = app.test_client()

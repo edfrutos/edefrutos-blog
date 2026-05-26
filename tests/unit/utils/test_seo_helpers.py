@@ -73,7 +73,7 @@ def test_post_social_image_url_uses_featured_absolute(app, admin_user, db_sessio
     with app.app_context():
         uploads = os.path.join(app.root_path, 'static', 'uploads')
         os.makedirs(uploads, exist_ok=True)
-        demo_path = os.path.join(uploads, 'seo-demo.jpg')
+        demo_path = os.path.join(uploads, 'seo-featured-only.jpg')
         with open(demo_path, 'wb') as handle:
             handle.write(b'x')
 
@@ -83,6 +83,28 @@ def test_post_social_image_url_uses_featured_absolute(app, admin_user, db_sessio
             slug='meta-featured-img',
             user_id=admin_user,
         )
+        post.featured_image_url = 'uploads/seo-featured-only.jpg'
+        url = post_social_image_url(post)
+        assert url == 'https://test.example.com/static/uploads/seo-featured-only.jpg'
+
+
+def test_post_social_image_url_prefers_og_companion(app, admin_user, db_session):
+    import os
+
+    with app.app_context():
+        uploads = os.path.join(app.root_path, 'static', 'uploads')
+        os.makedirs(uploads, exist_ok=True)
+        with open(os.path.join(uploads, 'seo-demo.jpg'), 'wb') as handle:
+            handle.write(b'x')
+        with open(os.path.join(uploads, 'seo-demo.og.jpg'), 'wb') as handle:
+            handle.write(b'y')
+
+        post = Post(
+            title='T',
+            content='Sin imagen',
+            slug='meta-og-companion',
+            user_id=admin_user,
+        )
         post.featured_image_url = 'uploads/seo-demo.jpg'
         url = post_social_image_url(post)
-        assert url == 'https://test.example.com/static/uploads/seo-demo.jpg'
+        assert url == 'https://test.example.com/static/uploads/seo-demo.og.jpg'

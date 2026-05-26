@@ -14,8 +14,8 @@
 
 ### OG Image Generation (PERF)
 
-- [ ] **PERF-02**: Al guardar o actualizar imagen destacada de un post, el pipeline genera companion OG 1200×630 px (ratio estándar social) desde la featured image
-- [ ] **PERF-02b**: Meta `og:image` y `twitter:image` apuntan al asset OG generado cuando existe; si no hay featured image, usan imagen OG por defecto del sitio
+- [x] **PERF-02**: Al guardar o actualizar imagen destacada de un post, el pipeline genera companion OG 1200×630 px (ratio estándar social) desde la featured image
+- [x] **PERF-02b**: Meta `og:image` y `twitter:image` apuntan al asset OG generado cuando existe; si no hay featured image, usan imagen OG por defecto del sitio
 
 ## Future Requirements
 
@@ -43,7 +43,7 @@ Deferred a milestone futuro.
 |-------------|-------|--------|
 | SEO-03 | Phase 24 | Complete |
 | SEO-01, SEO-02 | Phase 25 | Complete |
-| PERF-02, PERF-02b | Phase 26 | Pending |
+| PERF-02, PERF-02b | Phase 26 | Complete |
 
 **Coverage:**
 - v1.7 requirements: 5 total

@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING, Any, cast
 
 from flask import current_app, url_for
 
+from utils.image_helpers import public_url_to_uploads_relative
+from utils.og_image import og_url_for_jpeg
 from utils.url_helpers import absolute_url
 
 if TYPE_CHECKING:
@@ -47,8 +49,15 @@ def default_og_image_url() -> str:
 
 
 def post_social_image_url(post: Post) -> str:
-    """URL absoluta para og:image / twitter:image (featured o default)."""
+    """URL absoluta para og:image / twitter:image (companion OG, featured o default)."""
     img = post.featured_image_url
     if img:
+        if img.startswith(('http://', 'https://')):
+            return img
+        rel = public_url_to_uploads_relative(img)
+        if rel:
+            og_path = og_url_for_jpeg(rel)
+            if og_path:
+                return absolute_url(og_path)
         return absolute_url(img)
     return default_og_image_url()
