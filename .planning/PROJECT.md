@@ -8,11 +8,16 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
-## Current Milestone
+## Current Milestone: v1.7 SEO & OG Images
 
-_Ninguno activo._ Último milestone: **v1.6 Production Scale & Media Evolution** (shipped 2026-05-22).
+**Goal:** Mejorar cómo se ven los posts al compartirlos en redes sociales con meta Open Graph/Twitter y og:image auto-generada desde la imagen destacada.
 
-**Próximo paso:** `/gsd-new-milestone` para definir v1.7.
+**Target features:**
+
+- Meta Open Graph y Twitter Card en páginas de post con URLs absolutas
+- Config `SITE_URL` para crawlers y producción
+- Generación automática de imagen OG 1200×630 desde featured image (PERF-02)
+- Fallback og:image del sitio cuando no hay imagen destacada
 
 ## Current State (post-v1.6)
 
@@ -57,9 +62,14 @@ _Ninguno activo._ Último milestone: **v1.6 Production Scale & Media Evolution**
 - ✓ TEST-11/11b — Benchmarks rutas críticas + baseline intel
 - ✓ PERF-03/03b — AVIF en upload + entrega picture progresiva
 
+### Active (v1.7)
+
+- SEO-01–03 — Meta Open Graph/Twitter + SITE_URL
+- PERF-02/02b — OG image auto-generation desde featured image
+
 ### Deferred (backlog)
 
-- PERF-02 — OG image auto-generation
+- SEO-04–06 — sitemap, robots, meta en home/listado
 
 ## Context
 
@@ -139,5 +149,12 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 
 </details>
 
+<details>
+<summary>v1.7 milestone (active)</summary>
+
+SEO-01–03, PERF-02/02b, fases 24–26. Ver `ROADMAP.md` y `REQUIREMENTS.md`.
+
+</details>
+
 ---
-*Last updated: 2026-05-22 — v1.6 milestone shipped*
+*Last updated: 2026-05-21 — v1.7 milestone started*
