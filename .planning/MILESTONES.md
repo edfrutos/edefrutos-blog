@@ -1,5 +1,30 @@
 # Milestones
 
+## v1.7 SEO & OG Images (Shipped: 2026-05-26)
+
+**Phases:** 3 (24–26) | **Plans:** 3 | **Requirements:** SEO-01/02/03, PERF-02/02b
+
+**Goal:** Mejorar previews en redes sociales con meta Open Graph/Twitter y og:image auto-generada desde la imagen destacada.
+
+**Delivered:** `SITE_URL` + helper `absolute_url`; meta OG/Twitter en detalle de post; pipeline companion `.og.jpg` 1200×630 en upload y guardado admin.
+
+**Key accomplishments:**
+
+- `Config.SITE_URL`, `utils/url_helpers.py`, template global `absolute_url` (Phase 24)
+- `utils/seo_helpers.py`, bloque meta en `post_detail.html`, imagen OG default (Phase 25)
+- `utils/og_image.py`, hooks admin upload/save, meta apunta a `.og.jpg` (Phase 26)
+
+**Stats:** 25 files, ~785 insertions (be3a2be..HEAD, 3 commits)
+
+**Archives:**
+
+- [Roadmap](milestones/v1.7-ROADMAP.md) · [Requirements](milestones/v1.7-REQUIREMENTS.md)
+- Phase artifacts en [milestones/v1.7-phases/](milestones/v1.7-phases/) — 24, 25, 26
+
+**Pre-flight:** No milestone audit file; all phase summaries present; requirements 5/5 complete.
+
+---
+
 ## v1.6 Production Scale & Media Evolution (Shipped: 2026-05-22)
 
 **Phases:** 4 (20–23) | **Plans:** 4 | **Requirements:** INFRA-01/01b, INFRA-02/02b, TEST-11/11b, PERF-03/03b

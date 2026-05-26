@@ -142,10 +142,46 @@
 - Documentar `flask db stamp head` en DEPLOY ahorra incidentes en prod existente
 - Entrega picture progresiva (AVIF first) no rompe URLs JPEG almacenadas
 
+## Milestone: v1.7 — SEO & OG Images
+
+**Shipped:** 2026-05-26  
+**Phases:** 3 | **Plans:** 3
+
+### What Was Built
+
+- `Config.SITE_URL` + `absolute_url()` como template global para URLs absolutas
+- Meta Open Graph y Twitter Card en `post_detail.html` con descripción truncada
+- Pipeline `utils/og_image.py`: companion `.og.jpg` 1200×630 en upload y save admin
+
+### What Worked
+
+- Secuencia SITE_URL → meta tags → OG pipeline respetó dependencias de crawlers
+- Reutilizar `public_url_to_uploads_relative` y patrón companion de WebP/AVIF
+- Fallos OG no bloquean CMS (`og_write_failed`, `og_sync_failed`)
+
+### What Was Inefficient
+
+- `gsd-tools audit-open` y `milestone complete` parcialmente rotos (accomplishments vacíos)
+- Tests SEO sensibles a `.og.jpg` residual en `static/uploads/` — nombres únicos necesarios
+- Artefactos de planificación fase 26 sin commit hasta el cierre del milestone
+
+### Patterns Established
+
+- `og_url_for_jpeg(relative_path)` — lookup companion solo si fichero existe en disco
+- `sync_post_og_image(post)` tras commit en admin new/edit
+- `cast(dict[str, Any], current_app.config)` para Pyright strict en helpers SEO/URL
+
+### Key Lessons
+
+- Meta tags requieren URLs absolutas antes de cualquier og:image
+- Companion OG sigue política “solo uploads nuevos/editados” sin backfill
+- Filtrar `.og.jpg` al contar archivos `.jpg` en tests de upload
+
 ## Cross-Milestone Trends
 
 | Milestone | Phases | Plans | Focus |
 |-----------|--------|-------|-------|
+| v1.7 | 3 | 3 | SITE_URL + OG/Twitter meta + OG image pipeline |
 | v1.6 | 4 | 4 | Migrate + PG + benchmarks + AVIF |
 | v1.5 | 3 | 3 | WebP dual-format + picture delivery |
 | v1.3 | 3 | 7 | Playwright E2E + CI |

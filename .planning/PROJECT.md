@@ -2,34 +2,28 @@
 
 ## What This Is
 
-Blog personal con CMS integrado: entradas en Markdown, panel de administración, autenticación con aprobación de usuarios, exportación WordPress, listado con imágenes destacadas, formulario de contacto con CSRF y envío de correo vía Gmail. Imágenes optimizadas en JPEG+WebP+AVIF con entrega progresiva vía `<picture>`. Schema versionado con Alembic; PostgreSQL validado en CI. La calidad se valida con pytest (unit + integración), Pyright strict, Playwright E2E y jobs CI opt-in (PostgreSQL, benchmarks).
+Blog personal con CMS integrado: entradas en Markdown, panel de administración, autenticación con aprobación de usuarios, exportación WordPress, listado con imágenes destacadas, formulario de contacto con CSRF y envío de correo vía Gmail. Imágenes optimizadas en JPEG+WebP+AVIF con entrega progresiva vía `<picture>`. Meta Open Graph y Twitter Card en posts con og:image 1200×630 auto-generada. Schema versionado con Alembic; PostgreSQL validado en CI. La calidad se valida con pytest (unit + integración), Pyright strict, Playwright E2E y jobs CI opt-in (PostgreSQL, benchmarks).
 
 ## Core Value
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
-## Current Milestone: v1.7 SEO & OG Images
-
-**Goal:** Mejorar cómo se ven los posts al compartirlos en redes sociales con meta Open Graph/Twitter y og:image auto-generada desde la imagen destacada.
-
-**Target features:**
-
-- Meta Open Graph y Twitter Card en páginas de post con URLs absolutas
-- Config `SITE_URL` para crawlers y producción
-- Generación automática de imagen OG 1200×630 desde featured image (PERF-02)
-- Fallback og:image del sitio cuando no hay imagen destacada
-
-## Current State (post-v1.6)
+## Current State (post-v1.7)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
-- **Tests:** 94 pytest unit + integration + 4 E2E Chromium; markers opt-in `e2e`, `postgresql`, `benchmark`
+- **Tests:** 87 pytest unit (default); markers opt-in `e2e`, `postgresql`, `benchmark`
 - **CI:** Cinco workflows en paralelo — `tests.yml`, `type-check.yml`, `e2e.yml`, `postgresql.yml`, `benchmarks.yml`
 - **DB:** Alembic baseline `f20baseline001`; `_init_database()` usa `upgrade()` en dev/prod; SQLite default en tests
 - **PostgreSQL:** Integración opt-in vía `TEST_DATABASE_URL`; DEPLOY apéndices PG + migración SQLite→PG
 - **Observabilidad:** structlog JSON en prod, Sentry opt-in, Redis rate limit opt-in
 - **Seguridad:** Login `next=` validado (`utils/url_safe.py`)
-- **Imágenes:** Upload triple JPEG+WebP+AVIF (degradable); entrega `<picture>` AVIF→WebP→JPEG en listado y Markdown
+- **Imágenes:** Upload triple JPEG+WebP+AVIF; companion `.og.jpg` 1200×630 en upload/save; entrega `<picture>` AVIF→WebP→JPEG
+- **SEO social:** `SITE_URL`, meta OG/Twitter en `post_detail.html`, `og:image` vía companion o default del sitio
 - **Benchmarks:** Baseline en `.planning/intel/WEBP-ROUTE-BENCHMARKS.md`
+
+## Next Milestone Goals
+
+Sin milestone activo. Candidatos en backlog: SEO-04–06 (sitemap, robots, meta en home/listado). Definir scope con `/gsd-new-milestone`.
 
 ## Requirements
 
@@ -62,10 +56,10 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - ✓ TEST-11/11b — Benchmarks rutas críticas + baseline intel
 - ✓ PERF-03/03b — AVIF en upload + entrega picture progresiva
 
-### Active (v1.7)
+### Validated (v1.7)
 
-- SEO-01–03 — Meta Open Graph/Twitter + SITE_URL
-- PERF-02/02b — OG image auto-generation desde featured image
+- ✓ SEO-01/02/03 — Meta Open Graph/Twitter + SITE_URL absoluto
+- ✓ PERF-02/02b — Companion OG 1200×630 + meta apunta al asset generado
 
 ### Deferred (backlog)
 
@@ -77,7 +71,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 **Testing:** `pytest.ini` excluye `e2e`, `postgresql`, `benchmark` por defecto.
 
-**Planning:** Milestones v1.0–v1.6 en `.planning/milestones/`.
+**Planning:** Milestones v1.0–v1.7 en `.planning/milestones/`.
 
 ## Constraints
 
@@ -95,10 +89,20 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 | PG/benchmarks opt-in CI (v1.6) | No ralentizar gate default | ✓ Good |
 | AVIF degradable (v1.6) | Entornos sin libavif siguen funcionando | ✓ Good |
 | Pillow triple-output (v1.6) | Reutilizar pipeline v1.5 | ✓ Good |
+| SITE_URL antes de meta tags (v1.7) | Crawlers exigen URLs absolutas | ✓ Good |
+| OG companion sin backfill (v1.7) | Política v1.5/v1.6 para uploads | ✓ Good |
+| Fallo OG no bloquea CMS (v1.7) | Resiliencia en upload/save admin | ✓ Good |
 
 ## Evolution
 
 **Tras cada milestone:** revisar Core Value, Validated/Deferred, y estado en intel.
+
+<details>
+<summary>v1.7 milestone (archived)</summary>
+
+SEO-01–03, PERF-02/02b, fases 24–26. Ver `milestones/v1.7-ROADMAP.md` y `v1.7-phases/`.
+
+</details>
 
 <details>
 <summary>v1.6 milestone (archived)</summary>
@@ -149,12 +153,5 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 
 </details>
 
-<details>
-<summary>v1.7 milestone (active)</summary>
-
-SEO-01–03, PERF-02/02b, fases 24–26. Ver `ROADMAP.md` y `REQUIREMENTS.md`.
-
-</details>
-
 ---
-*Last updated: 2026-05-21 — v1.7 milestone started*
+*Last updated: 2026-05-26 after v1.7 milestone*
