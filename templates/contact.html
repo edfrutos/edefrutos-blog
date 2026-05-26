@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Contacto{% endblock %}
 
+{% block canonical %}
+<link rel="canonical" href="{{ absolute_url(url_for('main.contact')) }}">
+{% endblock %}
+
 {% block content %}
 <div class="card">
     <h1 style="font-size: 28px; font-weight: 600; color: var(--dark); margin-bottom: 8px;">Contacto</h1>

@@ -7,6 +7,7 @@ from forms.contact import ContactForm
 from models.post import Post
 from utils.mail import enqueue_contact_email_to_admin
 from utils.rate_limit import rate_limited
+from utils.robots import render_robots_txt
 from utils.sitemap import collect_sitemap_urls, render_sitemap_xml
 
 main_bp = Blueprint('main', __name__)
@@ -86,3 +87,10 @@ def sitemap() -> ResponseReturnValue:
     """Sitemap XML para crawlers."""
     body = render_sitemap_xml(collect_sitemap_urls())
     return Response(body, mimetype='application/xml')
+
+
+@main_bp.route('/robots.txt')
+def robots() -> ResponseReturnValue:
+    """Directivas robots.txt para crawlers."""
+    body = render_robots_txt()
+    return Response(body, mimetype='text/plain')

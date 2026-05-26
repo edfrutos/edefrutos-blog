@@ -28,6 +28,7 @@
     "utils/url_helpers.py",
     "utils/seo_helpers.py",
     "utils/sitemap.py",
+    "utils/robots.py",
     "utils/og_image.py",
     "utils/markdown_helpers.py",
     "utils/mail.py",

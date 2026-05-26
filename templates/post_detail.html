@@ -2,6 +2,10 @@
 
 {% block title %}{{ post.title }}{% endblock %}
 
+{% block canonical %}
+<link rel="canonical" href="{{ absolute_url(url_for('main.post_detail', slug=post.slug)) }}">
+{% endblock %}
+
 {% block meta %}
 {% set meta_description = post_meta_description(post) %}
 {% set social_image = post_social_image_url(post) %}

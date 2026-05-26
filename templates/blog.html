@@ -4,6 +4,10 @@
 
 {% block title %}Blog{% endblock %}
 
+{% block canonical %}
+<link rel="canonical" href="{{ absolute_url(url_for('main.blog')) }}">
+{% endblock %}
+
 {% block content %}
 
 <div class="flex items-center justify-between mb-2">
