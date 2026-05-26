@@ -1,48 +1,70 @@
 import os
 from datetime import timedelta
 
+
 class Config:
     """Configuración base"""
-    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
+    SECRET_KEY = (
+        os.environ.get('SECRET_KEY')
+        or 'dev-secret-key-change-in-production'
+    )
     _db_url = os.environ.get('DATABASE_URL') or 'sqlite:///app.db'
-    # SQLAlchemy moderno requiere postgresql:// en lugar del antiguo postgres://
-    SQLALCHEMY_DATABASE_URI = _db_url.replace('postgres://', 'postgresql://', 1)
+    # SQLAlchemy moderno: postgresql:// en lugar del antiguo postgres://
+    SQLALCHEMY_DATABASE_URI = _db_url.replace(
+        'postgres://', 'postgresql://', 1
+    )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    
+
     # JWT Configuration
     JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY') or 'jwt-secret-string'
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
-    
+
     # Flask-Mail — Gmail con App Password
     MAIL_SERVER = os.environ.get('MAIL_SERVER', 'smtp.gmail.com')
     MAIL_PORT = int(os.environ.get('MAIL_PORT') or 587)
-    MAIL_USE_TLS = os.environ.get('MAIL_USE_TLS', 'true').lower() in ['true', 'on', '1']
+    MAIL_USE_TLS = os.environ.get(
+        'MAIL_USE_TLS', 'true'
+    ).lower() in ['true', 'on', '1']
     MAIL_USE_SSL = False
     MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
     _mail_password = os.environ.get('MAIL_PASSWORD')
-    MAIL_PASSWORD = _mail_password.replace(' ', '') if _mail_password else None
-    MAIL_DEFAULT_SENDER = os.environ.get('MAIL_DEFAULT_SENDER') or os.environ.get('MAIL_USERNAME')
+    MAIL_PASSWORD = (
+        _mail_password.replace(' ', '') if _mail_password else None
+    )
+    MAIL_DEFAULT_SENDER = (
+        os.environ.get('MAIL_DEFAULT_SENDER')
+        or os.environ.get('MAIL_USERNAME')
+    )
     MAIL_MAX_EMAILS = None
     MAIL_ASCII_ATTACHMENTS = False
-    
+
     # Application settings
     APP_NAME = 'edefrutos-blog'
     APP_VERSION = '2.0.0'
+    ASSET_VERSION = os.environ.get('ASSET_VERSION', '2')
     DEFAULT_PORT = 5003
-    
+
     # Pagination
     POSTS_PER_PAGE = 10
-    
+
     # Upload settings
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max file size
-    UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'static', 'uploads')
+    UPLOAD_FOLDER = os.path.join(
+        os.path.dirname(os.path.dirname(__file__)),
+        'static',
+        'uploads',
+    )
     UPLOAD_MAX_IMAGE_SIZE = 5 * 1024 * 1024  # 5MB por imagen
-    # Objetivo de peso tras optimización Pillow (REQ IMG-04: imágenes <200KB)
+    # Objetivo de peso tras optimización Pillow (REQ IMG-04: <200KB)
     UPLOAD_OPTIMIZED_MAX_BYTES = 200_000
     ALLOWED_IMAGE_EXTENSIONS = {'jpg', 'jpeg', 'png', 'gif', 'webp'}
 
-    # Destinatario del formulario de contacto público (por defecto: misma cuenta SMTP)
-    ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL') or os.environ.get('MAIL_USERNAME')
+    # Destinatario del formulario de contacto (por defecto: cuenta SMTP)
+    ADMIN_EMAIL = (
+        os.environ.get('ADMIN_EMAIL')
+        or os.environ.get('MAIL_USERNAME')
+    )
+
 
 class DevelopmentConfig(Config):
     """Configuración de desarrollo"""
@@ -51,16 +73,18 @@ class DevelopmentConfig(Config):
     LOG_LEVEL = 'DEBUG'
     WTF_CSRF_SSL_STRICT = False
 
+
 class ProductionConfig(Config):
     """Configuración de producción"""
     DEBUG = False
     TESTING = False
     LOG_LEVEL = 'INFO'
-    
+
     # Seguridad adicional para producción
     SESSION_COOKIE_SECURE = True
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = 'Lax'
+
 
 class TestingConfig(Config):
     """Configuración para tests"""
@@ -69,6 +93,7 @@ class TestingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
     WTF_CSRF_ENABLED = False
     ADMIN_EMAIL = 'contact-admin@localhost'
+
 
 config_by_name = {
     'development': DevelopmentConfig,

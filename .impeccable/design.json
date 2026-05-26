@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-05-26T18:30:00.000Z",
+  "title": "Design System: EdeFrutos Blog",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Steel Blue",
+        "canonical": "oklch(38% 0.06 250)",
+        "tonalRamp": [
+          "oklch(22% 0.08 277)",
+          "oklch(32% 0.10 277)",
+          "oklch(42% 0.12 277)",
+          "oklch(52% 0.14 277)",
+          "oklch(62% 0.16 277)",
+          "oklch(72% 0.14 277)",
+          "oklch(82% 0.10 277)",
+          "oklch(92% 0.06 277)"
+        ]
+      },
+      "page-bg": {
+        "role": "neutral",
+        "displayName": "Page Mist",
+        "canonical": "oklch(98% 0.005 250)",
+        "tonalRamp": [
+          "oklch(18% 0.01 250)",
+          "oklch(28% 0.008 250)",
+          "oklch(38% 0.007 250)",
+          "oklch(48% 0.006 250)",
+          "oklch(58% 0.005 250)",
+          "oklch(68% 0.005 250)",
+          "oklch(78% 0.005 250)",
+          "oklch(98% 0.005 250)"
+        ]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Ink Body",
+        "canonical": "oklch(37% 0.02 257)",
+        "tonalRamp": [
+          "oklch(15% 0.02 257)",
+          "oklch(22% 0.02 257)",
+          "oklch(30% 0.02 257)",
+          "oklch(37% 0.02 257)",
+          "oklch(45% 0.02 257)",
+          "oklch(55% 0.015 257)",
+          "oklch(65% 0.01 257)",
+          "oklch(92% 0.005 257)"
+        ]
+      },
+      "nav-bg": {
+        "role": "neutral",
+        "displayName": "Nav Slate",
+        "canonical": "oklch(22% 0.02 250)",
+        "tonalRamp": [
+          "oklch(15% 0.06 260)",
+          "oklch(22% 0.07 260)",
+          "oklch(28% 0.075 260)",
+          "oklch(35% 0.08 260)",
+          "oklch(42% 0.08 260)",
+          "oklch(52% 0.07 260)",
+          "oklch(62% 0.06 260)",
+          "oklch(75% 0.04 260)"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Confirm Green",
+        "canonical": "oklch(65% 0.15 160)",
+        "tonalRamp": [
+          "oklch(22% 0.08 160)",
+          "oklch(32% 0.10 160)",
+          "oklch(42% 0.12 160)",
+          "oklch(52% 0.14 160)",
+          "oklch(65% 0.15 160)",
+          "oklch(75% 0.12 160)",
+          "oklch(85% 0.08 160)",
+          "oklch(93% 0.04 160)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "H1 en detalle de post y títulos de página principales."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Párrafos, formularios y contenido Markdown."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Labels de formulario, nav links, metadatos."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-rest",
+        "value": "0 2px 12px rgba(0,0,0,0.07)",
+        "purpose": "Contenedores card en reposo."
+      },
+      {
+        "name": "card-hover",
+        "value": "0 4px 20px rgba(0,0,0,0.1)",
+        "purpose": "Elevación al hover en cards interactivas."
+      },
+      {
+        "name": "nav-sticky",
+        "value": "0 2px 10px rgba(0,0,0,0.2)",
+        "purpose": "Anclaje visual de la barra de navegación."
+      },
+      {
+        "name": "dropdown",
+        "value": "0 8px 24px rgba(0,0,0,0.15)",
+        "purpose": "Menú desplegable de perfil."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px rgba(102,126,234,0.15)",
+        "purpose": "Estado focus en inputs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Transiciones de estado por defecto (0.2s en CSS actual)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal en formularios y admin.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Guardar</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 10px 22px; min-height: 44px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.9em; font-weight: 500; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif; background: #2f4f6f; color: #ffffff; transition: background-color 0.2s, opacity 0.2s, transform 0.2s; } .ds-btn-primary:hover { background: #243d57; opacity: 0.92; transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 2px solid #2f4f6f; outline-offset: 2px; } .ds-btn-primary:active { transform: translateY(0); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Acción secundaria; enlaces de navegación en cards.",
+      "html": "<a class=\"ds-btn-outline\" href=\"#\">Leer</a>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 8px; border: 1px solid #667eea; cursor: pointer; font-size: 0.82em; font-weight: 500; font-family: Inter, Segoe UI, sans-serif; background: transparent; color: #667eea; text-decoration: none; transition: opacity 0.2s, transform 0.2s; } .ds-btn-outline:hover { opacity: 0.88; transform: translateY(-1px); } .ds-btn-outline:focus-visible { outline: 2px solid #667eea; outline-offset: 2px; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Contenedor principal de contenido y posts.",
+      "html": "<div class=\"ds-card\"><h2 class=\"ds-card-title\">Título del post</h2><p class=\"ds-card-body\">Resumen breve del contenido.</p></div>",
+      "css": ".ds-card { background: #ffffff; border-radius: 12px; padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); border: 1px solid #e5e7eb; transition: box-shadow 0.2s; font-family: Inter, Segoe UI, sans-serif; color: #374151; } .ds-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.1); } .ds-card-title { font-size: 1.3em; font-weight: 600; color: #1f2937; margin: 0 0 8px; } .ds-card-body { font-size: 1em; line-height: 1.7; color: #6b7280; margin: 0; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-text",
+      "description": "Campo de texto estándar en auth y admin.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"title\">Título</label><input class=\"ds-input\" id=\"title\" type=\"text\" placeholder=\"\"></div>",
+      "css": ".ds-field { margin-bottom: 20px; font-family: Inter, Segoe UI, sans-serif; } .ds-label { display: block; font-weight: 500; margin-bottom: 6px; color: #1f2937; font-size: 0.9em; } .ds-input { width: 100%; padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 0.95em; font-family: inherit; color: #374151; background: #ffffff; transition: border-color 0.2s, box-shadow 0.2s; box-sizing: border-box; } .ds-input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.15); }"
+    },
+    {
+      "name": "Badge Info",
+      "kind": "chip",
+      "refersTo": "badge-info",
+      "description": "Etiquetas de post (tags) y estados informativos.",
+      "html": "<span class=\"ds-badge-info\">python</span>",
+      "css": ".ds-badge-info { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.78em; font-weight: 600; font-family: Inter, Segoe UI, sans-serif; background: #dbeafe; color: #1e40af; }"
+    },
+    {
+      "name": "Flash Success",
+      "kind": "custom",
+      "refersTo": "flash-success",
+      "description": "Mensaje flash de éxito (deuda: border-left a migrar).",
+      "html": "<div class=\"ds-flash-success\">Cambios guardados correctamente.</div>",
+      "css": ".ds-flash-success { padding: 12px 18px; border-radius: 8px; font-size: 0.95em; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif; background: #e6f4ef; color: #065f46; border: 1px solid #9fd4c0; }"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-primary",
+      "description": "Barra sticky superior (gradiente legacy documentado).",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-brand\" href=\"#\">EdeFrutos Blog</a><a class=\"ds-nav-link\" href=\"#\">Inicio</a><a class=\"ds-nav-link ds-nav-link-active\" href=\"#\">Contacto</a></nav>",
+      "css": ".ds-nav { background: #1a2332; color: white; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; min-height: 60px; box-shadow: 0 1px 0 rgba(0,0,0,0.12); font-family: -apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif; } .ds-nav-brand { font-size: 1.2em; font-weight: 700; text-decoration: none; color: white; letter-spacing: -0.02em; min-height: 44px; display: inline-flex; align-items: center; } .ds-nav-brand:focus-visible { outline: 2px solid white; outline-offset: 2px; } .ds-nav-link { color: rgba(255,255,255,0.9); text-decoration: none; padding: 10px 14px; border-radius: 8px; font-size: 0.9em; min-height: 44px; display: inline-flex; align-items: center; transition: background-color 0.2s; } .ds-nav-link:hover, .ds-nav-link-active { background: rgba(255,255,255,0.12); color: white; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Clear Workshop",
+    "overview": "Un taller de escritura técnica: herramientas visibles pero ordenadas, superficies claras, tipografía legible durante horas de lectura o edición. El blog público prioriza el Markdown; el admin prioriza densidad útil. Nada compite con el contenido.\n\nEste documento captura el estado actual del CSS inline en templates/base.html. Varios patrones (gradiente en nav, acento púrpura, flash con franja lateral) entran en conflicto con PRODUCT.md y están marcados para corrección en iteraciones Impeccable futuras.",
+    "keyCharacteristics": [
+      "Tema claro por defecto; fondo page #f8fafc, superficies blancas",
+      "Una columna de contenido (max-width 900px) centrada",
+      "Inter como familia única (display y body)",
+      "Cards con sombra suave y borde #e5e7eb",
+      "Estados semánticos: success, warning, error, info",
+      "Responsive breakpoint principal: 640px"
+    ],
+    "rules": [
+      {
+        "name": "The Restrained Accent Rule",
+        "body": "El acento primario no debe dominar más del 10% de cualquier pantalla de lectura. En admin, puede aparecer en CTAs y focus states, no como fondo de secciones enteras.",
+        "section": "colors"
+      },
+      {
+        "name": "The Legacy Gradient Rule",
+        "body": "El gradiente #1e3c72 → #2a5298 en nav es deuda visual (anti-referencia SaaS). Nuevas pantallas no deben añadir gradientes decorativos similares.",
+        "section": "colors"
+      },
+      {
+        "name": "The Content Line Rule",
+        "body": "Cuerpo de post y artículos: line-height ≥ 1.7; no comprimir por densidad en superficies de lectura.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Superficies en reposo son planas con borde hairline. Sombras indican interactividad (card hover) o anclaje (nav), no decoración.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do mantener max-width: 900px en lectura y formularios principales para línea cómoda.",
+      "Do usar tokens semánticos (success, warning, error, info) para estados, no colores ad hoc.",
+      "Do respetar prefers-reduced-motion en futuras animaciones.",
+      "Do priorizar contraste AA en texto body sobre fondos claros.",
+      "Do tratar el blog público con ritmo editorial (espaciado generoso en .post-content)."
+    ],
+    "donts": [
+      "Don't usar gradientes púrpura/azul decorativos en nuevas superficies (anti-referencia SaaS genérico de PRODUCT.md).",
+      "Don't usar border-left mayor a 1px como acento de color en cards, alertas o list items (flash actual es deuda).",
+      "Don't repetir grids de cards idénticas icono+título+texto sin variación.",
+      "Don't añadir glassmorphism, hero metrics ni sensación AI slop o dashboard de startup.",
+      "Don't usar modal como primera solución.",
+      "Don't animar propiedades de layout (margin, width, flex) en nuevas interacciones."
+    ]
+  }
+}

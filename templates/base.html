@@ -4,468 +4,77 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}EdeFrutos Blog{% endblock %}</title>
-    <style>
-        :root {
-            --primary: #667eea;
-            --secondary: #764ba2;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --error: #ef4444;
-            --info: #3b82f6;
-            --dark: #1f2937;
-            --light: #f8fafc;
-            --border: #e5e7eb;
-            --text: #374151;
-            --text-light: #6b7280;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--light);
-            color: var(--text);
-            line-height: 1.7;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* ── Navbar ── */
-        nav {
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-            color: white;
-            padding: 0 40px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 60px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        nav .brand {
-            font-size: 1.3em;
-            font-weight: 700;
-            text-decoration: none;
-            color: white;
-            letter-spacing: -0.5px;
-        }
-
-        nav .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            list-style: none;
-        }
-
-        nav .nav-links a {
-            color: rgba(255,255,255,0.85);
-            text-decoration: none;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.9em;
-            transition: all 0.2s;
-        }
-
-        nav .nav-links a:hover,
-        nav .nav-links a.active {
-            background: rgba(255,255,255,0.15);
-            color: white;
-        }
-
-        nav .nav-links .btn-nav {
-            background: rgba(255,255,255,0.2);
-            border: 1px solid rgba(255,255,255,0.3);
-        }
-
-        nav .nav-links .btn-nav:hover {
-            background: rgba(255,255,255,0.3);
-        }
-
-        /* ── Flash messages ── */
-        .flash-container {
-            max-width: 900px;
-            margin: 20px auto 0;
-            padding: 0 20px;
-            width: 100%;
-        }
-
-        .flash {
-            padding: 12px 18px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            font-size: 0.95em;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .flash.success { background: #d1fae5; color: #065f46; border-left: 4px solid var(--success); }
-        .flash.error   { background: #fee2e2; color: #991b1b; border-left: 4px solid var(--error); }
-        .flash.warning { background: #fef3c7; color: #92400e; border-left: 4px solid var(--warning); }
-        .flash.info    { background: #dbeafe; color: #1e40af; border-left: 4px solid var(--info); }
-
-        /* ── Layout principal ── */
-        .page-wrapper {
-            max-width: 900px;
-            margin: 30px auto;
-            padding: 0 20px;
-            width: 100%;
-            flex: 1;
-        }
-
-        /* ── Cards ── */
-        .card {
-            background: white;
-            border-radius: 12px;
-            padding: 28px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
-            border: 1px solid var(--border);
-            transition: box-shadow 0.2s;
-        }
-
-        .card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
-
-        /* ── Botones ── */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 10px 22px;
-            border-radius: 8px;
-            border: none;
-            cursor: pointer;
-            font-size: 0.9em;
-            font-weight: 500;
-            text-decoration: none;
-            transition: all 0.2s;
-        }
-
-        .btn-primary  { background: var(--primary); color: white; }
-        .btn-success  { background: var(--success); color: white; }
-        .btn-warning  { background: var(--warning); color: white; }
-        .btn-danger   { background: var(--error);   color: white; }
-        .btn-outline  { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
-        .btn-sm       { padding: 6px 14px; font-size: 0.82em; }
-
-        .btn:hover { opacity: 0.88; transform: translateY(-1px); }
-        .btn:active { transform: translateY(0); }
-
-        /* ── Formularios ── */
-        .form-group { margin-bottom: 20px; }
-
-        label {
-            display: block;
-            font-weight: 500;
-            margin-bottom: 6px;
-            color: var(--dark);
-            font-size: 0.9em;
-        }
-
-        input[type="text"],
-        input[type="email"],
-        input[type="password"],
-        textarea,
-        select {
-            width: 100%;
-            padding: 10px 14px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.95em;
-            font-family: inherit;
-            color: var(--text);
-            transition: border-color 0.2s, box-shadow 0.2s;
-            background: white;
-        }
-
-        input:focus, textarea:focus, select:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
-        }
-
-        textarea { resize: vertical; min-height: 120px; }
-
-        /* ── Tabla admin ── */
-        table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
-        th { background: var(--light); padding: 12px 16px; text-align: left; font-weight: 600; color: var(--dark); border-bottom: 2px solid var(--border); }
-        td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-        tr:last-child td { border-bottom: none; }
-        tr:hover td { background: #fafafa; }
-
-        /* ── Badge ── */
-        .badge {
-            display: inline-block;
-            padding: 3px 10px;
-            border-radius: 20px;
-            font-size: 0.78em;
-            font-weight: 600;
-        }
-
-        .badge-success { background: #d1fae5; color: #065f46; }
-        .badge-warning { background: #fef3c7; color: #92400e; }
-        .badge-info    { background: #dbeafe; color: #1e40af; }
-
-        /* ── Post content ── */
-        .post-content { line-height: 1.8; }
-        .post-content h1, .post-content h2, .post-content h3 { margin: 1.4em 0 0.6em; color: var(--dark); }
-        .post-content ul, .post-content ol { margin: 0.8em 0 0.8em 1.5em; }
-        .post-content li { margin-bottom: 0.3em; }
-        .post-content code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
-        .post-content pre { background: #1f2937; color: #f3f4f6; padding: 16px; border-radius: 8px; overflow-x: auto; margin: 1em 0; }
-        .post-content pre code { background: none; padding: 0; }
-        .post-content blockquote { border-left: 4px solid var(--primary); padding-left: 16px; color: var(--text-light); margin: 1em 0; }
-
-        /* ── Imágenes en posts (maquetación con attr_list) ── */
-        /* attr_list genera: <p><img class="center" ...></p>
-           El CSS apunta tanto al img como al <p> contenedor */
-        .post-content img {
-            max-width: 100%;
-            height: auto;
-            border-radius: 6px;
-            display: block;
-            margin: 1em auto;
-        }
-        /* Flotar izquierda */
-        .post-content img.left {
-            float: left;
-            margin: 0.4em 1.5em 1em 0;
-            max-width: 45%;
-        }
-        .post-content p:has(img.left) {
-            overflow: hidden; /* clearfix */
-        }
-        /* Flotar derecha */
-        .post-content img.right {
-            float: right;
-            margin: 0.4em 0 1em 1.5em;
-            max-width: 45%;
-        }
-        .post-content p:has(img.right) {
-            overflow: hidden; /* clearfix */
-        }
-        /* Centrada */
-        .post-content img.center {
-            display: block;
-            margin: 1em auto;
-            max-width: 80%;
-        }
-        .post-content p:has(img.center) {
-            text-align: center;
-        }
-        /* Ancho completo */
-        .post-content img.full {
-            width: 100%;
-            max-width: 100%;
-            margin: 1em 0;
-            border-radius: 8px;
-        }
-        /* Párrafos normales (sin imagen flotante) */
-        .post-content p { margin-bottom: 1em; }
-
-        /* ── Paginación ── */
-        .pagination { display: flex; gap: 8px; justify-content: center; margin-top: 30px; }
-        .pagination a, .pagination span {
-            padding: 8px 14px;
-            border-radius: 8px;
-            border: 1px solid var(--border);
-            text-decoration: none;
-            color: var(--text);
-            font-size: 0.9em;
-            transition: all 0.2s;
-        }
-        .pagination a:hover { background: var(--primary); color: white; border-color: var(--primary); }
-        .pagination .current { background: var(--primary); color: white; border-color: var(--primary); }
-
-        /* ── Footer ── */
-        footer {
-            text-align: center;
-            padding: 24px;
-            color: var(--text-light);
-            font-size: 0.85em;
-            border-top: 1px solid var(--border);
-            margin-top: 40px;
-        }
-
-        /* ── Utilidades ── */
-        .text-center  { text-align: center; }
-        .text-muted   { color: var(--text-light); }
-        .text-success { color: var(--success); }
-        .text-error {
-            display: block;
-            color: var(--error);
-            font-size: 14px;
-            margin-top: 4px;
-        }
-        .mt-1 { margin-top: 8px; }
-        .mt-2 { margin-top: 16px; }
-        .mt-3 { margin-top: 24px; }
-        .mb-2 { margin-bottom: 16px; }
-        .gap-2 { gap: 8px; }
-        .flex { display: flex; }
-        .flex-wrap { flex-wrap: wrap; }
-        .items-center { align-items: center; }
-        .justify-between { justify-content: space-between; }
-
-        /* ── Post card (listado blog) ── */
-        .post-card-content {
-            display: flex;
-            gap: 32px;
-            align-items: flex-start;
-        }
-        .post-featured-image {
-            flex: 0 0 40%;
-            max-width: 40%;
-            max-height: 300px;
-            width: 100%;
-            object-fit: cover;
-            border-radius: 8px;
-            background: #f3f4f6;
-        }
-        .post-card-text {
-            flex: 1;
-            min-width: 0;
-        }
-        .post-card-placeholder {
-            flex: 0 0 40%;
-            max-width: 40%;
-            aspect-ratio: 16 / 9;
-            max-height: 300px;
-            background: #f3f4f6;
-            border: 1px dashed var(--border);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-light);
-            font-size: 14px;
-        }
-
-        /* ── Responsive ── */
-        @media (max-width: 640px) {
-            nav { padding: 0 16px; }
-            nav .brand { font-size: 1.1em; }
-            .page-wrapper { padding: 0 12px; margin-top: 20px; }
-            .card { padding: 18px; }
-            .post-card-content {
-                flex-direction: column;
-            }
-            .post-featured-image,
-            .post-card-placeholder {
-                width: 100%;
-                max-width: 100%;
-                max-height: 200px;
-                flex: 0 0 auto;
-            }
-        }
-
-        /* ── Modal (compatibilidad) ── */
-        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
-        .modal.show { display: flex; align-items: center; justify-content: center; }
-        .modal-content { background: white; border-radius: 12px; padding: 28px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-        .close { background: none; border: none; font-size: 1.5em; cursor: pointer; color: var(--text-light); }
-        .close:hover { color: var(--error); }
-
-        pre { background: #1f2937; color: #f3f4f6; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 0.88em; }
-        code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
-
-        /* ── Avatar + menú de perfil ── */
-        .profile-menu { position: relative; }
-        .profile-avatar {
-            width: 34px; height: 34px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.25);
-            border: 2px solid rgba(255,255,255,0.5);
-            color: white;
-            font-weight: 700;
-            font-size: 0.9em;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-decoration: none;
-            user-select: none;
-        }
-        .profile-avatar:hover { background: rgba(255,255,255,0.35); border-color: white; }
-        .profile-dropdown {
-            display: none;
-            position: absolute;
-            right: 0; top: calc(100% + 10px);
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-            border: 1px solid var(--border);
-            min-width: 200px;
-            z-index: 200;
-            overflow: hidden;
-        }
-        .profile-dropdown.open { display: block; }
-        .profile-dropdown-header {
-            padding: 14px 16px 10px;
-            border-bottom: 1px solid var(--border);
-            background: #f8fafc;
-        }
-        .profile-dropdown-header strong { display: block; color: var(--dark); font-size: 0.95em; }
-        .profile-dropdown-header span { color: var(--text-light); font-size: 0.8em; }
-        .profile-dropdown a {
-            display: block;
-            padding: 10px 16px;
-            color: var(--text);
-            text-decoration: none;
-            font-size: 0.9em;
-            transition: background 0.15s;
-        }
-        .profile-dropdown a:hover { background: #f0f4ff; color: var(--primary); }
-        .profile-dropdown a.danger:hover { background: #fff0f0; color: var(--error); }
-        .profile-dropdown hr { border: none; border-top: 1px solid var(--border); margin: 0; }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=config.ASSET_VERSION) }}">
 </head>
 <body>
 
-<nav>
-    <a href="{{ url_for('main.blog') }}" class="brand">✍️ EdeFrutos Blog</a>
-    <ul class="nav-links">
-        <li><a href="{{ url_for('main.blog') }}">Inicio</a></li>
-        <li><a href="{{ url_for('main.contact') }}" {% if request.endpoint == 'main.contact' %}class="active"{% endif %}>Contacto</a></li>
+<a class="skip-link" href="#main-content">Saltar al contenido</a>
+
+<nav aria-label="Principal">
+    <a href="{{ url_for('main.blog') }}" class="brand"><span aria-hidden="true">✍️ </span>EdeFrutos Blog</a>
+    <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu">Menú</button>
+    <ul class="nav-links" id="navMenu">
+        <li>
+            <a href="{{ url_for('main.blog') }}"
+               {% if request.endpoint in ['main.blog', 'main.index', 'main.post_detail'] %}class="active" aria-current="page"{% endif %}>Inicio</a>
+        </li>
+        <li>
+            <a href="{{ url_for('main.contact') }}"
+               {% if request.endpoint == 'main.contact' %}class="active" aria-current="page"{% endif %}>Contacto</a>
+        </li>
         {% if current_user.is_authenticated %}
             {% if current_user.is_admin %}
-            <li><a href="{{ url_for('admin.dashboard') }}">Posts</a></li>
-            <li><a href="{{ url_for('admin.export') }}">Exportar</a></li>
             <li>
-                <a href="{{ url_for('admin.users') }}">
+                <a href="{{ url_for('admin.dashboard') }}"
+                   {% if request.endpoint in ['admin.dashboard', 'admin.post_new', 'admin.post_edit'] %}class="active" aria-current="page"{% endif %}>Posts</a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin.export') }}"
+                   {% if request.endpoint in ['admin.export', 'admin.export_download'] %}class="active" aria-current="page"{% endif %}>Exportar</a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin.users') }}"
+                   {% if request.endpoint in ['admin.users', 'admin.user_edit'] %}class="active" aria-current="page"{% endif %}>
                     Usuarios
                     {%- if pending_users_count is defined and pending_users_count > 0 %}
-                    <span style="background:#ef4444;color:white;border-radius:10px;padding:1px 7px;font-size:0.75em;margin-left:4px;">{{ pending_users_count }}</span>
+                    <span class="nav-badge" aria-label="{{ pending_users_count }} usuario{{ 's' if pending_users_count != 1 else '' }} pendiente{{ 's' if pending_users_count != 1 else '' }} de aprobación">{{ pending_users_count }}</span>
                     {%- endif %}
                 </a>
             </li>
             {% endif %}
             <li class="profile-menu">
-                <div class="profile-avatar" id="profileBtn" title="{{ current_user.full_name }}"
-                     style="{{ 'padding:0;overflow:hidden;border:2px solid rgba(255,255,255,0.6);' if current_user.avatar_url }}">
+                <button type="button"
+                        class="profile-avatar{% if current_user.avatar_url %} has-image{% endif %}"
+                        id="profileBtn"
+                        aria-expanded="false"
+                        aria-haspopup="true"
+                        aria-controls="profileDropdown"
+                        aria-label="Menú de cuenta: {{ current_user.full_name }}">
                     {% if current_user.avatar_url %}
-                    <img src="{{ current_user.avatar_url }}" alt="{{ current_user.username }}"
-                         style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">
+                    <img src="{{ current_user.avatar_url }}" alt="">
                     {% else %}
                     {{ (current_user.first_name or current_user.username)[0] | upper }}
                     {% endif %}
-                </div>
+                </button>
                 <div class="profile-dropdown" id="profileDropdown">
                     <div class="profile-dropdown-header">
                         <strong>{{ current_user.full_name }}</strong>
                         <span>{{ current_user.email }}</span>
                     </div>
-                    <a href="{{ url_for('auth.profile') }}">👤 Mi perfil</a>
+                    <a href="{{ url_for('auth.profile') }}"{% if request.endpoint == 'auth.profile' %} aria-current="page"{% endif %}><span aria-hidden="true">👤 </span>Mi perfil</a>
                     <hr>
-                    <a href="{{ url_for('auth.logout') }}" class="danger">🚪 Cerrar sesión</a>
+                    <a href="{{ url_for('auth.logout') }}" class="danger"><span aria-hidden="true">🚪 </span>Cerrar sesión</a>
                 </div>
             </li>
         {% else %}
-            <li><a href="{{ url_for('auth.register') }}">Registrarse</a></li>
-            <li><a href="{{ url_for('auth.login') }}" class="btn-nav">Entrar</a></li>
+            <li>
+                <a href="{{ url_for('auth.register') }}"
+                   {% if request.endpoint == 'auth.register' %}class="active" aria-current="page"{% endif %}>Registrarse</a>
+            </li>
+            <li>
+                <a href="{{ url_for('auth.login') }}"
+                   {% if request.endpoint == 'auth.login' %}class="active btn-nav" aria-current="page"{% else %}class="btn-nav"{% endif %}>Entrar</a>
+            </li>
         {% endif %}
     </ul>
 </nav>
@@ -474,59 +83,31 @@
     {% if messages %}
     <div class="flash-container">
         {% for category, message in messages %}
-        <div class="flash {{ category }}">{{ message }}</div>
+        <div class="flash {{ category }}" role="alert">{{ message }}</div>
         {% endfor %}
     </div>
     {% endif %}
 {% endwith %}
 
-<div class="page-wrapper">
+<main id="main-content" class="page-wrapper" tabindex="-1">
     {% block content %}{% endblock %}
-</div>
+</main>
 
 <footer>
-    <p>Blog personal · Flask + SQLite · <a href="{{ url_for('health') }}" style="color: var(--text-light);">health</a></p>
+    <p>Blog personal · Flask + SQLite · <a href="{{ url_for('health') }}">health</a></p>
 </footer>
 
-<div id="infoModal" class="modal">
+<div id="infoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
     <div class="modal-content">
         <div class="modal-header">
             <strong id="modalTitle">Info</strong>
-            <button class="close" onclick="document.getElementById('infoModal').classList.remove('show')">&times;</button>
+            <button type="button" class="close" id="modalClose" aria-label="Cerrar">&times;</button>
         </div>
         <div id="modalBody"></div>
     </div>
 </div>
 
-<script>
-function openModal(title, url) {
-    document.getElementById('modalTitle').textContent = title;
-    document.getElementById('modalBody').innerHTML = '<p>Cargando...</p>';
-    document.getElementById('infoModal').classList.add('show');
-    fetch(url)
-        .then(r => r.json())
-        .then(d => { document.getElementById('modalBody').innerHTML = '<pre>' + JSON.stringify(d, null, 2) + '</pre>'; })
-        .catch(e => { document.getElementById('modalBody').innerHTML = '<p style="color:red">Error: ' + e.message + '</p>'; });
-}
-window.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('infoModal').classList.remove('show'); });
-window.addEventListener('click', e => { if (e.target.id === 'infoModal') document.getElementById('infoModal').classList.remove('show'); });
-
-// ── Menú de perfil ──────────────────────────────────────────────────────────
-const profileBtn = document.getElementById('profileBtn');
-const profileDropdown = document.getElementById('profileDropdown');
-if (profileBtn && profileDropdown) {
-    profileBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        profileDropdown.classList.toggle('open');
-    });
-    document.addEventListener('click', function() {
-        profileDropdown.classList.remove('open');
-    });
-    profileDropdown.addEventListener('click', function(e) {
-        e.stopPropagation();
-    });
-}
-</script>
+<script src="{{ url_for('static', filename='js/app.js', v=config.ASSET_VERSION) }}" defer></script>
 
 </body>
 </html>
