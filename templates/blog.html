@@ -7,7 +7,7 @@
 {% block content %}
 
 <div class="flex items-center justify-between mb-2">
-    <h1 style="font-size: 1.8em; color: var(--dark);">Artículos</h1>
+    <h1 class="page-title">Artículos</h1>
     {% if current_user.is_authenticated and current_user.is_admin %}
     <a href="{{ url_for('admin.post_new') }}" class="btn btn-primary btn-sm">+ Nuevo post</a>
     {% endif %}
@@ -20,7 +20,7 @@
             {% if post.featured_image_url %}
             {{ responsive_image(post.featured_image_url, alt=post.title) }}
             {% else %}
-            <div class="post-card-placeholder" role="img" aria-label="Sin imagen destacada">🖼️<br>Sin imagen</div>
+            <div class="post-card-placeholder" role="img" aria-label="Sin imagen destacada">Sin imagen</div>
             {% endif %}
 
             <div class="post-card-text">
@@ -39,11 +39,8 @@
                     </span>
                 </div>
 
-                <h2 style="font-size: 1.3em; margin-bottom: 8px;">
-                    <a href="{{ url_for('main.post_detail', slug=post.slug) }}"
-                       style="text-decoration: none; color: var(--dark);">
-                        {{ post.title }}
-                    </a>
+                <h2 class="post-title">
+                    <a href="{{ url_for('main.post_detail', slug=post.slug) }}">{{ post.title }}</a>
                 </h2>
 
                 {% if post.summary %}
@@ -62,7 +59,6 @@
     </article>
     {% endfor %}
 
-    <!-- Paginación -->
     {% if posts.pages > 1 %}
     <div class="pagination">
         {% if posts.has_prev %}
@@ -88,9 +84,9 @@
     {% endif %}
 
 {% else %}
-    <div class="card text-center" style="padding: 60px 20px;">
-        <p style="font-size: 3em; margin-bottom: 16px;">📝</p>
-        <h2 style="color: var(--dark); margin-bottom: 8px;">Aún no hay artículos</h2>
+    <div class="card empty-state">
+        <div class="empty-state__icon" aria-hidden="true">Blog</div>
+        <h2 class="page-title" style="font-size: 1.35em; margin-bottom: 8px;">Aún no hay artículos</h2>
         <p class="text-muted">
             {% if current_user.is_authenticated and current_user.is_admin %}
             Crea el primer post desde el panel de administración.

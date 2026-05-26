@@ -12,7 +12,7 @@
 <a class="skip-link" href="#main-content">Saltar al contenido</a>
 
 <nav aria-label="Principal">
-    <a href="{{ url_for('main.blog') }}" class="brand"><span aria-hidden="true">✍️ </span>EdeFrutos Blog</a>
+    <a href="{{ url_for('main.blog') }}" class="brand"><span class="brand-mark" aria-hidden="true"></span>EdeFrutos Blog</a>
     <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu">Menú</button>
     <ul class="nav-links" id="navMenu">
         <li>
@@ -62,9 +62,9 @@
                         <strong>{{ current_user.full_name }}</strong>
                         <span>{{ current_user.email }}</span>
                     </div>
-                    <a href="{{ url_for('auth.profile') }}"{% if request.endpoint == 'auth.profile' %} aria-current="page"{% endif %}><span aria-hidden="true">👤 </span>Mi perfil</a>
+                    <a href="{{ url_for('auth.profile') }}"{% if request.endpoint == 'auth.profile' %} aria-current="page"{% endif %}>Mi perfil</a>
                     <hr>
-                    <a href="{{ url_for('auth.logout') }}" class="danger"><span aria-hidden="true">🚪 </span>Cerrar sesión</a>
+                    <a href="{{ url_for('auth.logout') }}" class="danger">Cerrar sesión</a>
                 </div>
             </li>
         {% else %}

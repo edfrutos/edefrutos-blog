@@ -217,3 +217,7 @@ temp/
 # ══════════════════════════════════════════════════════════════════════════════
 # BLACKBOX.md y PromptBase.md se versionan — son documentación del proyecto,
 # no contienen secretos y son útiles para cualquier colaborador o sesión nueva.
+
+# Artefactos locales de verificación visual y herramientas IDE (no versionar)
+.visual-verification/
+.codegraph/
