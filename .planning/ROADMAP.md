@@ -19,7 +19,7 @@
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
 | 27 | Dynamic sitemap | `sitemap.xml` con URLs absolutas de contenido publicado | SEO-04 | Complete |
-| 28 | Robots & canonical | `robots.txt` + `<link rel="canonical">` en rutas públicas | SEO-05 | Planned |
+| 28 | Robots & canonical | `robots.txt` + `<link rel="canonical">` en rutas públicas | SEO-05 | Complete |
 | 29 | Listing meta tags | OG/Twitter en home y listado blog | SEO-06 | Planned |
 
 ## Phase Details

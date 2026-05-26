@@ -9,7 +9,7 @@
 ### Crawl & Index (SEO)
 
 - [x] **SEO-04**: El sitio expone `sitemap.xml` dinámico con URLs absolutas de posts publicados, listado blog y páginas estáticas relevantes; incluye `lastmod` cuando hay fecha de publicación/actualización
-- [ ] **SEO-05**: El sitio sirve `robots.txt` coherente con el sitemap; las plantillas públicas emiten `<link rel="canonical">` con URL absoluta en home, listado, detalle de post y contacto
+- [x] **SEO-05**: El sitio sirve `robots.txt` coherente con el sitemap; las plantillas públicas emiten `<link rel="canonical">` con URL absoluta en home, listado, detalle de post y contacto
 
 ### Social Meta (SEO)
 
@@ -40,7 +40,7 @@ Deferred a milestone futuro.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | SEO-04 | Phase 27 | Complete |
-| SEO-05 | Phase 28 | Pending |
+| SEO-05 | Phase 28 | Complete |
 | SEO-06 | Phase 29 | Pending |
 
 **Coverage:**
