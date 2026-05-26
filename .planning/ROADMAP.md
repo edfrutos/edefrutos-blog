@@ -9,12 +9,70 @@
 - ✅ **v1.4 Production Readiness & Observability** — Phases 13-16 (shipped 2026-05-21) — [archivo](milestones/v1.4-ROADMAP.md)
 - ✅ **v1.5 Performance & Media** — Phases 17-19 (shipped 2026-05-22) — [archivo](milestones/v1.5-ROADMAP.md)
 - ✅ **v1.6 Production Scale & Media Evolution** — Phases 20-23 (shipped 2026-05-22) — [archivo](milestones/v1.6-ROADMAP.md)
+- 🚧 **v1.7 SEO & OG Images** — Phases 24-26 (in progress)
 
 ## Active Work
 
-_No hay milestone activo. Usar `/gsd-new-milestone` para planificar v1.7._
+**Milestone Goal:** Mejorar previews en redes sociales con meta Open Graph/Twitter y generación automática de og:image desde la imagen destacada.
 
-## Phases
+| # | Phase | Goal | Requirements | Status |
+|---|-------|------|--------------|--------|
+| 24 | Site URL foundation | URLs absolutas y contexto SEO reutilizable | SEO-03 | Pending |
+| 25 | Social meta tags | OG + Twitter Card en detalle de post | SEO-01, SEO-02 | Pending |
+| 26 | OG image pipeline | Generar companion 1200×630 y enlazar en meta | PERF-02, PERF-02b | Pending |
+
+## Phase Details
+
+### Phase 24: Site URL foundation
+
+**Goal:** El sitio puede construir URLs absolutas fiables para crawlers y meta tags.
+
+**Depends on:** Phase 23 (v1.6 shipped)
+
+**Requirements:** SEO-03
+
+**Success Criteria:**
+
+1. `Config.SITE_URL` (o equivalente) lee env con fallback documentado para desarrollo
+2. Helper `absolute_url(path)` (o context processor) produce URLs absolutas sin doble slash
+3. `.env.example` y README/DEPLOY mencionan `SITE_URL` para producción
+4. Tests unitarios cubren normalización de base URL y paths relativos
+
+**Plans:** 0 plans
+
+### Phase 25: Social meta tags
+
+**Goal:** Al compartir un post, crawlers reciben título, descripción y URL canónicas vía Open Graph y Twitter Card.
+
+**Depends on:** Phase 24
+
+**Requirements:** SEO-01, SEO-02
+
+**Success Criteria:**
+
+1. `post_detail.html` (o bloque en `base.html`) emite `og:title`, `og:description`, `og:url`, `og:type=article`
+2. Meta Twitter `summary_large_image` con title, description e image placeholder (wire en fase 26)
+3. `og:description` usa `post.summary` o extracto truncado del contenido
+4. Tests de template o integración verifican presencia de tags en HTML de post publicado
+
+**Plans:** 0 plans
+
+### Phase 26: OG image pipeline
+
+**Goal:** Cada post con imagen destacada obtiene un asset OG optimizado referenciado en meta tags.
+
+**Depends on:** Phase 25
+
+**Requirements:** PERF-02, PERF-02b
+
+**Success Criteria:**
+
+1. Pipeline Pillow genera `.og.jpg` (1200×630, crop/fit documentado) al subir o cambiar featured image en admin
+2. `og:image` y `twitter:image` apuntan al companion OG con URL absoluta cuando existe
+3. Asset OG por defecto del sitio (`static/...`) cuando el post no tiene featured image
+4. Tests unitarios del generador OG y al menos un test de integración admin→meta HTML
+
+**Plans:** 0 plans
 
 <details>
 <summary>✅ v1.6 Production Scale & Media Evolution (Phases 20-23) — SHIPPED 2026-05-22</summary>
@@ -30,18 +88,5 @@ Artefactos: [milestones/v1.6-phases/](milestones/v1.6-phases/)
 
 </details>
 
-<details>
-<summary>✅ v1.5 Performance & Media (Phases 17-19) — SHIPPED 2026-05-22</summary>
-
-| # | Phase | Goal | Status | Completed |
-|---|-------|------|--------|-----------|
-| 17 | Pipeline WebP | API dual JPEG+WebP en image_helpers | Complete | 2026-05-21 |
-| 18 | Upload dual-format | Persistir `.jpg` + `.webp` en upload admin | Complete | 2026-05-21 |
-| 19 | Entrega frontend | `<picture>` en listado y Markdown | Complete | 2026-05-21 |
-
-Artefactos: [milestones/v1.5-phases/](milestones/v1.5-phases/)
-
-</details>
-
 ---
-*Last updated: 2026-05-22 — v1.6 archived*
+*Last updated: 2026-05-21 — v1.7 milestone started*
