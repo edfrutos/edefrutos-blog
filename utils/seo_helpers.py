@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 from flask import current_app, url_for
 
@@ -41,7 +41,8 @@ def post_meta_description(post: Post) -> str:
 
 def default_og_image_url() -> str:
     """URL absoluta de la imagen OG por defecto del sitio."""
-    rel = str(current_app.config.get('DEFAULT_OG_IMAGE', 'images/og-default.jpg'))
+    cfg = cast(dict[str, Any], current_app.config)
+    rel = str(cfg.get('DEFAULT_OG_IMAGE', 'images/og-default.jpg'))
     return absolute_url(url_for('static', filename=rel))
 
 

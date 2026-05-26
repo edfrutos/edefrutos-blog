@@ -1,6 +1,8 @@
 """Helpers para construir URLs absolutas del sitio (meta tags, crawlers)."""
 from __future__ import annotations
 
+from typing import Any, cast
+
 from flask import current_app
 
 
@@ -14,7 +16,9 @@ def absolute_url(path: str) -> str:
     cleaned = path.strip()
     if cleaned.startswith(('http://', 'https://')):
         return cleaned
-    base = normalize_site_url(str(current_app.config.get('SITE_URL', '')))
+    base = normalize_site_url(
+        str(cast(dict[str, Any], current_app.config).get('SITE_URL', ''))
+    )
     if not base:
         base = 'http://localhost:5003'
     if not cleaned:
