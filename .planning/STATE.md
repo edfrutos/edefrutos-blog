@@ -2,8 +2,8 @@
 gsd_state_version: 1.0
 milestone: v1.8
 milestone_name: SEO Crawlability & Discovery
-status: planning
-last_updated: "2026-05-26T18:00:00.000Z"
+status: Ready for `/gsd-discuss-phase 27` or `/gsd-plan-phase 27`
+last_updated: "2026-05-26T18:21:48.392Z"
 progress:
   total_phases: 3
   completed_phases: 0
