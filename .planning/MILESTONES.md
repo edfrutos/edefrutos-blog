@@ -1,5 +1,30 @@
 # Milestones
 
+## v1.8 SEO Crawlability & Discovery (Shipped: 2026-05-26)
+
+**Phases:** 3 (27–29) | **Plans:** 3 | **Requirements:** SEO-04, SEO-05, SEO-06
+
+**Goal:** Completar SEO técnico para crawlers: sitemap, robots/canonical y meta social en home/listado.
+
+**Delivered:** `/sitemap.xml` dinámico; `/robots.txt` con Sitemap; `<link rel="canonical">` en blog/contacto/posts; meta OG/Twitter en `/blog`.
+
+**Key accomplishments:**
+
+- `utils/sitemap.py`, ruta `/sitemap.xml`, lastmod por `updated_at` (Phase 27)
+- `utils/robots.py`, canonical en templates públicas, paginación apunta a `/blog` (Phase 28)
+- Helpers `site_meta_*`, meta OG/Twitter `og:type=website` en listado (Phase 29)
+
+**Stats:** 32 files, ~1266 insertions (a41799e..f614300, 11 commits)
+
+**Archives:**
+
+- [Roadmap](milestones/v1.8-ROADMAP.md) · [Requirements](milestones/v1.8-REQUIREMENTS.md)
+- Phase artifacts en [milestones/v1.8-phases/](milestones/v1.8-phases/) — 27, 28, 29
+
+**Pre-flight:** No milestone audit file; all phase summaries present; requirements 3/3 complete.
+
+---
+
 ## v1.7 SEO & OG Images (Shipped: 2026-05-26)
 
 **Phases:** 3 (24–26) | **Plans:** 3 | **Requirements:** SEO-01/02/03, PERF-02/02b

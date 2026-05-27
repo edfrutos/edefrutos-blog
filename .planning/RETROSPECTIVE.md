@@ -177,10 +177,45 @@
 - Companion OG sigue política “solo uploads nuevos/editados” sin backfill
 - Filtrar `.og.jpg` al contar archivos `.jpg` en tests de upload
 
+## Milestone: v1.8 — SEO Crawlability & Discovery
+
+**Shipped:** 2026-05-26  
+**Phases:** 3 | **Plans:** 3
+
+### What Was Built
+
+- Sitemap dinámico `/sitemap.xml` con lastmod y URLs absolutas
+- `robots.txt` + canonical en blog, contacto y posts
+- Meta OG/Twitter en listado `/blog` (`og:type=website`)
+
+### What Worked
+
+- Reutilizar `absolute_url()` y patrones de fase 27 (sitemap) → 28 (robots) → 29 (meta)
+- Módulos `utils/sitemap.py` y `utils/robots.py` simétricos; tests HTTP + unit
+- Decisions de discuss-phase 27 evitaron scope creep (sin paginación en sitemap)
+
+### What Was Inefficient
+
+- `gsd-tools audit-open` falla con `ReferenceError: output is not defined`
+- Fases 28–29 ejecutadas sin PLAN formal completo (discuss inline + implementación directa)
+
+### Patterns Established
+
+- Bloque `{% block canonical %}` en `base.html` separado de `{% block meta %}`
+- Helpers `site_meta_title/description/listing_og_url` para meta de sitio vs post
+- `cast(list[Post], query.all())` en utils SEO para Pyright strict
+
+### Key Lessons
+
+- Canonical de paginación debe alinearse con sitemap (ambos apuntan a `/blog` sin query)
+- Listing meta usa `og:type=website`; posts mantienen `article`
+- Milestone SEO pequeño (3 fases) encaja bien en una sesión continua
+
 ## Cross-Milestone Trends
 
 | Milestone | Phases | Plans | Focus |
 |-----------|--------|-------|-------|
+| v1.8 | 3 | 3 | Sitemap + robots/canonical + listing OG meta |
 | v1.7 | 3 | 3 | SITE_URL + OG/Twitter meta + OG image pipeline |
 | v1.6 | 4 | 4 | Migrate + PG + benchmarks + AVIF |
 | v1.5 | 3 | 3 | WebP dual-format + picture delivery |
