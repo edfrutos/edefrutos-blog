@@ -8,6 +8,15 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
+## Current Milestone: v1.9 SEO Structured Data
+
+**Goal:** Añadir JSON-LD para rich results: `BlogPosting` en posts y `WebSite` en el listado.
+
+**Target features:**
+
+- JSON-LD `BlogPosting` en detalle de post publicado (SEO-07)
+- JSON-LD `WebSite` en `/blog` reutilizando meta del sitio (SEO-07b)
+
 ## Current State (post-v1.8)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
@@ -24,7 +33,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 ## Next Milestone Goals
 
-Sin milestone activo. Candidatos en backlog: SEO-07 (JSON-LD), SEO-08 (hreflang), UI-01 (admin/auth sin emojis). Definir scope con `/gsd-new-milestone`.
+(v1.9 activo — ver Current Milestone arriba.)
 
 ## Requirements
 
@@ -68,14 +77,15 @@ Sin milestone activo. Candidatos en backlog: SEO-07 (JSON-LD), SEO-08 (hreflang)
 - ✓ SEO-05 — `robots.txt` + canonical en rutas públicas
 - ✓ SEO-06 — Meta OG/Twitter en listado `/blog`
 
-### Active
+### Active (v1.9)
 
-(Ninguno — planificar con `/gsd-new-milestone`.)
+- SEO-07 — JSON-LD BlogPosting en post detail
+- SEO-07b — JSON-LD WebSite en listado `/blog`
 
 ### Deferred (backlog)
 
-- SEO-07 — JSON-LD BlogPosting / WebSite
 - SEO-08 — hreflang / i18n SEO
+- SEO-09 — BreadcrumbList JSON-LD
 - UI-01 — UI Pro Max en admin/auth (sin emojis)
 
 ## Context
@@ -108,6 +118,7 @@ Sin milestone activo. Candidatos en backlog: SEO-07 (JSON-LD), SEO-08 (hreflang)
 | Sitemap antes de schema JSON-LD (v1.8) | Crawl basics primero; rich results después | ✓ Good |
 | Sitemap mínimo loc+lastmod (v1.8) | Sin changefreq/priority; Google los ignora | ✓ Good |
 | Canonical /blog sin paginación (v1.8) | Coherente con sitemap fase 27 | ✓ Good |
+| JSON-LD tras crawl basics (v1.9) | Rich results después de sitemap/robots | — Pending |
 
 ## Evolution
 
@@ -177,4 +188,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-26 after v1.8 milestone*
+*Last updated: 2026-05-27 — v1.9 milestone started*
