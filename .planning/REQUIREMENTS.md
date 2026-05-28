@@ -8,7 +8,7 @@
 
 ### UI Foundation
 
-- [ ] **UI-01**: `app.css` expone tokens y clases reutilizables para admin/auth (cards, page headers, form layout, badges, empty states) alineados con DESIGN.md; templates usan clases en lugar de `style=` inline
+- [x] **UI-01**: `app.css` expone tokens y clases reutilizables para admin/auth (cards, page headers, form layout, badges, empty states) alineados con DESIGN.md; templates usan clases en lugar de `style=` inline
 
 ### Auth
 
@@ -68,7 +68,7 @@ Deferred a milestone futuro.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| UI-01 | Phase 32 | Pending |
+| UI-01 | Phase 32 | Complete |
 | UI-02 | Phase 33 | Pending |
 | UI-03 | Phase 34 | Pending |
 | UI-04 | Phase 35 | Pending |
