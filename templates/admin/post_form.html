@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from 'macros/ui.html' import page_header %}
 
 {% block title %}{{ 'Editar post' if post else 'Nuevo post' }}{% endblock %}
 
@@ -11,113 +12,14 @@
 <!-- Font Awesome para los iconos de la barra de herramientas -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
 
-<style>
-    /* ── Ajustes del editor ── */
-    .EasyMDEContainer { border-radius: 8px; overflow: hidden; }
-    .EasyMDEContainer .CodeMirror {
-        font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
-        font-size: 0.95em;
-        min-height: 420px;
-        border-radius: 0;
-    }
-    .editor-toolbar {
-        background: #f8fafc;
-        border-bottom: 1px solid var(--border);
-        border-radius: 0;
-    }
-    .editor-toolbar button { color: var(--dark) !important; }
-    .editor-toolbar button:hover,
-    .editor-toolbar button.active { background: #e5e7eb !important; border-radius: 4px; }
-    .editor-preview, .editor-preview-side {
-        background: white;
-        padding: 20px 24px;
-        font-family: 'Inter', 'Segoe UI', sans-serif;
-        line-height: 1.8;
-    }
+{% call page_header('Editar post' if post else 'Nuevo post') %}
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">Volver</a>
+{% endcall %}
 
-    /* ── Maquetación de imágenes en el editor preview y en el frontend ── */
-    .editor-preview img,
-    .editor-preview-side img,
-    .post-content img {
-        max-width: 100%;
-        height: auto;
-        border-radius: 6px;
-        display: block;
-        margin: 1em auto;
-    }
-    .editor-preview img.left,
-    .editor-preview-side img.left,
-    .post-content img.left {
-        float: left;
-        margin: 0.5em 1.5em 1em 0;
-        max-width: 45%;
-    }
-    .editor-preview img.right,
-    .editor-preview-side img.right,
-    .post-content img.right {
-        float: right;
-        margin: 0.5em 0 1em 1.5em;
-        max-width: 45%;
-    }
-    .editor-preview img.center,
-    .editor-preview-side img.center,
-    .post-content img.center {
-        display: block;
-        margin: 1em auto;
-        max-width: 80%;
-    }
-    .editor-preview img.full,
-    .editor-preview-side img.full,
-    .post-content img.full {
-        width: 100%;
-        max-width: 100%;
-        margin: 1em 0;
-    }
-    /* Limpiar floats tras imágenes */
-    .editor-preview p:has(img.left),
-    .editor-preview p:has(img.right),
-    .post-content p:has(img.left),
-    .post-content p:has(img.right) {
-        overflow: hidden;
-    }
-
-    /* ── Botones de imagen en la toolbar ── */
-    .editor-toolbar button[title*="Subir imagen"]::before,
-    .editor-toolbar button[title*="Insertar imagen"]::before {
-        font-family: inherit;
-    }
-    /* Fallback visible si Font Awesome no carga */
-    .editor-toolbar .fa-upload:before  { content: "📤"; font-style: normal; }
-    .editor-toolbar .fa-image:before   { content: "🖼"; font-style: normal; }
-
-    /* ── Ayuda de maquetación ── */
-    .img-help {
-        background: #f0f9ff;
-        border: 1px solid #bae6fd;
-        border-radius: 8px;
-        padding: 12px 16px;
-        font-size: 0.82em;
-        color: #0369a1;
-        margin-top: 8px;
-    }
-    .img-help code {
-        background: #e0f2fe;
-        padding: 1px 5px;
-        border-radius: 3px;
-        font-family: monospace;
-    }
-</style>
-
-<div class="flex items-center justify-between" style="margin-bottom: 24px;">
-    <h1 style="font-size: 1.6em; color: var(--dark);">
-        {{ 'Editar post' if post else 'Nuevo post' }}
-    </h1>
-    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">← Volver</a>
-</div>
-
-<form method="POST" id="postForm">
+<form method="POST" id="postForm" class="post-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="card" style="margin-bottom: 20px;">
+
+    <div class="post-form__section card">
         <div class="form-group">
             <label for="title">Título *</label>
             <input type="text" id="title" name="title"
@@ -132,7 +34,7 @@
                    placeholder="Breve descripción del artículo">
         </div>
 
-        <div class="form-group" style="margin-bottom: 0;">
+        <div class="form-group">
             <label for="tags">Etiquetas <span class="text-muted">(separadas por comas)</span></label>
             <input type="text" id="tags" name="tags"
                    value="{{ post.tags if post and post.tags else '' }}"
@@ -140,54 +42,89 @@
         </div>
     </div>
 
-    <div class="card" style="margin-bottom: 20px;">
-        <div class="form-group" style="margin-bottom: 0;">
+    <div class="post-form__section card">
+        <div class="form-group">
             <label for="content">
                 Contenido * <span class="text-muted">(Markdown con vista previa en tiempo real)</span>
             </label>
             <textarea id="content" name="content">{{ post.content if post else '' }}</textarea>
 
-            <!-- Ayuda de maquetación de imágenes -->
-            <div class="img-help" style="margin-top: 10px;">
-                <strong>Cómo insertar imágenes:</strong><br>
-                &nbsp;• <strong>📤 Subir desde tu equipo</strong> — pulsa el botón con flecha hacia arriba en la barra. Se abre el selector de ficheros, elige la imagen y se sube automáticamente al servidor.<br>
-                &nbsp;• <strong>🖼 Insertar por URL</strong> — pulsa el botón de imagen para pegar una URL externa.<br><br>
-                <strong>Maquetación</strong> — añade una clase al final del Markdown generado:<br>
-                <code>![descripción](url){.left}</code> — flota a la izquierda &nbsp;|&nbsp;
-                <code>![descripción](url){.right}</code> — flota a la derecha &nbsp;|&nbsp;
-                <code>![descripción](url){.center}</code> — centrada &nbsp;|&nbsp;
-                <code>![descripción](url){.full}</code> — ancho completo
-            </div>
+            <details class="post-form__img-help">
+                <summary>Ayuda: imágenes y maquetación</summary>
+                <p><strong>Subir desde tu equipo</strong> — usa el botón subir en la barra del editor. Se abre el selector de ficheros y la imagen se sube al servidor.</p>
+                <p><strong>Insertar por URL</strong> — usa el botón imagen en la barra para pegar una URL externa.</p>
+                <p><strong>Maquetación</strong> — añade una clase al final del Markdown generado:</p>
+                <p>
+                    <code>![descripción](url){.left}</code> — flota a la izquierda |
+                    <code>![descripción](url){.right}</code> — flota a la derecha |
+                    <code>![descripción](url){.center}</code> — centrada |
+                    <code>![descripción](url){.full}</code> — ancho completo
+                </p>
+            </details>
         </div>
     </div>
 
-    <!-- Acciones -->
-    <div class="card">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-            <div class="text-muted" style="font-size: 0.85em;">
+    <div class="post-form__section card">
+        <div class="post-form__footer">
+            <div class="post-form__meta">
                 {% if post %}
                 Última actualización: {{ post.updated_at.strftime('%d/%m/%Y %H:%M') }}
                 {% else %}
                 El slug se generará automáticamente desde el título.
                 {% endif %}
             </div>
-            <div class="flex gap-2 flex-wrap">
+            <div class="post-form__actions">
                 <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Cancelar</a>
                 <button type="submit" name="action" value="draft" class="btn btn-warning">
-                    💾 Guardar borrador
+                    Guardar borrador
                 </button>
                 <button type="submit" name="action" value="publish" class="btn btn-success">
-                    🚀 {{ 'Actualizar y publicar' if post and post.is_published else 'Publicar' }}
+                    {{ 'Actualizar y publicar' if post and post.is_published else 'Publicar' }}
                 </button>
             </div>
         </div>
     </div>
 </form>
 
+<div id="imgPosModal" class="img-pos-modal" role="dialog" aria-modal="true"
+     aria-labelledby="imgPosModalTitle" aria-hidden="true">
+    <div class="img-pos-modal__backdrop" data-dismiss="img-pos"></div>
+    <div class="img-pos-modal__dialog">
+        <h2 id="imgPosModalTitle" class="img-pos-modal__title">Posición de la imagen</h2>
+        <p class="img-pos-modal__lead">Elige cómo colocar <strong id="imgPosAlt"></strong> en el artículo:</p>
+        <div class="img-pos-modal__grid">
+            <button type="button" class="img-pos-modal__option" data-pos="none">
+                <span class="img-pos-modal__option-label">Sin clase</span>
+                <span class="img-pos-modal__option-desc">Centrada por defecto, sin clase CSS</span>
+            </button>
+            <button type="button" class="img-pos-modal__option" data-pos="center">
+                <span class="img-pos-modal__option-label">Centrada</span>
+                <span class="img-pos-modal__option-desc">Centrada, 80% de ancho</span>
+            </button>
+            <button type="button" class="img-pos-modal__option" data-pos="left">
+                <span class="img-pos-modal__option-label">Izquierda</span>
+                <span class="img-pos-modal__option-desc">Flota a la izquierda, texto a la derecha</span>
+            </button>
+            <button type="button" class="img-pos-modal__option" data-pos="right">
+                <span class="img-pos-modal__option-label">Derecha</span>
+                <span class="img-pos-modal__option-desc">Flota a la derecha, texto a la izquierda</span>
+            </button>
+            <button type="button" class="img-pos-modal__option" data-pos="full">
+                <span class="img-pos-modal__option-label">Ancho completo</span>
+                <span class="img-pos-modal__option-desc">Ocupa todo el ancho del artículo</span>
+            </button>
+        </div>
+        <div class="img-pos-modal__footer">
+            <button type="button" id="imgPosCancel" class="btn btn-outline btn-sm">Cancelar</button>
+        </div>
+    </div>
+</div>
+
 <!-- EasyMDE — JS -->
 <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
 <script>
 const uploadUrl = "{{ url_for('admin.upload_image') }}";
+const IMG_PLACEHOLDER = '![Subiendo imagen...]()';
 
 const easyMDE = new EasyMDE({
     element: document.getElementById('content'),
@@ -224,7 +161,6 @@ const easyMDE = new EasyMDE({
         "guide"
     ],
     previewRender: function(plainText) {
-        // Renderizado básico en preview (el real lo hace Flask/Python-Markdown)
         return this.parent.markdown(plainText);
     },
     renderingConfig: {
@@ -233,86 +169,60 @@ const easyMDE = new EasyMDE({
     },
     status: ["autosave", "lines", "words", "cursor"],
     shortcuts: {
-        drawImage: null,  // desactivar Ctrl+Alt+I para no interferir
+        drawImage: null,
     },
 });
 
-// ── Modal de posición de imagen ───────────────────────────────────────────────
-function showImagePositionModal(filePath, altText) {
-    // Eliminar modal anterior si existe
-    const old = document.getElementById('imgPosModal');
-    if (old) old.remove();
+const imgPosModal = document.getElementById('imgPosModal');
+const imgPosAlt = document.getElementById('imgPosAlt');
+let imgPosFilePath = null;
 
-    const modal = document.createElement('div');
-    modal.id = 'imgPosModal';
-    modal.style.cssText = `
-        position:fixed; inset:0; background:rgba(0,0,0,0.55);
-        display:flex; align-items:center; justify-content:center; z-index:9999;
-    `;
-
-    modal.innerHTML = `
-        <div style="background:white; border-radius:14px; padding:28px 32px;
-                    max-width:420px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.25);">
-            <h3 style="margin:0 0 6px; font-size:1.1em; color:#1f2937;">📐 Posición de la imagen</h3>
-            <p style="margin:0 0 20px; font-size:0.85em; color:#6b7280;">
-                Elige cómo quieres colocar <strong>${altText}</strong> en el artículo:
-            </p>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
-                ${[
-                    ['none',   '⬜ Sin clase',      'Centrada por defecto, sin clase CSS'],
-                    ['center', '🎯 Centrada',        'Centrada, 80% de ancho, sin texto alrededor'],
-                    ['left',   '⬅️ Izquierda',       'Flota a la izquierda, texto a la derecha'],
-                    ['right',  '➡️ Derecha',          'Flota a la derecha, texto a la izquierda'],
-                    ['full',   '↔️ Ancho completo',   'Ocupa todo el ancho del artículo'],
-                ].map(([val, label, desc]) => `
-                    <button data-pos="${val}" style="
-                        border:2px solid #e5e7eb; border-radius:10px; padding:12px 10px;
-                        background:white; cursor:pointer; text-align:left;
-                        transition:all 0.15s; font-family:inherit;
-                    " onmouseover="this.style.borderColor='#667eea';this.style.background='#f0f4ff'"
-                      onmouseout="this.style.borderColor='#e5e7eb';this.style.background='white'">
-                        <div style="font-weight:600; font-size:0.9em; color:#1f2937;">${label}</div>
-                        <div style="font-size:0.75em; color:#6b7280; margin-top:3px;">${desc}</div>
-                    </button>
-                `).join('')}
-            </div>
-            <div style="text-align:right;">
-                <button id="imgPosCancel" style="
-                    border:1px solid #e5e7eb; border-radius:8px; padding:8px 18px;
-                    background:white; cursor:pointer; font-family:inherit; color:#6b7280;
-                ">Cancelar</button>
-            </div>
-        </div>
-    `;
-
-    document.body.appendChild(modal);
-
-    // Botones de posición
-    modal.querySelectorAll('[data-pos]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const pos = btn.dataset.pos;
-            const clase = pos === 'none' ? '' : `{.${pos}}`;
-            const imgMd = `![${altText}](${filePath})${clase}`;
-            // Insertar en el editor
-            const content = easyMDE.value();
-            easyMDE.value(content.replace('![Subiendo imagen...]()', imgMd));
-            modal.remove();
-        });
-    });
-
-    // Cancelar
-    document.getElementById('imgPosCancel').addEventListener('click', () => {
-        const content = easyMDE.value();
-        easyMDE.value(content.replace('![Subiendo imagen...]()', ''));
-        modal.remove();
-    });
-
-    // Cerrar con Escape
-    const onKey = e => { if (e.key === 'Escape') { document.getElementById('imgPosCancel').click(); document.removeEventListener('keydown', onKey); } };
-    document.addEventListener('keydown', onKey);
+function closeImagePositionModal(clearPlaceholder) {
+    if (clearPlaceholder) {
+        easyMDE.value(easyMDE.value().replace(IMG_PLACEHOLDER, ''));
+    }
+    imgPosModal.classList.remove('is-open');
+    imgPosModal.setAttribute('aria-hidden', 'true');
+    imgPosFilePath = null;
+    easyMDE.codemirror.focus();
 }
 
-// ── Función de upload de imagen ───────────────────────────────────────────────
+function showImagePositionModal(filePath, altText) {
+    imgPosFilePath = filePath;
+    imgPosAlt.textContent = altText;
+    imgPosModal.classList.add('is-open');
+    imgPosModal.setAttribute('aria-hidden', 'false');
+    const firstOption = imgPosModal.querySelector('[data-pos]');
+    if (firstOption) {
+        firstOption.focus();
+    }
+}
+
+imgPosModal.querySelectorAll('[data-pos]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        const pos = btn.dataset.pos;
+        const clase = pos === 'none' ? '' : '{.' + pos + '}';
+        const alt = imgPosAlt.textContent;
+        const imgMd = '![' + alt + '](' + imgPosFilePath + ')' + clase;
+        easyMDE.value(easyMDE.value().replace(IMG_PLACEHOLDER, imgMd));
+        closeImagePositionModal(false);
+    });
+});
+
+document.getElementById('imgPosCancel').addEventListener('click', function() {
+    closeImagePositionModal(true);
+});
+
+imgPosModal.querySelector('.img-pos-modal__backdrop').addEventListener('click', function() {
+    closeImagePositionModal(true);
+});
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && imgPosModal.classList.contains('is-open')) {
+        closeImagePositionModal(true);
+    }
+});
+
 function uploadImage() {
     const input = document.createElement('input');
     input.type = 'file';
@@ -330,8 +240,7 @@ function uploadImage() {
         const formData = new FormData();
         formData.append('image', file);
 
-        // Placeholder mientras sube
-        easyMDE.codemirror.replaceSelection('![Subiendo imagen...]()');
+        easyMDE.codemirror.replaceSelection(IMG_PLACEHOLDER);
 
         fetch(uploadUrl, {
             method: 'POST',
@@ -341,20 +250,19 @@ function uploadImage() {
                 'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content,
             },
         })
-        .then(r => r.json())
-        .then(data => {
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
             if (data.data && data.data.filePath) {
                 const alt = file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
-                // Mostrar modal para elegir posición
                 showImagePositionModal(data.data.filePath, alt);
             } else {
                 alert('Error al subir: ' + (data.error || 'respuesta inesperada'));
-                easyMDE.value(easyMDE.value().replace('![Subiendo imagen...]()', ''));
+                easyMDE.value(easyMDE.value().replace(IMG_PLACEHOLDER, ''));
             }
         })
-        .catch(err => {
+        .catch(function(err) {
             alert('Error de red: ' + err.message);
-            easyMDE.value(easyMDE.value().replace('![Subiendo imagen...]()', ''));
+            easyMDE.value(easyMDE.value().replace(IMG_PLACEHOLDER, ''));
         });
     };
 
