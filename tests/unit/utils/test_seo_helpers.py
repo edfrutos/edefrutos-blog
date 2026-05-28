@@ -7,6 +7,7 @@ from models.post import Post
 from utils.seo_helpers import (
     default_og_image_url,
     plain_text_from_markdown,
+    post_blogposting_json_ld,
     post_meta_description,
     post_social_image_url,
     site_listing_og_url,
@@ -136,3 +137,32 @@ def test_default_og_image_url_absolute(app):
         assert default_og_image_url() == (
             'https://test.example.com/static/images/og-default.jpg'
         )
+
+
+def test_post_blogposting_json_ld_fields(app, admin_user, db_session):
+    with app.app_context():
+        post = Post(
+            title='JSON-LD Title',
+            content='Contenido del artículo.',
+            slug='json-ld-post',
+            user_id=admin_user,
+            summary='Resumen SEO',
+        )
+        post.publish()
+        db.session.add(post)
+        db.session.commit()
+
+        data = post_blogposting_json_ld(post)
+
+        assert data['@context'] == 'https://schema.org'
+        assert data['@type'] == 'BlogPosting'
+        assert data['headline'] == 'JSON-LD Title'
+        assert data['description'] == 'Resumen SEO'
+        assert data['url'] == 'https://test.example.com/post/json-ld-post'
+        assert data['mainEntityOfPage']['@id'] == data['url']
+        assert data['image'] == 'https://test.example.com/static/images/og-default.jpg'
+        assert data['author']['@type'] == 'Person'
+        assert data['author']['name']
+        assert data['datePublished'].endswith('Z')
+        assert data['dateModified'].endswith('Z')
+        assert data['inLanguage'] == 'es-ES'

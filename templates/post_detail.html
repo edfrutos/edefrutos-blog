@@ -21,6 +21,10 @@
 <meta name="twitter:image" content="{{ social_image }}">
 {% endblock %}
 
+{% block structured_data %}
+<script type="application/ld+json">{{ post_blogposting_json_ld(post) | tojson }}</script>
+{% endblock %}
+
 {% block content %}
 
 <article>

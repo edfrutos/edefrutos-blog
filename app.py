@@ -2,7 +2,7 @@ import os
 import sys
 import markdown as md_lib
 from datetime import datetime
-from typing import cast
+from typing import Any, cast
 
 from dotenv import load_dotenv
 
@@ -88,6 +88,7 @@ def create_app(config_name: str | None = None) -> Flask:
     from utils.url_helpers import absolute_url
     from utils.seo_helpers import (
         default_og_image_url,
+        post_blogposting_json_ld,
         post_meta_description,
         post_social_image_url,
         site_listing_og_url,
@@ -114,6 +115,10 @@ def create_app(config_name: str | None = None) -> Flask:
     @app.template_global(name='post_social_image_url')
     def _template_post_social_image_url(post: Post) -> str:
         return post_social_image_url(post)
+
+    @app.template_global(name='post_blogposting_json_ld')
+    def _template_post_blogposting_json_ld(post: Post) -> dict[str, Any]:
+        return post_blogposting_json_ld(post)
 
     @app.template_global(name='site_meta_title')
     def _template_site_meta_title() -> str:

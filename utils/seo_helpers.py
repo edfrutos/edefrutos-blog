@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any, cast
 
 from flask import current_app, url_for
@@ -83,3 +84,36 @@ def post_social_image_url(post: Post) -> str:
                 return absolute_url(og_path)
         return absolute_url(img)
     return default_og_image_url()
+
+
+def _iso8601_utc(dt: datetime) -> str:
+    """Formatea datetime como ISO 8601 UTC con sufijo Z."""
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def post_blogposting_json_ld(post: Post) -> dict[str, Any]:
+    """Dict JSON-LD Schema.org BlogPosting para detalle de post."""
+    canonical = absolute_url(url_for('main.post_detail', slug=post.slug))
+    author_name = post.author.full_name if post.author else 'Autor'
+    published = post.published_at or post.created_at
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        'headline': post.title,
+        'description': post_meta_description(post),
+        'url': canonical,
+        'mainEntityOfPage': {
+            '@type': 'WebPage',
+            '@id': canonical,
+        },
+        'image': post_social_image_url(post),
+        'datePublished': _iso8601_utc(published),
+        'dateModified': _iso8601_utc(post.updated_at),
+        'author': {
+            '@type': 'Person',
+            'name': author_name,
+        },
+        'inLanguage': 'es-ES',
+    }

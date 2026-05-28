@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import re
+
 from models import db
 from models.post import Post
 
@@ -97,3 +100,33 @@ def test_blog_listing_emits_open_graph_and_twitter_tags(app, admin_user, db_sess
     assert 'name="twitter:image" content="https://test.example.com/static/images/og-default.jpg"' in html
     assert 'property="og:description"' in html
     assert 'name="twitter:description"' in html
+
+
+def test_post_detail_emits_blogposting_json_ld(app, admin_user, db_session):
+    slug = _published_post(
+        app,
+        admin_user,
+        title='Structured Data Post',
+        summary='Descripción para rich results',
+    )
+    client = app.test_client()
+    response = client.get(f'/post/{slug}')
+    html = response.data.decode()
+
+    assert response.status_code == 200
+    match = re.search(
+        r'<script type="application/ld\+json">(.*?)</script>',
+        html,
+        re.DOTALL,
+    )
+    assert match is not None
+    data = json.loads(match.group(1))
+
+    assert data['@type'] == 'BlogPosting'
+    assert data['headline'] == 'Structured Data Post'
+    assert data['description'] == 'Descripción para rich results'
+    assert data['url'] == f'https://test.example.com/post/{slug}'
+    assert data['image'].startswith('https://test.example.com/')
+    assert data['author']['name']
+    assert 'datePublished' in data
+    assert 'dateModified' in data
