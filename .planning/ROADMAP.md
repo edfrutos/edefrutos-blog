@@ -23,7 +23,7 @@
 | 32 | UI foundation | Tokens + componentes CSS compartidos | UI-01 | Complete |
 | 33 | Auth templates | 2/2 | Complete    | 2026-05-28 |
 | 34 | Profile | 2/2 | Complete    | 2026-05-28 |
-| 35 | Admin dashboard | Dashboard stats y acciones | UI-04 | Pending |
+| 35 | Admin dashboard | 2/2 | Complete    | 2026-05-28 |
 | 36 | Admin post form | Formulario post + modal imagen | UI-05 | Pending |
 | 37 | Admin users | Listado y edición usuarios | UI-06 | Pending |
 | 38 | Admin export | Exportación WordPress UI | UI-07 | Pending |
