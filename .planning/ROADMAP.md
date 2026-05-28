@@ -21,7 +21,7 @@
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
 | 32 | UI foundation | Tokens + componentes CSS compartidos | UI-01 | Complete |
-| 33 | Auth templates | Login, register, reset, pending | UI-02 | Complete |
+| 33 | Auth templates | 2/2 | Complete    | 2026-05-28 |
 | 34 | Profile | Perfil de usuario product polish | UI-03 | Pending |
 | 35 | Admin dashboard | Dashboard stats y acciones | UI-04 | Pending |
 | 36 | Admin post form | Formulario post + modal imagen | UI-05 | Pending |
