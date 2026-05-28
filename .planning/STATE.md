@@ -27,9 +27,9 @@ See: `.planning/PROJECT.md` (updated 2026-05-21)
 
 ## Current Position
 
-Phase: 35 — Admin Dashboard (context gathered)
-Status: Ready for `/gsd-ui-phase 35`
-Last activity: 2026-05-28 — Phase 35 context gathered
+Phase: 35 — Admin Dashboard (UI-SPEC approved)
+Status: Ready for `/gsd-plan-phase 35`
+Last activity: 2026-05-28 — Phase 35 UI-SPEC approved
 
 ```
 Progress: v2.0 ○ (3/9 phases) — Phases 32–34 ✓
@@ -46,8 +46,8 @@ Progress: v2.0 ○ (3/9 phases) — Phases 32–34 ✓
 
 ## Session Continuity
 
-**Resume command:** `/gsd-ui-phase 35`
-**Resume file:** .planning/phases/35-admin-dashboard/35-CONTEXT.md
+**Resume command:** `/gsd-plan-phase 35`
+**Resume file:** .planning/phases/35-admin-dashboard/35-UI-SPEC.md
 **Previous milestone:** `.planning/milestones/v1.9-ROADMAP.md`
 
 ---
