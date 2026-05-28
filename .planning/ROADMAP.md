@@ -56,7 +56,7 @@
 3. Reutiliza `site_meta_title()` / `site_meta_description()` de v1.8
 4. Tests verifican JSON en GET `/blog`
 
-**Plans:** 0/0 ready
+**Plans:** 1/1 ready
 
 <details>
 <summary>✅ v1.8 SEO Crawlability & Discovery (Phases 27-29) — SHIPPED 2026-05-26</summary>
