@@ -1,92 +1,156 @@
 {% extends "base.html" %}
+{% from 'macros/ui.html' import page_header, empty_state %}
 
 {% block title %}Admin — Panel{% endblock %}
 
 {% block content %}
 
-<div class="flex items-center justify-between mb-2" style="margin-bottom: 24px;">
-    <div>
-        <h1 style="font-size: 1.6em; color: var(--dark);">Panel de administración</h1>
-        <p class="text-muted" style="font-size: 0.9em;">
-            {{ published }} publicado{{ 's' if published != 1 else '' }} ·
-            {{ posts|length - published }} borrador{{ 'es' if (posts|length - published) != 1 else '' }}
-        </p>
-    </div>
-    <div class="flex gap-2">
-    <a href="{{ url_for('admin.export') }}" class="btn btn-outline btn-sm">⬇ Exportar WP</a>
-    <a href="{{ url_for('admin.post_new') }}" class="btn btn-primary">+ Nuevo post</a>
-  </div>
+{% set drafts = posts|length - published %}
+{% set subtitle = published ~ ' publicado' ~ ('s' if published != 1 else '') ~ ' · ' ~ drafts ~ ' borrador' ~ ('es' if drafts != 1 else '') %}
+
+{% macro post_row(post) %}
+<tr>
+    <td>
+        <strong>{{ post.title }}</strong>
+        {% if post.tag_list %}
+        <div class="admin-table__tags">
+            {% for tag in post.tag_list %}
+            <span class="badge badge-info">{{ tag }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </td>
+    <td>
+        {% if post.is_published %}
+        <span class="badge badge-success">Publicado</span>
+        {% else %}
+        <span class="badge badge-warning">Borrador</span>
+        {% endif %}
+    </td>
+    <td>{{ post.view_count }}</td>
+    <td class="admin-table__date">
+        {{ post.published_at.strftime('%d/%m/%Y') if post.published_at else post.created_at.strftime('%d/%m/%Y') }}
+    </td>
+    <td>
+        <div class="admin-table__actions">
+            {% if post.is_published %}
+            <a href="{{ url_for('main.post_detail', slug=post.slug) }}"
+               class="btn btn-outline btn-sm" target="_blank">Ver</a>
+            {% endif %}
+            <a href="{{ url_for('admin.post_edit', post_id=post.id) }}"
+               class="btn btn-primary btn-sm">Editar</a>
+            <form method="POST" action="{{ url_for('admin.post_toggle', post_id=post.id) }}" class="admin-table__inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-warning btn-sm">
+                    {{ 'Despublicar' if post.is_published else 'Publicar' }}
+                </button>
+            </form>
+            <form method="POST" action="{{ url_for('admin.post_delete', post_id=post.id) }}"
+                  class="admin-table__inline-form"
+                  onsubmit="return confirm('¿Eliminar «{{ post.title }}»? Esta acción no se puede deshacer.')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+            </form>
+        </div>
+    </td>
+</tr>
+{% endmacro %}
+
+{% call page_header('Panel de administración', subtitle) %}
+<a href="{{ url_for('admin.post_new') }}" class="btn btn-primary btn-sm">Nuevo post</a>
+{% endcall %}
+
+<div class="admin-stats">
+    <dl class="admin-stat-card" aria-label="Total posts">
+        <dt class="admin-stat-card__label">Total posts</dt>
+        <dd class="admin-stat-card__value">{{ posts|length }}</dd>
+    </dl>
+    <dl class="admin-stat-card" aria-label="Publicados">
+        <dt class="admin-stat-card__label">Publicados</dt>
+        <dd class="admin-stat-card__value">{{ published }}</dd>
+    </dl>
+    <dl class="admin-stat-card" aria-label="Borradores">
+        <dt class="admin-stat-card__label">Borradores</dt>
+        <dd class="admin-stat-card__value">{{ drafts }}</dd>
+    </dl>
+    {% if pending_users > 0 %}
+    <a href="{{ url_for('admin.users') }}"
+       class="admin-stat-card admin-stat-card--link admin-stat-card--alert"
+       aria-label="Usuarios pendientes: {{ pending_users }}">
+        <dl>
+            <dt class="admin-stat-card__label">Usuarios pendientes</dt>
+            <dd class="admin-stat-card__value">{{ pending_users }}</dd>
+        </dl>
+    </a>
+    {% else %}
+    <dl class="admin-stat-card" aria-label="Usuarios pendientes">
+        <dt class="admin-stat-card__label">Usuarios pendientes</dt>
+        <dd class="admin-stat-card__value">{{ pending_users }}</dd>
+    </dl>
+    {% endif %}
+</div>
+
+<div class="admin-quick-actions">
+    <a href="{{ url_for('admin.post_new') }}" class="btn btn-primary btn-sm">Nuevo post</a>
+    <a href="{{ url_for('admin.export') }}" class="btn btn-outline btn-sm">Exportar WordPress</a>
+    <a href="{{ url_for('admin.users') }}" class="btn btn-outline btn-sm">Gestionar usuarios</a>
 </div>
 
 {% if posts %}
-<div class="card" style="padding: 0; overflow: hidden;">
-    <table>
-        <thead>
-            <tr>
-                <th>Título</th>
-                <th>Estado</th>
-                <th>Vistas</th>
-                <th>Fecha</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for post in posts %}
-            <tr>
-                <td>
-                    <strong>{{ post.title }}</strong>
-                    {% if post.tag_list %}
-                    <br>
-                    {% for tag in post.tag_list %}
-                    <span class="badge badge-info" style="margin-top: 4px;">{{ tag }}</span>
+<div class="admin-posts-section">
+    <div class="card card--flush">
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Título</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Vistas</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for post in posts[:10] %}
+                    {{ post_row(post) }}
                     {% endfor %}
-                    {% endif %}
-                </td>
-                <td>
-                    {% if post.is_published %}
-                    <span class="badge badge-success">Publicado</span>
-                    {% else %}
-                    <span class="badge badge-warning">Borrador</span>
-                    {% endif %}
-                </td>
-                <td>{{ post.view_count }}</td>
-                <td style="font-size: 0.85em; color: var(--text-light);">
-                    {{ post.published_at.strftime('%d/%m/%Y') if post.published_at else post.created_at.strftime('%d/%m/%Y') }}
-                </td>
-                <td>
-                    <div class="flex gap-2 flex-wrap">
-                        {% if post.is_published %}
-                        <a href="{{ url_for('main.post_detail', slug=post.slug) }}"
-                           class="btn btn-outline btn-sm" target="_blank">Ver</a>
-                        {% endif %}
-                        <a href="{{ url_for('admin.post_edit', post_id=post.id) }}"
-                           class="btn btn-primary btn-sm">Editar</a>
-                        <form method="POST" action="{{ url_for('admin.post_toggle', post_id=post.id) }}" style="display:inline;">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="btn btn-warning btn-sm">
-                                {{ 'Despublicar' if post.is_published else 'Publicar' }}
-                            </button>
-                        </form>
-                        <form method="POST" action="{{ url_for('admin.post_delete', post_id=post.id) }}"
-                              style="display:inline;"
-                              onsubmit="return confirm('¿Eliminar «{{ post.title }}»? Esta acción no se puede deshacer.')">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
-                        </form>
-                    </div>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% if posts|length > 10 %}
+    <details class="admin-posts-more">
+        <summary>Ver todos ({{ posts|length }})</summary>
+        <div class="card card--flush">
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Título</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Vistas</th>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for post in posts[10:] %}
+                        {{ post_row(post) }}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </details>
+    {% endif %}
 </div>
 
 {% else %}
-<div class="card text-center" style="padding: 60px 20px;">
-    <p style="font-size: 3em; margin-bottom: 16px;">📝</p>
-    <h2 style="color: var(--dark); margin-bottom: 8px;">Sin posts todavía</h2>
-    <p class="text-muted">Crea el primer artículo del blog.</p>
-    <a href="{{ url_for('admin.post_new') }}" class="btn btn-primary mt-2">Crear primer post</a>
+<div class="card">
+    {{ empty_state('Sin posts todavía', 'Crea el primer artículo del blog.') }}
+    <p class="text-center mt-2">
+        <a href="{{ url_for('admin.post_new') }}" class="btn btn-primary">Crear primer post</a>
+    </p>
 </div>
 {% endif %}
 
