@@ -28,7 +28,7 @@
 
 ### Admin — Users
 
-- [ ] **UI-06**: Listado de usuarios y edición (`admin/users.html`, `admin/user_edit.html`) con tabla responsive, filtros/tabs y badges de estado accesibles
+- [x] **UI-06**: Listado de usuarios y edición (`admin/users.html`, `admin/user_edit.html`) con tabla responsive, filtros/tabs y badges de estado accesibles
 
 ### Admin — Export
 
@@ -73,7 +73,7 @@ Deferred a milestone futuro.
 | UI-03 | Phase 34 | Complete |
 | UI-04 | Phase 35 | Pending |
 | UI-05 | Phase 36 | Pending |
-| UI-06 | Phase 37 | Pending |
+| UI-06 | Phase 37 | Complete |
 | UI-07 | Phase 38 | Pending |
 | UI-08 | Phase 39 | Pending |
 | A11Y-01 | Phase 40 | Pending |

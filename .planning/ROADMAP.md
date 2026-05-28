@@ -25,7 +25,7 @@
 | 34 | Profile | 2/2 | Complete    | 2026-05-28 |
 | 35 | Admin dashboard | 2/2 | Complete    | 2026-05-28 |
 | 36 | Admin post form | 2/2 | Complete    | 2026-05-28 |
-| 37 | Admin users | 2/2 | Complete   | 2026-05-28 |
+| 37 | Admin users | 2/2 | Complete    | 2026-05-28 |
 | 38 | Admin export | Exportación WordPress UI | UI-07 | Pending |
 | 39 | Public polish | Contact, blog, post, errors | UI-08 | Pending |
 | 40 | A11y audit | Audit final cross-superficies | A11Y-01 | Pending |
