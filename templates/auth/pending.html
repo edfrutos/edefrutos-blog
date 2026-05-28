@@ -2,13 +2,15 @@
 {% block title %}Cuenta pendiente de aprobación{% endblock %}
 
 {% block content %}
-<div class="card text-center" style="max-width:500px;margin:60px auto;padding:50px 30px;">
-  <div style="font-size:4em;margin-bottom:16px;">⏳</div>
-  <h1 style="font-size:1.6em;color:var(--dark);margin-bottom:12px;">Solicitud enviada</h1>
-  <p style="color:var(--text-light);margin-bottom:20px;line-height:1.7;">
-    Tu cuenta está <strong>pendiente de aprobación</strong> por un administrador.<br>
-    Recibirás un email en cuanto sea revisada.
-  </p>
-  <a href="{{ url_for('main.blog') }}" class="btn btn-outline">← Volver al blog</a>
+<div class="auth-panel">
+  <div class="card text-center">
+    <div class="empty-state__icon" aria-hidden="true">—</div>
+    <h1 class="auth-panel__title">Solicitud enviada</h1>
+    <p class="auth-panel__status-body">
+      Tu cuenta está <strong>pendiente de aprobación</strong> por un administrador.
+      Recibirás un email en cuanto sea revisada.
+    </p>
+    <a href="{{ url_for('main.blog') }}" class="btn btn-outline">Volver al blog</a>
+  </div>
 </div>
 {% endblock %}
