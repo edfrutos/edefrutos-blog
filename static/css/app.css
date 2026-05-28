@@ -1026,6 +1026,123 @@ code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-si
     display: none;
 }
 
+/* Admin Dashboard */
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-lg);
+    margin-bottom: var(--space-xl);
+}
+
+@media (max-width: 1023px) {
+    .admin-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 639px) {
+    .admin-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+    text-align: center;
+    margin: 0;
+}
+
+.admin-stat-card dl {
+    margin: 0;
+}
+
+.admin-stat-card dd {
+    margin: 0;
+}
+
+.admin-stat-card__label {
+    font-size: 0.875em;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: var(--space-xs);
+}
+
+.admin-stat-card__value {
+    font-size: 1.75em;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.2;
+}
+
+.admin-stat-card--link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.admin-stat-card--link:hover,
+.admin-stat-card--link:focus-visible {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-focus, rgba(47, 79, 111, 0.2));
+}
+
+.admin-stat-card--alert {
+    border-color: var(--warning, #b45309);
+}
+
+.admin-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+}
+
+.admin-posts-section {
+    margin-bottom: var(--space-lg);
+}
+
+.admin-posts-more {
+    margin-top: var(--space-md);
+}
+
+.admin-posts-more summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--primary);
+    padding: var(--space-sm) 0;
+}
+
+.admin-table-wrap {
+    overflow-x: auto;
+}
+
+.admin-table__date {
+    font-size: 0.875em;
+    color: var(--text-muted);
+}
+
+.admin-table__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+}
+
+.admin-table__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.admin-table__inline-form {
+    display: inline;
+}
+
 .admin-page-header {
     display: flex;
     align-items: flex-start;
