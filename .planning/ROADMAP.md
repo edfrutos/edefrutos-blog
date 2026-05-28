@@ -115,6 +115,12 @@
 
 **Requirements:** UI-06
 
+**Plans:** 2 plans
+
+Plans:
+- [ ] 37-01-PLAN.md — Admin Users CSS section in app.css (wave 1)
+- [ ] 37-02-PLAN.md — Migrate users.html + user_edit.html, page_header macro, tests (wave 2)
+
 **Success Criteria:**
 
 1. Tabla usuarios responsive con headers semánticos
