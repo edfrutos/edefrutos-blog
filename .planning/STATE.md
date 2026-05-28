@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: UI Pro Max
 status: executing
-last_updated: "2026-05-28T16:43:48.688Z"
-last_activity: 2026-05-28 -- Phase 34 planning complete
+last_updated: "2026-05-28T16:46:50.369Z"
+last_activity: 2026-05-28
 progress:
   total_phases: 9
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 6
-  completed_plans: 4
-  percent: 67
+  completed_plans: 6
+  percent: 100
 ---
 
 # Project State
@@ -27,27 +27,27 @@ See: `.planning/PROJECT.md` (updated 2026-05-21)
 
 ## Current Position
 
-Phase: 34 — Profile (UI-SPEC approved)
-Status: Ready to execute
-Last activity: 2026-05-28 -- Phase 34 planning complete
+Phase: 35 — Admin Dashboard
+Status: Ready for `/gsd-discuss-phase 35`
+Last activity: 2026-05-28 — Phase 34 complete
 
 ```
-Progress: v2.0 ○ (2/9 phases) — Phases 32–33 ✓
+Progress: v2.0 ○ (3/9 phases) — Phases 32–34 ✓
 ```
 
 ## Accumulated Context
 
 - v1.9: JSON-LD BlogPosting + WebSite @graph; 112 unit tests
 - `base.html` Impeccable (~19–20/20): CSS/JS externos, skip link, inert modal, design tokens
-- Auth templates (fase 33): 5 pantallas sin inline styles ni emojis; toggles Mostrar/Ocultar
-- Admin deuda restante: profile.html, post_form, export — inline styles y emojis
+- Auth + profile (fases 33–34): pantallas auth y perfil sin inline styles ni emojis
+- Admin deuda restante: dashboard, post_form, users, export — inline styles y emojis
 - v2.0 constraint: solo CSS + templates; emails fuera de scope
 - Backlog restante: SEO-08, SEO-09
 
 ## Session Continuity
 
-**Resume command:** `/gsd-execute-phase 34`
-**Resume file:** .planning/phases/34-profile/34-01-PLAN.md
+**Resume command:** `/gsd-discuss-phase 35`
+**Resume file:** .planning/ROADMAP.md
 **Previous milestone:** `.planning/milestones/v1.9-ROADMAP.md`
 
 ---
