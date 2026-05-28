@@ -827,6 +827,31 @@ code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-si
     justify-content: center;
 }
 
+.auth-panel__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+}
+
+@media (max-width: 639px) {
+    .auth-panel__grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.auth-panel__hint {
+    font-size: 0.875em;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.auth-panel__status-body {
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: var(--space-lg);
+    text-align: center;
+}
+
 .admin-page-header {
     display: flex;
     align-items: flex-start;
