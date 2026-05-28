@@ -12,7 +12,7 @@
 
 ### Auth
 
-- [ ] **UI-02**: Login, register, forgot password, reset password y pending usan componentes compartidos, sin emojis decorativos, con estados focus/hover/error accesibles y markup semántico coherente con `base.html`
+- [x] **UI-02**: Login, register, forgot password, reset password y pending usan componentes compartidos, sin emojis decorativos, con estados focus/hover/error accesibles y markup semántico coherente con `base.html`
 
 ### Profile
 
@@ -69,7 +69,7 @@ Deferred a milestone futuro.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | UI-01 | Phase 32 | Complete |
-| UI-02 | Phase 33 | Pending |
+| UI-02 | Phase 33 | Complete |
 | UI-03 | Phase 34 | Pending |
 | UI-04 | Phase 35 | Pending |
 | UI-05 | Phase 36 | Pending |
