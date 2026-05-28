@@ -47,7 +47,7 @@ Progress: v2.0 ○ (4/9 phases) — Phases 32–35 ✓
 
 ## Session Continuity
 
-**Resume command:** `/gsd-ui-phase 36`
+**Resume command:** `/gsd-plan-phase 36`
 **Resume file:** .planning/phases/36-admin-post-form/36-UI-SPEC.md
 **Previous milestone:** `.planning/milestones/v1.9-ROADMAP.md`
 
