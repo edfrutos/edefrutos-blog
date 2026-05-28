@@ -8,9 +8,18 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
-## Current Milestone
+## Current Milestone: v2.0 UI Pro Max
 
-(v1.9 shipped 2026-05-28 — planificar siguiente con `/gsd-new-milestone`)
+**Goal:** Unificar admin, auth y superficies públicas bajo DESIGN.md e Impeccable — sin emojis decorativos, sin inline styles, WCAG 2.2 AA.
+
+**Target features:**
+- Auth completo (login, register, forgot/reset, pending)
+- Perfil de usuario
+- Admin: dashboard, post form, users, export
+- Público: contact, blog, post detail polish
+- Audit a11y final cross-superficies
+
+**Constraints:** Solo CSS + templates (sin cambios backend ni emails). Fases 32–40.
 
 ## Current State (post-v1.9)
 
@@ -25,14 +34,22 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **SEO social:** Meta OG/Twitter en posts y listado `/blog`; `og:image` vía companion o default
 - **SEO crawl:** `/sitemap.xml`, `/robots.txt`, `<link rel="canonical">` en rutas públicas
 - **SEO structured data:** JSON-LD `BlogPosting` en post detail; `@graph` WebSite + CollectionPage en `/blog` p1
-- **UI:** Layout Impeccable — CSS/JS externos, a11y hardened (`static/css/app.css`, `static/js/app.js`)
+- **UI:** Layout Impeccable en `base.html` — CSS/JS externos, a11y hardened (`static/css/app.css`, `static/js/app.js`); admin/auth con deuda visual (inline styles, emojis)
 - **Benchmarks:** Baseline en `.planning/intel/WEBP-ROUTE-BENCHMARKS.md`
 
-## Next Milestone Goals
-
-Por definir — candidatos en backlog: SEO-08 (hreflang), SEO-09 (BreadcrumbList), UI-01 (admin/auth polish).
-
 ## Requirements
+
+### Active (v2.0)
+
+- UI-01 — Foundation: tokens, componentes CSS compartidos, macros Jinja
+- UI-02 — Auth templates (login, register, forgot, reset, pending)
+- UI-03 — Perfil de usuario
+- UI-04 — Admin dashboard
+- UI-05 — Admin post form
+- UI-06 — Admin users + user edit
+- UI-07 — Admin export
+- UI-08 — Public templates polish (contact, blog, post detail, index, errors)
+- A11Y-01 — Audit a11y final cross-superficies
 
 ### Validated (v1.0 + v1.1)
 
@@ -83,11 +100,12 @@ Por definir — candidatos en backlog: SEO-08 (hreflang), SEO-09 (BreadcrumbList
 
 - SEO-08 — hreflang / i18n SEO
 - SEO-09 — BreadcrumbList JSON-LD
-- UI-01 — UI Pro Max en admin/auth (sin emojis)
 
 ## Context
 
 **Stack:** Python 3.11, Flask, SQLAlchemy, SQLite/PostgreSQL/MariaDB, Pyright strict, pytest, Playwright, Pillow.
+
+**Design:** `DESIGN.md`, `.impeccable/design.json`, registro product en admin/auth, registro brand en blog público.
 
 **Testing:** `pytest.ini` excluye `e2e`, `postgresql`, `benchmark` por defecto.
 
@@ -100,6 +118,7 @@ Por definir — candidatos en backlog: SEO-08 (hreflang), SEO-09 (BreadcrumbList
 - **SQLite dev:** Default local; PostgreSQL opt-in vía env/CI
 - **Pillow:** AVIF solo si codec disponible; JPEG fallback obligatorio
 - **CI:** Nuevos checks como jobs paralelos opt-in
+- **v2.0 UI:** Solo CSS + templates — sin cambios backend, sin emails
 
 ## Key Decisions
 
@@ -107,7 +126,7 @@ Por definir — candidatos en backlog: SEO-08 (hreflang), SEO-09 (BreadcrumbList
 |----------|-----------|---------|
 | Migrate antes de PG (v1.6) | Schema versionado antes de cambiar motor | ✓ Good |
 | PG/benchmarks opt-in CI (v1.6) | No ralentizar gate default | ✓ Good |
-| AVIF degradable (v1.6) | Entornos sin libavif siguen funcionando | ✓ Good |
+| AVIF degradable (v1.6) | Entornos sin libavif siguen funcionan | ✓ Good |
 | Pillow triple-output (v1.6) | Reutilizar pipeline v1.5 | ✓ Good |
 | SITE_URL antes de meta tags (v1.7) | Crawlers exigen URLs absolutas | ✓ Good |
 | OG companion sin backfill (v1.7) | Política v1.5/v1.6 para uploads | ✓ Good |
@@ -118,6 +137,8 @@ Por definir — candidatos en backlog: SEO-08 (hreflang), SEO-09 (BreadcrumbList
 | @graph WebSite + CollectionPage (v1.9) | SEO-07b + semántica de listado | ✓ Good |
 | JSON-LD solo en /blog p1 (v1.9) | Identidad sitio no cambia por paginación | ✓ Good |
 | Helper Python + tojson (v1.9) | Testeable; paridad con meta OG | ✓ Good |
+| CSS-only v2.0 (v2.0) | UI sin riesgo backend; paridad Impeccable | Pending |
+| Fases 32+ continúan numeración (v2.0) | Historial GSD coherente post-v1.9 | Pending |
 
 ## Evolution
 
@@ -194,4 +215,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-28 after v1.9 milestone*
+*Last updated: 2026-05-21 — milestone v2.0 UI Pro Max started*

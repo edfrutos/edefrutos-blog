@@ -1,11 +1,11 @@
 ---
 gsd_state_version: 1.0
-milestone: none
-milestone_name: none
-status: Ready for `/gsd-new-milestone`
-last_updated: "2026-05-28T16:00:00.000Z"
+milestone: v2.0
+milestone_name: UI Pro Max
+status: Defining requirements
+last_updated: "2026-05-21T12:00:00.000Z"
 progress:
-  total_phases: 0
+  total_phases: 9
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -13,35 +13,39 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-05-28 — v1.9 archived
+**Last updated:** 2026-05-21 — milestone v2.0 started
 
 ## Project Reference
 
-See: `.planning/PROJECT.md` (updated 2026-05-28)
+See: `.planning/PROJECT.md` (updated 2026-05-21)
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** Planificar siguiente milestone
+**Current focus:** v2.0 UI Pro Max — CSS + templates, Impeccable parity
 
 ## Current Position
 
-Milestone: v1.9 shipped (tag `v1.9`)
-**Status:** Ready for `/gsd-new-milestone`
+Phase: Not started (roadmap defined)
+Plan: —
+Status: Ready for `/gsd-discuss-phase 32`
+Last activity: 2026-05-21 — Milestone v2.0 initialized
 
 ```
-Progress: v1.0 ✓ · … · v1.9 ✓
+Progress: v1.0 ✓ · … · v1.9 ✓ · v2.0 ○ (0/9 phases)
 ```
 
 ## Accumulated Context
 
 - v1.9: JSON-LD BlogPosting + WebSite @graph; 112 unit tests
-- Backlog: SEO-08, SEO-09, UI-01
-- Impeccable UI base layout shipped (parallel work)
+- `base.html` Impeccable (~19–20/20): CSS/JS externos, skip link, inert modal, design tokens
+- Admin/auth deuda: inline `style=`, emojis (👤, 📝, ⏳, 📐), JS inline en post_form/export
+- v2.0 constraint: solo CSS + templates; emails fuera de scope
+- Backlog restante: SEO-08, SEO-09
 
 ## Session Continuity
 
-**Resume command:** `/gsd-new-milestone`
-**Milestone archive:** `.planning/milestones/v1.9-ROADMAP.md`
+**Resume command:** `/gsd-discuss-phase 32`
+**Previous milestone:** `.planning/milestones/v1.9-ROADMAP.md`
 
 ---
-*v1.9 SEO Structured Data — archived 2026-05-28*
+*v2.0 UI Pro Max — started 2026-05-21*
