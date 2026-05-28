@@ -47,3 +47,15 @@ def admin_user(app, db_session) -> int:
         user.is_active = True
         db.session.commit()
         return user.id
+
+
+@pytest.fixture(scope='function')
+def logged_in_client(app, admin_user):
+    """Cliente con sesión admin autenticada."""
+    client = app.test_client()
+    response = client.post(
+        '/auth/login',
+        data={'username': ADMIN_USERNAME, 'password': ADMIN_PASSWORD},
+    )
+    assert response.status_code == 302, f'Login falló: {response.status_code}'
+    return client

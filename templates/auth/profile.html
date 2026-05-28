@@ -1,121 +1,58 @@
 {% extends "base.html" %}
+{% from 'macros/ui.html' import page_header %}
 
 {% block title %}Mi perfil — EdeFrutos Blog{% endblock %}
 
 {% block content %}
 
-<style>
-    /* ── Avatar upload ── */
-    .avatar-wrapper {
-        position: relative;
-        width: 96px;
-        height: 96px;
-        margin: 0 auto 16px;
-        cursor: pointer;
-    }
-    .avatar-img {
-        width: 96px; height: 96px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 3px solid var(--border);
-        display: block;
-    }
-    .avatar-initial {
-        width: 96px; height: 96px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, var(--primary), var(--secondary));
-        color: white; font-size: 2.4em; font-weight: 700;
-        display: flex; align-items: center; justify-content: center;
-        border: 3px solid transparent;
-    }
-    .avatar-overlay {
-        position: absolute; inset: 0;
-        border-radius: 50%;
-        background: rgba(0,0,0,0.45);
-        display: flex; align-items: center; justify-content: center;
-        opacity: 0;
-        transition: opacity 0.2s;
-        color: white; font-size: 0.75em; font-weight: 600;
-        text-align: center; line-height: 1.3;
-        flex-direction: column; gap: 4px;
-    }
-    .avatar-wrapper:hover .avatar-overlay { opacity: 1; }
-    .avatar-camera { font-size: 1.6em; }
+{% call page_header('Mi perfil') %}
+<a href="{{ url_for('main.blog') }}" class="btn btn-outline btn-sm">Volver</a>
+{% endcall %}
 
-    /* Zona de drop */
-    .avatar-drop-zone {
-        border: 2px dashed var(--border);
-        border-radius: 10px;
-        padding: 16px;
-        text-align: center;
-        cursor: pointer;
-        transition: all 0.2s;
-        background: #fafafa;
-        margin-top: 12px;
-    }
-    .avatar-drop-zone:hover,
-    .avatar-drop-zone.dragover {
-        border-color: var(--primary);
-        background: #f0f4ff;
-    }
-    .avatar-drop-zone p { font-size: 0.82em; color: var(--text-light); margin: 4px 0 0; }
-</style>
+<div class="profile-layout">
 
-<div class="flex items-center justify-between" style="margin-bottom: 24px;">
-    <h1 style="font-size: 1.6em; color: var(--dark);">👤 Mi perfil</h1>
-    <a href="{{ url_for('main.blog') }}" class="btn btn-outline btn-sm">← Volver</a>
-</div>
+    <div class="profile-sidebar card text-center">
 
-<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px; align-items: start;">
-
-    <!-- ── Tarjeta lateral ── -->
-    <div class="card" style="text-align: center;">
-
-        <!-- Avatar con preview en tiempo real -->
-        <div class="avatar-wrapper" id="avatarWrapper" title="Haz clic para cambiar la foto">
+        <div class="avatar-wrapper" id="avatarWrapper" title="Haz clic para cambiar la foto" tabindex="0">
             {% if current_user.avatar_url %}
             <img src="{{ current_user.avatar_url }}" alt="Avatar" class="avatar-img" id="avatarPreview">
             {% else %}
             <div class="avatar-initial" id="avatarInitial">
                 {{ (current_user.first_name or current_user.username)[0] | upper }}
             </div>
-            <img src="" alt="Avatar" class="avatar-img" id="avatarPreview" style="display:none;">
+            <img src="" alt="Avatar" class="avatar-img is-hidden" id="avatarPreview">
             {% endif %}
             <div class="avatar-overlay">
-                <span class="avatar-camera">📷</span>
                 <span>Cambiar foto</span>
             </div>
         </div>
 
-        <!-- Input oculto de fichero -->
-        <input type="file" id="avatarInput" name="avatar" accept="image/jpeg,image/png,image/gif,image/webp"
-               style="display:none;" form="profileForm">
+        <input type="file" id="avatarInput" name="avatar"
+               accept="image/jpeg,image/png,image/gif,image/webp"
+               class="avatar-input" form="profileForm">
 
-        <!-- Zona de drop -->
-        <div class="avatar-drop-zone" id="avatarDropZone">
-            <strong style="font-size:0.85em; color: var(--primary);">Arrastra una foto aquí</strong>
+        <div class="avatar-drop-zone" id="avatarDropZone"
+             role="button" tabindex="0" aria-label="Subir foto de perfil">
+            <strong class="avatar-drop-zone__lead">Arrastra una foto aquí</strong>
             <p>o haz clic en el avatar</p>
             <p>JPG, PNG, GIF, WEBP · máx 2 MB</p>
         </div>
 
-        <!-- Botón eliminar avatar (solo si tiene uno) -->
         {% if current_user.avatar_url %}
-        <form method="POST" action="{{ url_for('auth.profile_delete_avatar') }}" style="margin-top: 10px;"
+        <form method="POST" action="{{ url_for('auth.profile_delete_avatar') }}"
+              class="profile-delete-form"
               onsubmit="return confirm('¿Eliminar la foto de perfil?')">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="btn btn-danger btn-sm" style="width: 100%;">
-                🗑 Eliminar foto
-            </button>
+            <button type="submit" class="btn btn-danger btn-sm">Eliminar foto</button>
         </form>
         {% endif %}
 
-        <!-- Info del usuario -->
-        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
-            <strong style="font-size: 1em; color: var(--dark);">{{ current_user.full_name }}</strong>
-            <p class="text-muted" style="font-size: 0.82em; margin-top: 4px;">{{ current_user.email }}</p>
-            <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 0.8em;">
+        <div class="profile-meta">
+            <strong class="profile-meta__name">{{ current_user.full_name }}</strong>
+            <p class="text-muted profile-meta__email">{{ current_user.email }}</p>
+            <div class="profile-meta__details">
                 {% if current_user.is_admin %}
-                <span class="badge badge-info" style="align-self: center;">Administrador</span>
+                <span class="badge badge-info">Administrador</span>
                 {% endif %}
                 <span class="text-muted">Miembro desde {{ current_user.created_at.strftime('%B %Y') }}</span>
                 {% if current_user.last_login %}
@@ -125,78 +62,88 @@
         </div>
     </div>
 
-    <!-- ── Formulario de edición ── -->
-    <div class="card">
+    <div class="profile-form card">
         <form method="POST" enctype="multipart/form-data" id="profileForm">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <h2 style="font-size: 1.1em; color: var(--dark); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
-                Datos personales
-            </h2>
+            <h2 class="profile-section-title">Datos personales</h2>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="auth-panel__grid">
                 <div class="form-group">
                     <label for="first_name">Nombre</label>
                     <input type="text" id="first_name" name="first_name"
                            value="{{ current_user.first_name or '' }}"
-                           placeholder="Tu nombre">
+                           placeholder="Tu nombre" autocomplete="given-name">
                 </div>
                 <div class="form-group">
                     <label for="last_name">Apellidos</label>
                     <input type="text" id="last_name" name="last_name"
                            value="{{ current_user.last_name or '' }}"
-                           placeholder="Tus apellidos">
+                           placeholder="Tus apellidos" autocomplete="family-name">
                 </div>
             </div>
 
             <div class="form-group">
                 <label for="email">Email *</label>
                 <input type="email" id="email" name="email"
-                       value="{{ current_user.email }}" required>
+                       value="{{ current_user.email }}" required autocomplete="email">
             </div>
 
             <div class="form-group">
-                <label style="color: var(--text-light); font-size: 0.85em;">Nombre de usuario</label>
-                <input type="text" value="{{ current_user.username }}" disabled
-                       style="background: #f3f4f6; color: var(--text-light); cursor: not-allowed;">
+                <label for="username">Nombre de usuario</label>
+                <input type="text" id="username" value="{{ current_user.username }}"
+                       disabled class="form-control--disabled">
                 <small class="text-muted">El nombre de usuario no se puede cambiar.</small>
             </div>
 
-            <h2 style="font-size: 1.1em; color: var(--dark); margin: 24px 0 16px; padding-top: 16px; border-top: 1px solid var(--border);">
-                Cambiar contraseña <span class="text-muted" style="font-size: 0.8em; font-weight: 400;">(opcional)</span>
+            <h2 class="profile-section-title profile-section-title--spaced">
+                Cambiar contraseña
+                <span class="auth-panel__hint">(opcional)</span>
             </h2>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="auth-panel__grid">
                 <div class="form-group">
                     <label for="password">Nueva contraseña</label>
-                    <input type="password" id="password" name="password"
-                           placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+                    <div class="password-field">
+                        <input type="password" id="password" name="password"
+                               placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+                        <button type="button" class="password-toggle"
+                                onclick="togglePwd('password','pwdToggle1')"
+                                id="pwdToggle1" aria-controls="password" aria-pressed="false">Mostrar</button>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="password2">Confirmar contraseña</label>
-                    <input type="password" id="password2" name="password2"
-                           placeholder="Repite la contraseña" autocomplete="new-password">
+                    <div class="password-field">
+                        <input type="password" id="password2" name="password2"
+                               placeholder="Repite la contraseña" autocomplete="new-password">
+                        <button type="button" class="password-toggle"
+                                onclick="togglePwd('password2','pwdToggle2')"
+                                id="pwdToggle2" aria-controls="password2" aria-pressed="false">Mostrar</button>
+                    </div>
                 </div>
             </div>
             <small class="text-muted">Deja estos campos vacíos si no quieres cambiar la contraseña.</small>
 
-            <div class="flex justify-between items-center" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);">
+            <div class="profile-actions">
                 <a href="{{ url_for('main.blog') }}" class="btn btn-outline">Cancelar</a>
-                <button type="submit" class="btn btn-primary">💾 Guardar cambios</button>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
             </div>
         </form>
     </div>
 
 </div>
 
-<style>
-@media (max-width: 640px) {
-    div[style*="grid-template-columns: 1fr 2fr"] { grid-template-columns: 1fr !important; }
-    div[style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: 1fr !important; }
-}
-</style>
-
 <script>
+function togglePwd(inputId, btnId) {
+  const input = document.getElementById(inputId);
+  const btn   = document.getElementById(btnId);
+  const hidden = input.type === 'password';
+  input.type = hidden ? 'text' : 'password';
+  btn.textContent = hidden ? 'Ocultar' : 'Mostrar';
+  btn.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+}
+
 const avatarInput   = document.getElementById('avatarInput');
 const avatarPreview = document.getElementById('avatarPreview');
 const avatarInitial = document.getElementById('avatarInitial');
@@ -213,22 +160,31 @@ function showPreview(file) {
     const reader = new FileReader();
     reader.onload = function(e) {
         avatarPreview.src = e.target.result;
-        avatarPreview.style.display = 'block';
-        if (avatarInitial) avatarInitial.style.display = 'none';
+        avatarPreview.classList.remove('is-hidden');
+        if (avatarInitial) avatarInitial.classList.add('is-hidden');
     };
     reader.readAsDataURL(file);
 }
 
-// Clic en el avatar o en la zona de drop → abre el selector
 avatarWrapper.addEventListener('click', () => avatarInput.click());
+avatarWrapper.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        avatarInput.click();
+    }
+});
 dropZone.addEventListener('click', () => avatarInput.click());
+dropZone.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        avatarInput.click();
+    }
+});
 
-// Cambio en el input
 avatarInput.addEventListener('change', () => {
     if (avatarInput.files[0]) showPreview(avatarInput.files[0]);
 });
 
-// Drag & drop
 dropZone.addEventListener('dragover', e => {
     e.preventDefault();
     dropZone.classList.add('dragover');
@@ -239,7 +195,6 @@ dropZone.addEventListener('drop', e => {
     dropZone.classList.remove('dragover');
     const file = e.dataTransfer.files[0];
     if (file) {
-        // Asignar al input para que se envíe con el formulario
         const dt = new DataTransfer();
         dt.items.add(file);
         avatarInput.files = dt.files;
