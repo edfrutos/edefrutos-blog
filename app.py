@@ -91,6 +91,7 @@ def create_app(config_name: str | None = None) -> Flask:
         post_blogposting_json_ld,
         post_meta_description,
         post_social_image_url,
+        site_listing_json_ld,
         site_listing_og_url,
         site_meta_description,
         site_meta_title,
@@ -119,6 +120,10 @@ def create_app(config_name: str | None = None) -> Flask:
     @app.template_global(name='post_blogposting_json_ld')
     def _template_post_blogposting_json_ld(post: Post) -> dict[str, Any]:
         return post_blogposting_json_ld(post)
+
+    @app.template_global(name='site_listing_json_ld')
+    def _template_site_listing_json_ld() -> dict[str, Any]:
+        return site_listing_json_ld()
 
     @app.template_global(name='site_meta_title')
     def _template_site_meta_title() -> str:

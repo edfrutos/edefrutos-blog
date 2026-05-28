@@ -24,6 +24,12 @@
 <meta name="twitter:image" content="{{ listing_image }}">
 {% endblock %}
 
+{% block structured_data %}
+{% if posts.page == 1 %}
+<script type="application/ld+json">{{ site_listing_json_ld() | tojson }}</script>
+{% endif %}
+{% endblock %}
+
 {% block content %}
 
 <div class="flex items-center justify-between mb-2">

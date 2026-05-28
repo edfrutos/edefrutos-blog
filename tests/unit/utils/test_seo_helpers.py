@@ -10,6 +10,7 @@ from utils.seo_helpers import (
     post_blogposting_json_ld,
     post_meta_description,
     post_social_image_url,
+    site_listing_json_ld,
     site_listing_og_url,
     site_meta_description,
     site_meta_title,
@@ -166,3 +167,29 @@ def test_post_blogposting_json_ld_fields(app, admin_user, db_session):
         assert data['datePublished'].endswith('Z')
         assert data['dateModified'].endswith('Z')
         assert data['inLanguage'] == 'es-ES'
+
+
+def test_site_listing_json_ld_graph(app):
+    with app.app_context():
+        data = site_listing_json_ld()
+
+        assert data['@context'] == 'https://schema.org'
+        assert len(data['@graph']) == 2
+
+        website = data['@graph'][0]
+        collection = data['@graph'][1]
+
+        assert website['@type'] == 'WebSite'
+        assert website['@id'] == 'https://test.example.com/blog#website'
+        assert website['url'] == 'https://test.example.com/blog'
+        assert website['name'] == 'EdeFrutos Blog'
+        assert 'Artículos' in website['description']
+        assert website['image'] == (
+            'https://test.example.com/static/images/og-default.jpg'
+        )
+        assert website['inLanguage'] == 'es-ES'
+
+        assert collection['@type'] == 'CollectionPage'
+        assert collection['@id'] == 'https://test.example.com/blog#webpage'
+        assert collection['url'] == 'https://test.example.com/blog'
+        assert collection['isPartOf'] == {'@id': website['@id']}

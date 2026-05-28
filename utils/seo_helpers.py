@@ -117,3 +117,36 @@ def post_blogposting_json_ld(post: Post) -> dict[str, Any]:
         },
         'inLanguage': 'es-ES',
     }
+
+
+def site_listing_json_ld() -> dict[str, Any]:
+    """Dict JSON-LD @graph WebSite + CollectionPage para listado /blog."""
+    listing_url = site_listing_og_url()
+    website_id = f'{listing_url}#website'
+    webpage_id = f'{listing_url}#webpage'
+    title = site_meta_title()
+    description = site_meta_description()
+    image = default_og_image_url()
+    return {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'WebSite',
+                '@id': website_id,
+                'url': listing_url,
+                'name': title,
+                'description': description,
+                'image': image,
+                'inLanguage': 'es-ES',
+            },
+            {
+                '@type': 'CollectionPage',
+                '@id': webpage_id,
+                'url': listing_url,
+                'name': title,
+                'description': description,
+                'inLanguage': 'es-ES',
+                'isPartOf': {'@id': website_id},
+            },
+        ],
+    }

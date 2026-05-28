@@ -102,6 +102,46 @@ def test_blog_listing_emits_open_graph_and_twitter_tags(app, admin_user, db_sess
     assert 'name="twitter:description"' in html
 
 
+def _extract_json_ld(html: str) -> dict:
+    match = re.search(
+        r'<script type="application/ld\+json">(.*?)</script>',
+        html,
+        re.DOTALL,
+    )
+    assert match is not None
+    return json.loads(match.group(1))
+
+
+def test_blog_listing_emits_website_json_ld(app, admin_user, db_session):
+    _published_post(app, admin_user)
+    client = app.test_client()
+    html = client.get('/blog').data.decode()
+
+    data = _extract_json_ld(html)
+    types = {node['@type'] for node in data['@graph']}
+
+    assert types == {'WebSite', 'CollectionPage'}
+    website = next(n for n in data['@graph'] if n['@type'] == 'WebSite')
+    assert website['name'] == 'EdeFrutos Blog'
+    assert website['url'] == 'https://test.example.com/blog'
+    assert website['image'] == 'https://test.example.com/static/images/og-default.jpg'
+    assert 'description' in website
+
+
+def test_blog_listing_page_two_omits_json_ld(app, admin_user, db_session):
+    for i in range(6):
+        _published_post(
+            app,
+            admin_user,
+            title=f'Paginación {i}',
+            slug=f'paginacion-post-{i}',
+        )
+    client = app.test_client()
+    html = client.get('/blog?page=2').data.decode()
+
+    assert 'application/ld+json' not in html
+
+
 def test_post_detail_emits_blogposting_json_ld(app, admin_user, db_session):
     slug = _published_post(
         app,
