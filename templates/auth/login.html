@@ -2,10 +2,10 @@
 {% block title %}Iniciar sesión{% endblock %}
 
 {% block content %}
-<div style="max-width:420px;margin:60px auto;">
+<div class="auth-panel">
   <div class="card">
-    <h1 style="font-size:1.5em;color:var(--dark);margin-bottom:6px;text-align:center;">Iniciar sesión</h1>
-    <p class="text-muted text-center" style="margin-bottom:28px;font-size:0.9em;">
+    <h1 class="auth-panel__title">Iniciar sesión</h1>
+    <p class="auth-panel__lead text-muted text-center">
       Accede con tu usuario o email
     </p>
 
@@ -31,24 +31,24 @@
         </div>
       </div>
 
-      <div class="form-group" style="display:flex;align-items:center;justify-content:space-between;">
-        <label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:400;cursor:pointer;">
-          <input type="checkbox" name="remember" style="width:auto;">
+      <div class="form-group auth-panel__row">
+        <label class="auth-panel__remember">
+          <input type="checkbox" name="remember">
           Mantener sesión
         </label>
-        <a href="{{ url_for('auth.forgot_password') }}" style="font-size:0.85em;color:var(--primary);">
+        <a href="{{ url_for('auth.forgot_password') }}" class="auth-panel__link">
           ¿Olvidaste tu contraseña?
         </a>
       </div>
 
-      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
-        Entrar
-      </button>
+      <div class="auth-panel__submit">
+        <button type="submit" class="btn btn-primary">Entrar</button>
+      </div>
     </form>
 
-    <p class="text-center text-muted mt-2" style="font-size:0.85em;">
+    <p class="text-center text-muted mt-2">
       ¿No tienes cuenta?
-      <a href="{{ url_for('auth.register') }}" style="color:var(--primary);">Solicitar acceso</a>
+      <a href="{{ url_for('auth.register') }}" class="auth-panel__link">Solicitar acceso</a>
     </p>
   </div>
 </div>

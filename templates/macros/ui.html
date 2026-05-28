@@ -1,0 +1,23 @@
+{% macro page_header(title, subtitle=None) %}
+<div class="admin-page-header">
+  <div>
+    <h1 class="admin-page-header__title">{{ title }}</h1>
+    {% if subtitle %}
+    <p class="admin-page-header__subtitle">{{ subtitle }}</p>
+    {% endif %}
+  </div>
+  {% if caller %}
+  <div class="admin-page-header__actions">{{ caller() }}</div>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro empty_state(heading, body, show_icon=True) %}
+<div class="empty-state">
+  {% if show_icon %}
+  <div class="empty-state__icon" aria-hidden="true">—</div>
+  {% endif %}
+  <h2 class="empty-state__heading">{{ heading }}</h2>
+  <p class="empty-state__body">{{ body }}</p>
+</div>
+{% endmacro %}
