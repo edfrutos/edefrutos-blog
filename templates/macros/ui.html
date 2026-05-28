@@ -1,9 +1,9 @@
-{% macro page_header(title, subtitle=None) %}
+{% macro page_header(title, subtitle=None, subtitle_class='') %}
 <div class="admin-page-header">
   <div>
     <h1 class="admin-page-header__title">{{ title }}</h1>
     {% if subtitle %}
-    <p class="admin-page-header__subtitle">{{ subtitle }}</p>
+    <p class="admin-page-header__subtitle {{ subtitle_class }}">{{ subtitle }}</p>
     {% endif %}
   </div>
   {% if caller %}

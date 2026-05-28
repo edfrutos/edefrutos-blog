@@ -1,130 +1,130 @@
 {% extends "base.html" %}
+{% from 'macros/ui.html' import page_header, empty_state %}
+
 {% block title %}Admin — Usuarios{% endblock %}
 
 {% block content %}
 
-<div class="flex items-center justify-between" style="margin-bottom:24px;">
-  <div>
-    <h1 style="font-size:1.6em;color:var(--dark);">Usuarios</h1>
-    {% if pending_count > 0 %}
-    <p style="color:var(--error);font-size:0.9em;margin-top:4px;">
-      ⚠️ {{ pending_count }} usuario{{ 's' if pending_count != 1 else '' }} pendiente{{ 's' if pending_count != 1 else '' }} de aprobación
-    </p>
-    {% endif %}
-  </div>
-  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">← Posts</a>
-</div>
+{% set subtitle = none %}
+{% if pending_count > 0 %}
+  {% set subtitle = pending_count ~ ' usuario' ~ ('s' if pending_count != 1 else '') ~ ' pendiente' ~ ('s' if pending_count != 1 else '') ~ ' de aprobación' %}
+{% endif %}
 
-<!-- Filtros -->
-<div class="flex gap-2 flex-wrap" style="margin-bottom:20px;">
+{% call page_header('Usuarios', subtitle, 'admin-page-header__subtitle--alert' if pending_count > 0 else '') %}
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">Volver al panel</a>
+{% endcall %}
+
+<div class="admin-users-filters">
   {% for label, value in [('Todos','all'),('Pendientes','pending'),('Activos','active'),('Desactivados','inactive')] %}
   <a href="{{ url_for('admin.users', filter=value) }}"
-     class="btn btn-sm {{ 'btn-primary' if filter_status == value else 'btn-outline' }}">
+     class="btn btn-sm {{ 'btn-primary' if filter_status == value else 'btn-outline' }}"
+     {% if filter_status == value %}aria-current="page"{% endif %}>
     {{ label }}
     {% if value == 'pending' and pending_count > 0 %}
-    <span style="background:white;color:var(--error);border-radius:10px;padding:0 6px;font-size:0.8em;margin-left:2px;">{{ pending_count }}</span>
+    <span class="admin-users-filters__count">{{ pending_count }}</span>
     {% endif %}
   </a>
   {% endfor %}
 </div>
 
 {% if users %}
-<div class="card" style="padding:0;overflow:hidden;">
-  <table>
-    <thead>
-      <tr>
-        <th>Usuario</th>
-        <th>Email</th>
-        <th>Estado</th>
-        <th>Rol</th>
-        <th>Registro</th>
-        <th>Último acceso</th>
-        <th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for user in users %}
-      <tr>
-        <td>
-          <strong>{{ user.username }}</strong>
-          {% if user.full_name != user.username %}
-          <br><span class="text-muted" style="font-size:0.82em;">{{ user.full_name }}</span>
-          {% endif %}
-        </td>
-        <td style="font-size:0.88em;">{{ user.email }}</td>
-        <td>
-          {% if not user.is_active %}
-            <span class="badge" style="background:#fee2e2;color:#991b1b;">Desactivado</span>
-          {% elif not user.is_approved %}
-            <span class="badge badge-warning">Pendiente</span>
-          {% else %}
-            <span class="badge badge-success">Activo</span>
-          {% endif %}
-        </td>
-        <td>
-          {% if user.is_admin %}
-            <span class="badge badge-info">Admin</span>
-          {% else %}
-            <span class="text-muted" style="font-size:0.85em;">Usuario</span>
-          {% endif %}
-        </td>
-        <td style="font-size:0.82em;color:var(--text-light);">
-          {{ user.created_at.strftime('%d/%m/%Y') }}
-        </td>
-        <td style="font-size:0.82em;color:var(--text-light);">
-          {{ user.last_login.strftime('%d/%m/%Y %H:%M') if user.last_login else '—' }}
-        </td>
-        <td>
-          <div class="flex gap-2 flex-wrap">
+<div class="admin-users-section">
+  <div class="card card--flush">
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Usuario</th>
+            <th scope="col">Email</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Rol</th>
+            <th scope="col">Registro</th>
+            <th scope="col">Último acceso</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td>
+              <strong>{{ user.username }}</strong>
+              {% if user.full_name != user.username %}
+              <br><span class="admin-table__subname">{{ user.full_name }}</span>
+              {% endif %}
+            </td>
+            <td class="admin-table__email">{{ user.email }}</td>
+            <td>
+              {% if not user.is_active %}
+                <span class="badge badge-deactivated">Desactivado</span>
+              {% elif not user.is_approved %}
+                <span class="badge badge-warning">Pendiente</span>
+              {% else %}
+                <span class="badge badge-success">Activo</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if user.is_admin %}
+                <span class="badge badge-info">Admin</span>
+              {% else %}
+                <span class="admin-table__role-muted">Usuario</span>
+              {% endif %}
+            </td>
+            <td class="admin-table__date">
+              {{ user.created_at.strftime('%d/%m/%Y') }}
+            </td>
+            <td class="admin-table__date">
+              {{ user.last_login.strftime('%d/%m/%Y %H:%M') if user.last_login else '—' }}
+            </td>
+            <td>
+              <div class="admin-table__actions">
+                <a href="{{ url_for('admin.user_edit', user_id=user.id) }}" class="btn btn-outline btn-sm">
+                  Editar
+                </a>
 
-            <!-- Editar siempre disponible (incluso para el propio usuario) -->
-            <a href="{{ url_for('admin.user_edit', user_id=user.id) }}" class="btn btn-outline btn-sm">
-              ✏️ Editar
-            </a>
+                {% if user.id != current_user.id %}
 
-            {% if user.id != current_user.id %}
+                {% if not user.is_approved or not user.is_active %}
+                <form method="POST" action="{{ url_for('admin.user_approve', user_id=user.id) }}" class="admin-table__inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-success btn-sm">Aprobar</button>
+                </form>
+                {% endif %}
 
-            {% if not user.is_approved or not user.is_active %}
-            <form method="POST" action="{{ url_for('admin.user_approve', user_id=user.id) }}" style="display:inline;">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn btn-success btn-sm">Aprobar</button>
-            </form>
-            {% endif %}
+                {% if user.is_approved and user.is_active %}
+                <form method="POST" action="{{ url_for('admin.user_reject', user_id=user.id) }}" class="admin-table__inline-form"
+                      onsubmit="return confirm('¿Desactivar a {{ user.username }}?')">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-warning btn-sm">Desactivar</button>
+                </form>
+                {% endif %}
 
-            {% if user.is_approved and user.is_active %}
-            <form method="POST" action="{{ url_for('admin.user_reject', user_id=user.id) }}" style="display:inline;"
-                  onsubmit="return confirm('¿Desactivar a {{ user.username }}?')">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn btn-warning btn-sm">Desactivar</button>
-            </form>
-            {% endif %}
+                <form method="POST" action="{{ url_for('admin.user_toggle_admin', user_id=user.id) }}" class="admin-table__inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-outline btn-sm">
+                    {{ 'Quitar admin' if user.is_admin else 'Hacer admin' }}
+                  </button>
+                </form>
 
-            <form method="POST" action="{{ url_for('admin.user_toggle_admin', user_id=user.id) }}" style="display:inline;">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn btn-outline btn-sm">
-                {{ 'Quitar admin' if user.is_admin else 'Hacer admin' }}
-              </button>
-            </form>
+                <form method="POST" action="{{ url_for('admin.user_delete', user_id=user.id) }}" class="admin-table__inline-form"
+                      onsubmit="return confirm('¿Eliminar permanentemente a {{ user.username }}? Esta acción no se puede deshacer.')">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                </form>
 
-            <form method="POST" action="{{ url_for('admin.user_delete', user_id=user.id) }}" style="display:inline;"
-                  onsubmit="return confirm('¿Eliminar permanentemente a {{ user.username }}? Esta acción no se puede deshacer.')">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
-            </form>
-
-            {% endif %}
-          </div>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
 
 {% else %}
-<div class="card text-center" style="padding:50px 20px;">
-  <p style="font-size:2.5em;margin-bottom:12px;">👥</p>
-  <p class="text-muted">No hay usuarios con este filtro.</p>
+<div class="card">
+  {{ empty_state('No hay usuarios con este filtro', 'Prueba otro filtro o espera nuevas solicitudes de registro.', show_icon=False) }}
 </div>
 {% endif %}
 
