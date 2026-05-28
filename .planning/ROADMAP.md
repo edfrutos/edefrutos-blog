@@ -11,52 +11,23 @@
 - ✅ **v1.6 Production Scale & Media Evolution** — Phases 20-23 (shipped 2026-05-22) — [archivo](milestones/v1.6-ROADMAP.md)
 - ✅ **v1.7 SEO & OG Images** — Phases 24-26 (shipped 2026-05-26) — [archivo](milestones/v1.7-ROADMAP.md)
 - ✅ **v1.8 SEO Crawlability & Discovery** — Phases 27-29 (shipped 2026-05-26) — [archivo](milestones/v1.8-ROADMAP.md)
-- 🚧 **v1.9 SEO Structured Data** — Phases 30-31 (in progress)
+- ✅ **v1.9 SEO Structured Data** — Phases 30-31 (shipped 2026-05-28) — [archivo](milestones/v1.9-ROADMAP.md)
 
 ## Active Work
 
-**Milestone Goal:** Rich results con JSON-LD BlogPosting y WebSite reutilizando helpers SEO existentes.
+_No hay milestone activo. Ejecuta `/gsd-new-milestone` para definir v2.0 o el siguiente ciclo._
 
-| # | Phase | Goal | Requirements | Status |
-|---|-------|------|--------------|--------|
-| 30 | BlogPosting JSON-LD | Schema `BlogPosting` en detalle de post | SEO-07 | Complete |
-| 31 | WebSite JSON-LD | Schema `WebSite` en listado `/blog` | SEO-07b | Complete |
+<details>
+<summary>✅ v1.9 SEO Structured Data (Phases 30-31) — SHIPPED 2026-05-28</summary>
 
-## Phase Details
+| # | Phase | Goal | Status | Completed |
+|---|-------|------|--------|-----------|
+| 30 | BlogPosting JSON-LD | Schema `BlogPosting` en detalle de post | Complete | 2026-05-28 |
+| 31 | WebSite JSON-LD | `@graph` WebSite + CollectionPage en `/blog` | Complete | 2026-05-28 |
 
-### Phase 30: BlogPosting JSON-LD
+Artefactos: [milestones/v1.9-phases/](milestones/v1.9-phases/)
 
-**Goal:** Google y otros consumidores entienden cada artículo como `BlogPosting`.
-
-**Depends on:** Phase 29 (v1.8 — meta OG, canonical, SITE_URL)
-
-**Requirements:** SEO-07
-
-**Success Criteria:**
-
-1. `post_detail.html` incluye `<script type="application/ld+json">` con `@type: BlogPosting`
-2. Campos mínimos: `headline`, `description`, `url`, `image`, `datePublished`, `dateModified`, `author` (Person o name)
-3. URLs e imagen absolutas vía `absolute_url()` / `post_social_image_url()`
-4. Tests verifican JSON parseable y presencia de campos clave en HTML de post publicado
-
-**Plans:** 0/0 ready
-
-### Phase 31: WebSite JSON-LD
-
-**Goal:** El sitio declara identidad global en el listado principal.
-
-**Depends on:** Phase 30
-
-**Requirements:** SEO-07b
-
-**Success Criteria:**
-
-1. `blog.html` incluye JSON-LD `WebSite` con `name`, `url`, `description`
-2. `url` = canonical del listado (`absolute_url(url_for('main.blog'))`)
-3. Reutiliza `site_meta_title()` / `site_meta_description()` de v1.8
-4. Tests verifican JSON en GET `/blog`
-
-**Plans:** 1/1 ready
+</details>
 
 <details>
 <summary>✅ v1.8 SEO Crawlability & Discovery (Phases 27-29) — SHIPPED 2026-05-26</summary>
@@ -85,4 +56,4 @@ Artefactos: [milestones/v1.7-phases/](milestones/v1.7-phases/)
 </details>
 
 ---
-*Last updated: 2026-05-27 — v1.9 milestone started*
+*Last updated: 2026-05-28 — v1.9 milestone shipped*

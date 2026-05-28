@@ -211,10 +211,45 @@
 - Listing meta usa `og:type=website`; posts mantienen `article`
 - Milestone SEO pequeño (3 fases) encaja bien en una sesión continua
 
+## Milestone: v1.9 — SEO Structured Data
+
+**Shipped:** 2026-05-28  
+**Phases:** 2 | **Plans:** 2
+
+### What Was Built
+
+- JSON-LD `BlogPosting` en detalle de post con paridad meta OG
+- `@graph` WebSite + CollectionPage en listado `/blog` (página 1)
+- Bloque `structured_data` reutilizable en `base.html`
+
+### What Worked
+
+- Patrón fase 30 → 31: helper Python + template global + tests HTML
+- Discuss-phase 31 acotó @graph vs WebSite solo y paginación
+- Reutilización total de `site_meta_*` y `default_og_image_url()`
+
+### What Was Inefficient
+
+- `gsd-tools milestone complete` extrajo accomplishments vacíos ("Plan:")
+- Milestone incluyó trabajo Impeccable UI fuera del scope SEO (commits paralelos)
+
+### Patterns Established
+
+- `site_listing_json_ld()` retorna `@context` + `@graph`
+- JSON-LD condicional: `{% if posts.page == 1 %}` en blog.html
+- Tests negativos: ausencia de ld+json en `/blog?page=2`
+
+### Key Lessons
+
+- Rich results encajan después de crawl basics (v1.7–v1.8) sin rework
+- @graph WebSite + CollectionPage aporta semántica sin complejidad excesiva
+- Milestone de 2 fases es ideal para cierre en una sesión
+
 ## Cross-Milestone Trends
 
 | Milestone | Phases | Plans | Focus |
 |-----------|--------|-------|-------|
+| v1.9 | 2 | 2 | JSON-LD BlogPosting + WebSite graph |
 | v1.8 | 3 | 3 | Sitemap + robots/canonical + listing OG meta |
 | v1.7 | 3 | 3 | SITE_URL + OG/Twitter meta + OG image pipeline |
 | v1.6 | 4 | 4 | Migrate + PG + benchmarks + AVIF |

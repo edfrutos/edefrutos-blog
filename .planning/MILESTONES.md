@@ -1,5 +1,30 @@
 # Milestones
 
+## v1.9 SEO Structured Data (Shipped: 2026-05-28)
+
+**Phases:** 2 (30–31) | **Plans:** 2 | **Requirements:** SEO-07, SEO-07b
+
+**Goal:** Rich results con JSON-LD: `BlogPosting` en posts y `@graph` WebSite + CollectionPage en listado.
+
+**Delivered:** `post_blogposting_json_ld()` en post detail; `site_listing_json_ld()` en `/blog` p1; bloque `structured_data` reutilizable; 112 tests unitarios.
+
+**Key accomplishments:**
+
+- `post_blogposting_json_ld()`, bloque `structured_data`, paridad meta OG (Phase 30)
+- `site_listing_json_ld()` @graph WebSite + CollectionPage, condicional paginación (Phase 31)
+- Patrón helper Python + `| tojson` consistente en fases 30–31
+
+**Stats:** 38 files, ~1414 insertions (f614300..a76706f, 16 commits)
+
+**Archives:**
+
+- [Roadmap](milestones/v1.9-ROADMAP.md) · [Requirements](milestones/v1.9-REQUIREMENTS.md)
+- Phase artifacts en [milestones/v1.9-phases/](milestones/v1.9-phases/) — 30, 31
+
+**Pre-flight:** No milestone audit file; all phase summaries present; requirements 2/2 complete.
+
+---
+
 ## v1.8 SEO Crawlability & Discovery (Shipped: 2026-05-26)
 
 **Phases:** 3 (27–29) | **Plans:** 3 | **Requirements:** SEO-04, SEO-05, SEO-06

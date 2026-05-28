@@ -2,25 +2,20 @@
 
 ## What This Is
 
-Blog personal con CMS integrado: entradas en Markdown, panel de administración, autenticación con aprobación de usuarios, exportación WordPress, listado con imágenes destacadas, formulario de contacto con CSRF y envío de correo vía Gmail. Imágenes optimizadas en JPEG+WebP+AVIF con entrega progresiva vía `<picture>`. SEO técnico: sitemap dinámico, robots.txt, canonical, meta OG/Twitter en posts y listado. Schema versionado con Alembic; PostgreSQL validado en CI. La calidad se valida con pytest (unit + integración), Pyright strict, Playwright E2E y jobs CI opt-in (PostgreSQL, benchmarks).
+Blog personal con CMS integrado: entradas en Markdown, panel de administración, autenticación con aprobación de usuarios, exportación WordPress, listado con imágenes destacadas, formulario de contacto con CSRF y envío de correo vía Gmail. Imágenes optimizadas en JPEG+WebP+AVIF con entrega progresiva vía `<picture>`. SEO técnico completo: sitemap, robots, canonical, meta OG/Twitter, JSON-LD BlogPosting y WebSite. Schema versionado con Alembic; PostgreSQL validado en CI. La calidad se valida con pytest (unit + integración), Pyright strict, Playwright E2E y jobs CI opt-in (PostgreSQL, benchmarks).
 
 ## Core Value
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
-## Current Milestone: v1.9 SEO Structured Data
+## Current Milestone
 
-**Goal:** Añadir JSON-LD para rich results: `BlogPosting` en posts y `WebSite` en el listado.
+(v1.9 shipped 2026-05-28 — planificar siguiente con `/gsd-new-milestone`)
 
-**Target features:**
-
-- JSON-LD `BlogPosting` en detalle de post publicado (SEO-07)
-- JSON-LD `WebSite` en `/blog` reutilizando meta del sitio (SEO-07b)
-
-## Current State (post-v1.8)
+## Current State (post-v1.9)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
-- **Tests:** 107 pytest unit (default); markers opt-in `e2e`, `postgresql`, `benchmark`
+- **Tests:** 112 pytest unit (default); markers opt-in `e2e`, `postgresql`, `benchmark`
 - **CI:** Cinco workflows en paralelo — `tests.yml`, `type-check.yml`, `e2e.yml`, `postgresql.yml`, `benchmarks.yml`
 - **DB:** Alembic baseline `f20baseline001`; `_init_database()` usa `upgrade()` en dev/prod; SQLite default en tests
 - **PostgreSQL:** Integración opt-in vía `TEST_DATABASE_URL`; DEPLOY apéndices PG + migración SQLite→PG
@@ -29,11 +24,13 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **Imágenes:** Upload triple JPEG+WebP+AVIF; companion `.og.jpg` 1200×630; entrega `<picture>` AVIF→WebP→JPEG
 - **SEO social:** Meta OG/Twitter en posts y listado `/blog`; `og:image` vía companion o default
 - **SEO crawl:** `/sitemap.xml`, `/robots.txt`, `<link rel="canonical">` en rutas públicas
+- **SEO structured data:** JSON-LD `BlogPosting` en post detail; `@graph` WebSite + CollectionPage en `/blog` p1
+- **UI:** Layout Impeccable — CSS/JS externos, a11y hardened (`static/css/app.css`, `static/js/app.js`)
 - **Benchmarks:** Baseline en `.planning/intel/WEBP-ROUTE-BENCHMARKS.md`
 
 ## Next Milestone Goals
 
-(v1.9 activo — ver Current Milestone arriba.)
+Por definir — candidatos en backlog: SEO-08 (hreflang), SEO-09 (BreadcrumbList), UI-01 (admin/auth polish).
 
 ## Requirements
 
@@ -77,10 +74,10 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - ✓ SEO-05 — `robots.txt` + canonical en rutas públicas
 - ✓ SEO-06 — Meta OG/Twitter en listado `/blog`
 
-### Active (v1.9)
+### Validated (v1.9)
 
-- SEO-07 — JSON-LD BlogPosting en post detail
-- SEO-07b — JSON-LD WebSite en listado `/blog`
+- ✓ SEO-07 — JSON-LD BlogPosting en post detail
+- ✓ SEO-07b — JSON-LD WebSite + CollectionPage en listado `/blog`
 
 ### Deferred (backlog)
 
@@ -94,7 +91,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 **Testing:** `pytest.ini` excluye `e2e`, `postgresql`, `benchmark` por defecto.
 
-**Planning:** Milestones v1.0–v1.8 en `.planning/milestones/`.
+**Planning:** Milestones v1.0–v1.9 en `.planning/milestones/`.
 
 ## Constraints
 
@@ -115,14 +112,23 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 | SITE_URL antes de meta tags (v1.7) | Crawlers exigen URLs absolutas | ✓ Good |
 | OG companion sin backfill (v1.7) | Política v1.5/v1.6 para uploads | ✓ Good |
 | Fallo OG no bloquea CMS (v1.7) | Resiliencia en upload/save admin | ✓ Good |
-| Sitemap antes de schema JSON-LD (v1.8) | Crawl basics primero; rich results después | ✓ Good |
-| Sitemap mínimo loc+lastmod (v1.8) | Sin changefreq/priority; Google los ignora | ✓ Good |
-| Canonical /blog sin paginación (v1.8) | Coherente con sitemap fase 27 | ✓ Good |
-| JSON-LD tras crawl basics (v1.9) | Rich results después de sitemap/robots | — Pending |
+| Sitemap antes de schema JSON-LD (v1.8) | Crawl basics primero | ✓ Good |
+| Canonical /blog sin paginación (v1.8) | Coherente con sitemap | ✓ Good |
+| JSON-LD tras crawl basics (v1.9) | Rich results después de sitemap/robots | ✓ Good |
+| @graph WebSite + CollectionPage (v1.9) | SEO-07b + semántica de listado | ✓ Good |
+| JSON-LD solo en /blog p1 (v1.9) | Identidad sitio no cambia por paginación | ✓ Good |
+| Helper Python + tojson (v1.9) | Testeable; paridad con meta OG | ✓ Good |
 
 ## Evolution
 
 **Tras cada milestone:** revisar Core Value, Validated/Deferred, y estado en intel.
+
+<details>
+<summary>v1.9 milestone (archived)</summary>
+
+SEO-07/07b, fases 30–31. Ver `milestones/v1.9-ROADMAP.md` y `v1.9-phases/`.
+
+</details>
 
 <details>
 <summary>v1.8 milestone (archived)</summary>
@@ -188,4 +194,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-27 — v1.9 milestone started*
+*Last updated: 2026-05-28 after v1.9 milestone*
