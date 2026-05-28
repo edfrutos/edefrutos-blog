@@ -2,8 +2,8 @@
 gsd_state_version: 1.0
 milestone: v1.9
 milestone_name: SEO Structured Data
-status: Ready for `/gsd-discuss-phase 31` or `/gsd-plan-phase 31`
-last_updated: "2026-05-28T12:00:00.000Z"
+status: Ready for `/gsd-plan-phase 31`
+last_updated: "2026-05-28T14:00:00.000Z"
 progress:
   total_phases: 2
   completed_phases: 1
@@ -25,9 +25,9 @@ See: `.planning/PROJECT.md` (updated 2026-05-27)
 
 ## Current Position
 
-Phase: 30 complete → next 31 (WebSite JSON-LD)
-Plan: 30-01 ✓
-**Status:** Ready for `/gsd-discuss-phase 31` or `/gsd-plan-phase 31`
+Phase: 31 — context gathered, ready to plan
+Plan: —
+**Status:** Ready for `/gsd-plan-phase 31`
 
 ```
 Progress: v1.0 ✓ · … · v1.8 ✓ · v1.9 ◐ (1/2)
@@ -41,7 +41,7 @@ Progress: v1.0 ✓ · … · v1.8 ✓ · v1.9 ◐ (1/2)
 
 ## Session Continuity
 
-**Resume command:** `/gsd-discuss-phase 31`
+**Resume command:** `/gsd-plan-phase 31`
 **Roadmap:** `.planning/ROADMAP.md`
 **Requirements:** `.planning/REQUIREMENTS.md`
 
