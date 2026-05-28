@@ -16,7 +16,7 @@
 
 ### Profile
 
-- [ ] **UI-03**: Perfil de usuario (`auth/profile.html`) unificado con registro product: avatar, formulario y acciones sin inline styles ni emojis
+- [x] **UI-03**: Perfil de usuario (`auth/profile.html`) unificado con registro product: avatar, formulario y acciones sin inline styles ni emojis
 
 ### Admin — Dashboard
 
@@ -70,7 +70,7 @@ Deferred a milestone futuro.
 |-------------|-------|--------|
 | UI-01 | Phase 32 | Complete |
 | UI-02 | Phase 33 | Complete |
-| UI-03 | Phase 34 | Pending |
+| UI-03 | Phase 34 | Complete |
 | UI-04 | Phase 35 | Pending |
 | UI-05 | Phase 36 | Pending |
 | UI-06 | Phase 37 | Pending |
