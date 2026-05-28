@@ -19,7 +19,7 @@
 
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
-| 30 | BlogPosting JSON-LD | Schema `BlogPosting` en detalle de post | SEO-07 | Planned |
+| 30 | BlogPosting JSON-LD | Schema `BlogPosting` en detalle de post | SEO-07 | Complete |
 | 31 | WebSite JSON-LD | Schema `WebSite` en listado `/blog` | SEO-07b | Planned |
 
 ## Phase Details

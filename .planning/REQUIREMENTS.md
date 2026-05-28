@@ -8,7 +8,7 @@
 
 ### Structured Data (SEO)
 
-- [ ] **SEO-07**: Las páginas de post publicado emiten JSON-LD `BlogPosting` válido con title, description, url, image, datePublished y dateModified en URLs absolutas
+- [x] **SEO-07**: Las páginas de post publicado emiten JSON-LD `BlogPosting` válido con title, description, url, image, datePublished y dateModified en URLs absolutas
 - [ ] **SEO-07b**: El listado `/blog` emite JSON-LD `WebSite` (o `CollectionPage` + `WebSite` en graph) con name, url y descripción del sitio
 
 ## Future Requirements
@@ -34,7 +34,7 @@ Deferred a milestone futuro.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SEO-07 | Phase 30 | Pending |
+| SEO-07 | Phase 30 | Complete |
 | SEO-07b | Phase 31 | Pending |
 
 **Coverage:**
