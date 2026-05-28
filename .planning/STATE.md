@@ -27,10 +27,10 @@ See: `.planning/PROJECT.md` (updated 2026-05-21)
 
 ## Current Position
 
-Phase: 32 — UI Foundation ✓
-Plan: 2/2 complete
-Status: Ready for `/gsd-discuss-phase 33`
-Last activity: 2026-05-21 — Phase 32 executed
+Phase: 33 — Auth Templates (context gathered)
+Plan: —
+Status: Ready for `/gsd-plan-phase 33`
+Last activity: 2026-05-21 — Phase 33 context gathered
 
 ```
 Progress: v2.0 ○ (1/9 phases) — Phase 32 ✓
@@ -46,8 +46,8 @@ Progress: v2.0 ○ (1/9 phases) — Phase 32 ✓
 
 ## Session Continuity
 
-**Resume command:** `/gsd-discuss-phase 33`
-**Resume file:** `.planning/ROADMAP.md`
+**Resume command:** `/gsd-plan-phase 33`
+**Resume file:** `.planning/phases/33-auth-templates/33-CONTEXT.md`
 **Previous milestone:** `.planning/milestones/v1.9-ROADMAP.md`
 
 ---
