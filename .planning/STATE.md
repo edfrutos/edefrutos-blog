@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: UI Pro Max
-status: executing
-last_updated: "2026-05-28T17:00:00.000Z"
-last_activity: 2026-05-28 — Phase 35 complete
+status: Context gathered — ready for UI-SPEC / plan
+last_updated: "2026-05-28T17:13:58.328Z"
+last_activity: 2026-05-28 — Phase 36 discuss complete
 progress:
   total_phases: 9
   completed_phases: 4
@@ -28,8 +28,8 @@ See: `.planning/PROJECT.md` (updated 2026-05-21)
 ## Current Position
 
 Phase: 36 — Admin Post Form
-Status: Ready for `/gsd-discuss-phase 36`
-Last activity: 2026-05-28 — Phase 35 complete
+Status: Context gathered — ready for UI-SPEC / plan
+Last activity: 2026-05-28 — Phase 36 discuss complete
 
 ```
 Progress: v2.0 ○ (4/9 phases) — Phases 32–35 ✓
@@ -47,8 +47,8 @@ Progress: v2.0 ○ (4/9 phases) — Phases 32–35 ✓
 
 ## Session Continuity
 
-**Resume command:** `/gsd-discuss-phase 36`
-**Resume file:** `.planning/ROADMAP.md`
+**Resume command:** `/gsd-ui-phase 36`
+**Resume file:** .planning/phases/36-admin-post-form/36-CONTEXT.md
 **Previous milestone:** `.planning/milestones/v1.9-ROADMAP.md`
 
 ---
