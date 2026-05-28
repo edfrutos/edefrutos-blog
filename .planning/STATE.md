@@ -27,9 +27,9 @@ See: `.planning/PROJECT.md` (updated 2026-05-21)
 
 ## Current Position
 
-Phase: 34 — Profile (context gathered)
-Status: Ready for `/gsd-ui-phase 34` or `/gsd-plan-phase 34`
-Last activity: 2026-05-28 — Phase 34 context gathered
+Phase: 34 — Profile (UI-SPEC approved)
+Status: Ready for `/gsd-plan-phase 34`
+Last activity: 2026-05-28 — Phase 34 UI-SPEC approved
 
 ```
 Progress: v2.0 ○ (2/9 phases) — Phases 32–33 ✓
@@ -46,8 +46,8 @@ Progress: v2.0 ○ (2/9 phases) — Phases 32–33 ✓
 
 ## Session Continuity
 
-**Resume command:** `/gsd-ui-phase 34`
-**Resume file:** .planning/phases/34-profile/34-CONTEXT.md
+**Resume command:** `/gsd-plan-phase 34`
+**Resume file:** .planning/phases/34-profile/34-UI-SPEC.md
 **Previous milestone:** `.planning/milestones/v1.9-ROADMAP.md`
 
 ---

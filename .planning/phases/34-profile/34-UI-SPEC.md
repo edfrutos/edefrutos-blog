@@ -296,6 +296,7 @@ Server validation via flash messages (unchanged). Client-only: 2 MB alert for ov
 | D-06 CSS to app.css | ✓ component inventory |
 | D-07 JS inline | ✓ no static/js |
 | D-08 password toggles | ✓ reuse phase 33 |
+| D-09 autocomplete + hint | ✓ accessibility + copy tables |
 | D-10 CTAs sin emojis | ✓ copy table |
 | D-11 confirm() delete | ✓ a11y + copy |
 | D-12 Volver sin flecha | ✓ |
