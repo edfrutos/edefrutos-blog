@@ -27,21 +27,21 @@ See: `.planning/PROJECT.md` (updated 2026-05-21)
 
 ## Current Position
 
-Phase: 36 — Admin Post Form
-Status: Ready to execute
-Last activity: 2026-05-28 -- Phase 36 planning complete
+Phase: 37 — Admin Users
+Status: Ready for `/gsd-discuss-phase 37`
+Last activity: 2026-05-28 — Phase 36 complete
 
 ```
-Progress: v2.0 ○ (4/9 phases) — Phases 32–35 ✓
+Progress: v2.0 ○ (5/9 phases) — Phases 32–36 ✓
 ```
 
 ## Accumulated Context
 
-- v1.9: JSON-LD BlogPosting + WebSite @graph; 124 unit tests
+- v1.9: JSON-LD BlogPosting + WebSite @graph; 128 unit tests
 - `base.html` Impeccable (~19–20/20): CSS/JS externos, skip link, inert modal, design tokens
 - Auth + profile (fases 33–34): pantallas auth y perfil sin inline styles ni emojis
-- Admin dashboard (fase 35): stat cards, quick actions, admin-table sin inline styles
-- Admin deuda restante: post_form, users, export — inline styles y emojis
+- Admin dashboard + post form (fases 35–36): dashboard y formulario post sin inline styles
+- Admin deuda restante: users, export — inline styles y emojis
 - v2.0 constraint: solo CSS + templates; emails fuera de scope
 - Backlog restante: SEO-08, SEO-09
 
