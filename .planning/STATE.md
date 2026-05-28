@@ -28,8 +28,8 @@ See: `.planning/PROJECT.md` (updated 2026-05-21)
 ## Current Position
 
 Phase: 36 — Admin Post Form
-Status: UI-SPEC approved — ready for plan
-Last activity: 2026-05-28 — Phase 36 UI-SPEC approved
+Status: Ready to execute
+Last activity: 2026-05-28 — Phase 36 planning complete
 
 ```
 Progress: v2.0 ○ (4/9 phases) — Phases 32–35 ✓
@@ -47,7 +47,7 @@ Progress: v2.0 ○ (4/9 phases) — Phases 32–35 ✓
 
 ## Session Continuity
 
-**Resume command:** `/gsd-plan-phase 36`
+**Resume command:** `/gsd-execute-phase 36`
 **Resume file:** .planning/phases/36-admin-post-form/36-UI-SPEC.md
 **Previous milestone:** `.planning/milestones/v1.9-ROADMAP.md`
 
