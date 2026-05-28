@@ -3,13 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: UI Pro Max
 status: Ready for `/gsd-plan-phase 32`
-last_updated: "2026-05-28T15:56:50.155Z"
+last_updated: "2026-05-28T16:04:30.444Z"
 last_activity: 2026-05-21 — Phase 32 context gathered
 progress:
   total_phases: 9
   completed_phases: 0
-  total_plans: 0
+  total_plans: 2
   completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -46,7 +47,7 @@ Progress: v1.0 ✓ · … · v1.9 ✓ · v2.0 ○ (0/9 phases)
 ## Session Continuity
 
 **Resume command:** `/gsd-plan-phase 32`
-**Resume file:** .planning/phases/32-ui-foundation/32-UI-SPEC.md
+**Resume file:** .planning/phases/32-ui-foundation/32-01-PLAN.md
 **Previous milestone:** `.planning/milestones/v1.9-ROADMAP.md`
 
 ---
