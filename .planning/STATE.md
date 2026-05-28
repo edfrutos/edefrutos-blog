@@ -28,8 +28,8 @@ See: `.planning/PROJECT.md` (updated 2026-05-21)
 ## Current Position
 
 Phase: 37 — Admin Users
-Status: Ready for `/gsd-discuss-phase 37`
-Last activity: 2026-05-28 — Phase 36 complete
+Status: Context gathered — ready for UI-SPEC / plan
+Last activity: 2026-05-28 — Phase 37 discuss complete
 
 ```
 Progress: v2.0 ○ (5/9 phases) — Phases 32–36 ✓
@@ -47,8 +47,8 @@ Progress: v2.0 ○ (5/9 phases) — Phases 32–36 ✓
 
 ## Session Continuity
 
-**Resume command:** `/gsd-discuss-phase 37`
-**Resume file:** `.planning/ROADMAP.md`
+**Resume command:** `/gsd-ui-phase 37`
+**Resume file:** `.planning/phases/37-admin-users/37-CONTEXT.md`
 **Previous milestone:** `.planning/milestones/v1.9-ROADMAP.md`
 
 ---
