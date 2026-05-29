@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% from 'macros/images.html' import responsive_image %}
+{% from 'macros/ui.html' import empty_state %}
 
 {% block title %}Blog{% endblock %}
 
@@ -41,7 +42,7 @@
 
 {% if posts.items %}
     {% for post in posts.items %}
-    <article class="card mb-2" style="margin-bottom: 20px;">
+    <article class="card mb-2">
         <div class="post-card-content">
             {% if post.featured_image_url %}
             {{ responsive_image(post.featured_image_url, alt=post.title) }}
@@ -50,7 +51,7 @@
             {% endif %}
 
             <div class="post-card-text">
-                <div class="flex items-center justify-between" style="margin-bottom: 10px;">
+                <div class="flex items-center justify-between post-card__meta-row">
                     <div class="flex flex-wrap gap-2 items-center">
                         {% if post.is_featured %}
                         <span class="badge badge-warning">Destacado</span>
@@ -59,7 +60,7 @@
                         <span class="badge badge-info">{{ tag }}</span>
                         {% endfor %}
                     </div>
-                    <span class="text-muted" style="font-size: 0.82em;">
+                    <span class="text-muted post-card__meta-secondary">
                         {{ post.published_at.strftime('%d %b %Y') if post.published_at else '' }}
                         · {{ post.view_count }} vista{{ 's' if post.view_count != 1 else '' }}
                     </span>
@@ -70,15 +71,15 @@
                 </h2>
 
                 {% if post.summary %}
-                <p class="text-muted" style="margin-bottom: 14px;">{{ post.summary }}</p>
+                <p class="text-muted post-card__summary">{{ post.summary }}</p>
                 {% endif %}
 
                 <div class="flex items-center justify-between">
-                    <span class="text-muted" style="font-size: 0.85em;">
+                    <span class="post-card__author">
                         Por {{ post.author.full_name if post.author else 'Autor desconocido' }}
                     </span>
                     <a href="{{ url_for('main.post_detail', slug=post.slug) }}"
-                       class="btn btn-outline btn-sm">Leer →</a>
+                       class="btn btn-outline btn-sm">Leer</a>
                 </div>
             </div>
         </div>
@@ -88,7 +89,7 @@
     {% if posts.pages > 1 %}
     <div class="pagination">
         {% if posts.has_prev %}
-        <a href="{{ url_for('main.blog', page=posts.prev_num) }}">← Anterior</a>
+        <a href="{{ url_for('main.blog', page=posts.prev_num) }}">Anterior</a>
         {% endif %}
 
         {% for p in posts.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
@@ -104,24 +105,21 @@
         {% endfor %}
 
         {% if posts.has_next %}
-        <a href="{{ url_for('main.blog', page=posts.next_num) }}">Siguiente →</a>
+        <a href="{{ url_for('main.blog', page=posts.next_num) }}">Siguiente</a>
         {% endif %}
     </div>
     {% endif %}
 
 {% else %}
-    <div class="card empty-state">
-        <div class="empty-state__icon" aria-hidden="true">Blog</div>
-        <h2 class="page-title" style="font-size: 1.35em; margin-bottom: 8px;">Aún no hay artículos</h2>
-        <p class="text-muted">
-            {% if current_user.is_authenticated and current_user.is_admin %}
-            Crea el primer post desde el panel de administración.
-            {% else %}
-            Vuelve pronto.
-            {% endif %}
-        </p>
+    <div class="card">
+        {{ empty_state(
+            'Aún no hay artículos',
+            'Crea el primer post desde el panel de administración.' if current_user.is_authenticated and current_user.is_admin else 'Vuelve pronto.'
+        ) }}
         {% if current_user.is_authenticated and current_user.is_admin %}
-        <a href="{{ url_for('admin.post_new') }}" class="btn btn-primary mt-2">Crear primer post</a>
+        <p class="text-center mt-2">
+            <a href="{{ url_for('admin.post_new') }}" class="btn btn-primary">Crear primer post</a>
+        </p>
         {% endif %}
     </div>
 {% endif %}

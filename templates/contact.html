@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% from 'macros/ui.html' import page_header %}
+
 {% block title %}Contacto{% endblock %}
 
 {% block canonical %}
@@ -6,12 +8,11 @@
 {% endblock %}
 
 {% block content %}
-<div class="card">
-    <h1 style="font-size: 28px; font-weight: 600; color: var(--dark); margin-bottom: 8px;">Contacto</h1>
-    <p style="font-size: 16px; color: var(--text); margin-bottom: 24px;">
-        ¿Tienes alguna pregunta o sugerencia? Escríbenos y te responderemos lo antes posible.
-    </p>
+<div class="public-page-header">
+    {{ page_header('Contacto', '¿Tienes alguna pregunta o sugerencia? Escríbenos y te responderemos lo antes posible.') }}
+</div>
 
+<div class="card public-contact-wrap">
     <form method="post" class="contact-form" novalidate>
         {{ form.hidden_tag() }}
 
@@ -42,15 +43,13 @@
         <div class="form-group">
             {{ form.message.label }}
             {{ form.message(class_='', placeholder='Escribe tu mensaje aquí…', rows=6, required=True, minlength=10, maxlength=5000) }}
-            <small style="display: block; color: var(--text-light); font-size: 14px; margin-top: 4px;">
-                Mínimo 10 caracteres
-            </small>
+            <p class="form-hint">Mínimo 10 caracteres</p>
             {% for error in form.message.errors %}
             <span class="text-error">{{ error }}</span>
             {% endfor %}
         </div>
 
-        <div style="display:none;" aria-hidden="true">
+        <div class="visually-hidden" aria-hidden="true">
             {{ form.website(tabindex=-1, autocomplete='off') }}
         </div>
 
