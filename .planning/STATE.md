@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: UI Pro Max
 status: planning
-last_updated: "2026-05-29T18:06:06.308Z"
+last_updated: "2026-05-29T18:07:36.809Z"
 last_activity: 2026-05-29 -- Phase 39 execution complete
 progress:
   total_phases: 9
@@ -49,7 +49,7 @@ Progress: v2.0 ○ (8/9 phases) — Phases 32–39 ✓
 ## Session Continuity
 
 **Resume command:** `/gsd-plan-phase 40`
-**Resume file:** .planning/phases/30-blogposting-json-ld/30-CONTEXT.md
+**Resume file:** .planning/phases/30-blogposting-json-ld/30-01-PLAN.md
 **Previous milestone:** `.planning/milestones/v1.9-ROADMAP.md`
 
 ---
