@@ -157,6 +157,14 @@ Plans:
 
 **Requirements:** UI-08
 
+**Plans:** 4 plans
+
+Plans:
+- [ ] 39-01-PLAN.md — Sección `/* Public */` en app.css + enhancement `.home-hero` (wave 1)
+- [ ] 39-02-PLAN.md — Migrar `blog.html` y `contact.html`, tests contacto (wave 2)
+- [ ] 39-03-PLAN.md — Migrar `error.html` y `errors/rate_limit.html` (wave 3)
+- [ ] 39-04-PLAN.md — Pulir `post_detail.html`, gate grep SEO + smoke home (wave 4)
+
 **Success Criteria:**
 
 1. `contact`, `blog`, `post_detail`, `index`, `error`, `rate_limit` sin inline styles nuevos
