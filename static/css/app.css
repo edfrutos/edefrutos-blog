@@ -1587,6 +1587,144 @@ code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-si
     pointer-events: none;
 }
 
+/* Admin Export */
+.admin-stats--3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 1023px) {
+    .admin-stats--3 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 639px) {
+    .admin-stats--3 {
+        grid-template-columns: 1fr;
+    }
+}
+
+.export-options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    margin-top: var(--space-sm);
+}
+
+.export-option {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-weight: 400;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.export-option input[type="radio"] {
+    width: auto;
+    margin-top: 0.2em;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+}
+
+.export-option__hint {
+    display: block;
+    font-size: 0.875em;
+    color: var(--text-muted);
+    font-weight: 400;
+    line-height: 1.4;
+    margin-top: var(--space-xs);
+}
+
+.export-option--selected {
+    border-color: var(--primary);
+    background: rgba(47, 79, 111, 0.05);
+}
+
+.export-option:has(input:checked) {
+    border-color: var(--primary);
+    background: rgba(47, 79, 111, 0.05);
+}
+
+.form-hint {
+    font-size: 0.875em;
+    color: var(--text-muted);
+    margin-top: var(--space-xs);
+    line-height: 1.4;
+}
+
+.form-control--mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.export-preview {
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    font-size: 0.875em;
+    line-height: 1.5;
+}
+
+.export-preview__filename {
+    color: var(--primary);
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    margin-left: var(--space-sm);
+}
+
+.export-preview__meta {
+    color: var(--text-muted);
+    margin-left: var(--space-sm);
+}
+
+.export-instructions {
+    margin-bottom: var(--space-lg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+}
+
+.export-instructions summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.export-instructions ol {
+    margin: var(--space-md) 0 0 var(--space-lg);
+    line-height: 2;
+}
+
+.export-instructions__note {
+    font-size: 0.875em;
+    color: var(--warning-text);
+    margin-top: var(--space-sm);
+    line-height: 1.5;
+}
+
+.admin-export-warning {
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    margin-bottom: var(--space-lg);
+    font-size: 0.875em;
+    color: var(--warning-text);
+    line-height: 1.5;
+}
+
+.export-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+}
+
 @media (max-width: 768px) {
     nav {
         flex-wrap: wrap;
