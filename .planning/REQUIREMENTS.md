@@ -36,7 +36,7 @@
 
 ### Public
 
-- [ ] **UI-08**: Contact, blog, post detail, index, error y rate_limit pulidos con tokens brand; sin regresión en SEO meta/JSON-LD existentes
+- [x] **UI-08**: Contact, blog, post detail, index, error y rate_limit pulidos con tokens brand; sin regresión en SEO meta/JSON-LD existentes
 
 ### Accessibility
 
@@ -75,7 +75,7 @@ Deferred a milestone futuro.
 | UI-05 | Phase 36 | Pending |
 | UI-06 | Phase 37 | Complete |
 | UI-07 | Phase 38 | Complete |
-| UI-08 | Phase 39 | Pending |
+| UI-08 | Phase 39 | Complete |
 | A11Y-01 | Phase 40 | Pending |
 
 **Coverage:**

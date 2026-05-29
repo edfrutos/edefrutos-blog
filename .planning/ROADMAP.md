@@ -27,7 +27,7 @@
 | 36 | Admin post form | 2/2 | Complete    | 2026-05-28 |
 | 37 | Admin users | 2/2 | Complete    | 2026-05-28 |
 | 38 | Admin export | 2/2 | Complete    | 2026-05-29 |
-| 39 | Public polish | Contact, blog, post, errors | UI-08 | Pending |
+| 39 | Public polish | 4/4 | Complete    | 2026-05-29 |
 | 40 | A11y audit | Audit final cross-superficies | A11Y-01 | Pending |
 
 ## Phase Details
@@ -157,13 +157,13 @@ Plans:
 
 **Requirements:** UI-08
 
-**Plans:** 4 plans
+**Plans:** 4/4 plans complete
 
 Plans:
-- [ ] 39-01-PLAN.md — Sección `/* Public */` en app.css + enhancement `.home-hero` (wave 1)
-- [ ] 39-02-PLAN.md — Migrar `blog.html` y `contact.html`, tests contacto (wave 2)
-- [ ] 39-03-PLAN.md — Migrar `error.html` y `errors/rate_limit.html` (wave 3)
-- [ ] 39-04-PLAN.md — Pulir `post_detail.html`, gate grep SEO + smoke home (wave 4)
+- [x] 39-01-PLAN.md — Sección `/* Public */` en app.css + enhancement `.home-hero` (wave 1)
+- [x] 39-02-PLAN.md — Migrar `blog.html` y `contact.html`, tests contacto (wave 2)
+- [x] 39-03-PLAN.md — Migrar `error.html` y `errors/rate_limit.html` (wave 3)
+- [x] 39-04-PLAN.md — Pulir `post_detail.html`, gate grep SEO + smoke home (wave 4)
 
 **Success Criteria:**
 
