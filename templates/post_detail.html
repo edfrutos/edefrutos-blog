@@ -65,11 +65,11 @@
 </article>
 
 <div class="flex items-center justify-between mt-3">
-    <a href="{{ url_for('main.blog') }}" class="btn btn-outline btn-sm">← Volver al blog</a>
+    <a href="{{ url_for('main.blog') }}" class="btn btn-outline btn-sm">Volver al blog</a>
     {% if current_user.is_authenticated and current_user.is_admin %}
     <div class="flex gap-2">
         <a href="{{ url_for('admin.post_edit', post_id=post.id) }}" class="btn btn-primary btn-sm">Editar</a>
-        <form method="POST" action="{{ url_for('admin.post_toggle', post_id=post.id) }}" style="display:inline;">
+        <form method="POST" action="{{ url_for('admin.post_toggle', post_id=post.id) }}" class="form-inline">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="btn btn-warning btn-sm">
                 {{ 'Despublicar' if post.is_published else 'Publicar' }}
