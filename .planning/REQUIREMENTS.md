@@ -40,7 +40,7 @@
 
 ### Accessibility
 
-- [ ] **A11Y-01**: Audit final cross-superficies: contraste, focus-visible, landmarks, labels, targets ≥44px donde aplique; cumplimiento WCAG 2.2 AA en rutas tocadas
+- [x] **A11Y-01**: Audit final cross-superficies: contraste, focus-visible, landmarks, labels, targets ≥44px donde aplique; cumplimiento WCAG 2.2 AA en rutas tocadas
 
 ## Future Requirements
 
@@ -76,7 +76,7 @@ Deferred a milestone futuro.
 | UI-06 | Phase 37 | Complete |
 | UI-07 | Phase 38 | Complete |
 | UI-08 | Phase 39 | Complete |
-| A11Y-01 | Phase 40 | Pending |
+| A11Y-01 | Phase 40 | Complete |
 
 **Coverage:**
 - v2.0 requirements: 9 total
