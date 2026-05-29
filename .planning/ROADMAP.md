@@ -136,6 +136,12 @@ Plans:
 
 **Requirements:** UI-07
 
+**Plans:** 2 plans
+
+Plans:
+- [ ] 38-01-PLAN.md — Admin Export CSS + admin-export.js stub (wave 1)
+- [ ] 38-02-PLAN.md — Migrate export.html, complete JS, tests (wave 2)
+
 **Success Criteria:**
 
 1. Sin inline styles en layout principal
