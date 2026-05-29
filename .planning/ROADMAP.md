@@ -28,7 +28,7 @@
 | 37 | Admin users | 2/2 | Complete    | 2026-05-28 |
 | 38 | Admin export | 2/2 | Complete    | 2026-05-29 |
 | 39 | Public polish | 4/4 | Complete    | 2026-05-29 |
-| 40 | A11y audit | Audit final cross-superficies | A11Y-01 | Pending |
+| 40 | A11y audit | 0/3 | Planned    |  |
 
 ## Phase Details
 
