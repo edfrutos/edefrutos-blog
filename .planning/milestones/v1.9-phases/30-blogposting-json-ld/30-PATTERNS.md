@@ -1,6 +1,6 @@
 # Phase 30: BlogPosting JSON-LD — Patterns
 
-**Mapped:** 2026-05-28
+**Mapped:** 2026-05-27
 
 ## Closest analogs
 

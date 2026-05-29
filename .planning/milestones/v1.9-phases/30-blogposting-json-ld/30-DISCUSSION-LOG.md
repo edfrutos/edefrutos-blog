@@ -3,23 +3,9 @@
 > **Audit trail only.** Do not use as input to planning, research, or execution agents.
 > Decisions are captured in CONTEXT.md — this log preserves the alternatives considered.
 
-**Date:** 2026-05-28
+**Date:** 2026-05-27
 **Phase:** 30-BlogPosting JSON-LD
-**Mode:** auto (/gsd-next → discuss-phase --auto)
-**Areas discussed:** Implementation location, Schema fields, Template placement, Tests
-
----
-
-## Implementation location
-
-| Option | Description | Selected |
-|--------|-------------|----------|
-| Python helper in seo_helpers.py | Dict builder + tojson in template; unit-testable | ✓ |
-| Inline Jinja dict in template | Faster to write; harder to test | |
-| Separate json_ld.py module | Extra file for one schema type | |
-
-**User's choice:** Python helper in `utils/seo_helpers.py` (recommended)
-**Notes:** [auto] Matches existing SEO helper pattern from phases 25/29.
+**Areas discussed:** Author, Schema fields, JSON generation, OG consistency
 
 ---
 
@@ -27,42 +13,56 @@
 
 | Option | Description | Selected |
 |--------|-------------|----------|
-| Person object with name | Schema.org recommended for BlogPosting | ✓ |
-| Plain string author | Simpler but less rich | |
-| Omit author | Fails SEO-07 minimum fields | |
+| Person with `name` only | `full_name` del autor; sin url (no hay perfil público) | ✓ |
+| Person + `alternateName` | Incluir username | |
+| Organization | Nombre del sitio como autor | |
 
-**User's choice:** Person with `name` from `post.author.full_name`
-
----
-
-## JSON-LD placement in HTML
-
-| Option | Description | Selected |
-|--------|-------------|----------|
-| New structured_data block in base.html | Reusable for Phase 31 WebSite | ✓ |
-| Inside existing meta block | Fewer template changes | |
-| Before closing body | Valid but non-standard for JSON-LD | |
-
-**User's choice:** `{% block structured_data %}` in `<head>` after meta block
+**User's choice:** Person con solo `name` (full_name)
+**Notes:** Coherente con template actual; no existe `/author/` route.
 
 ---
 
-## Publisher / graph complexity
+## Schema field scope
 
 | Option | Description | Selected |
 |--------|-------------|----------|
-| Single BlogPosting object only | Minimal scope for SEO-07 | ✓ |
-| BlogPosting + Organization publisher | Richer; deferred | |
-| @graph with multiple types | Overkill for this phase | |
+| Minimum SEO-07 | headline, description, url, image, dates, author | ✓ |
+| Minimum + publisher + inLanguage | Extra campos Google-friendly | |
+| Extended | keywords, mainEntityOfPage, articleBody snippet | |
 
-**User's choice:** Single BlogPosting; no publisher in phase 30
+**User's choice:** Mínimo SEO-07 únicamente
+**Notes:** Sin publisher, keywords ni inLanguage en esta fase.
+
+---
+
+## JSON generation location
+
+| Option | Description | Selected |
+|--------|-------------|----------|
+| Helper in `utils/seo_helpers.py` | Paridad con OG helpers, testeable | ✓ |
+| New `utils/json_ld.py` module | Separación de concerns | |
+| Inline Jinja in template | dict + `\|tojson` en template | |
+
+**User's choice:** Helper Python en `seo_helpers.py`
+
+---
+
+## OG ↔ JSON-LD consistency
+
+| Option | Description | Selected |
+|--------|-------------|----------|
+| Same helpers as OG | Reutilizar post_meta_description, post_social_image_url, canonical URL | ✓ |
+| Same helpers + explicit parity tests | Tests que comparen OG y JSON-LD en HTML | |
+| Independent logic | Helper JSON-LD puede divergir | |
+
+**User's choice:** Mismos helpers que OG (sin tests de paridad explícitos)
 
 ---
 
 ## Claude's Discretion
 
-- ISO date formatting (Z suffix vs offset)
+- Nombre del helper, serialización en template, fallback datePublished, ubicación exacta del script tag.
 
 ## Deferred Ideas
 
-- BreadcrumbList, Organization publisher, WebSite graph — Phase 31 or backlog SEO-09
+- publisher Organization, keywords/tags, BreadcrumbList, perfil público de autor, WebSite JSON-LD (Phase 31)

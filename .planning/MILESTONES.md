@@ -1,5 +1,33 @@
 # Milestones
 
+## v2.0 UI Pro Max (Shipped: 2026-05-29)
+
+**Phases:** 9 (32–40) | **Plans:** 21 | **Requirements:** UI-01–08, A11Y-01
+
+**Goal:** Unificar admin, auth y superficies públicas bajo DESIGN.md e Impeccable — sin emojis, sin inline styles, WCAG 2.2 AA.
+
+**Delivered:** Monolito `app.css` con tokens y secciones Admin/Auth/Public; macros `page_header`/`empty_state`; migración completa de templates v2.0; audit a11y con `40-VERIFICATION.md` y fixes export/landmarks.
+
+**Key accomplishments:**
+
+- Fase 32: tokens spacing/radius, `.admin-*`/`.auth-*`, macros Jinja, piloto login (UI-01)
+- Fases 33–34: auth-panel en 5 pantallas + perfil con avatar y toggles WCAG (UI-02, UI-03)
+- Fases 35–38: admin dashboard, post form + modal CSS, users, export + `admin-export.js` (UI-04–07)
+- Fase 39: blog/contact/errors/post_detail/index brand sin regresión SEO (UI-08)
+- Fase 40: checklist WCAG 2.2 AA, focus export summary, a11y JS/template fixes, 144 tests unit (A11Y-01)
+
+**Stats:** 9 phases, 21 plans; timeline 2026-05-21 → 2026-05-29
+
+**Archives:**
+
+- [Roadmap](milestones/v2.0-ROADMAP.md) · [Requirements](milestones/v2.0-REQUIREMENTS.md)
+- Phase artifacts en [milestones/v2.0-phases/](milestones/v2.0-phases/)
+
+**Pre-flight:** No milestone audit file; all phase summaries present; requirements 9/9 complete.
+
+---
+
+
 ## v1.9 SEO Structured Data (Shipped: 2026-05-28)
 
 **Phases:** 2 (30–31) | **Plans:** 2 | **Requirements:** SEO-07, SEO-07b

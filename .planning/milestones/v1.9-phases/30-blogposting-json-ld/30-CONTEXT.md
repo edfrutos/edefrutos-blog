@@ -1,45 +1,55 @@
 # Phase 30: BlogPosting JSON-LD - Context
 
-**Gathered:** 2026-05-28
-**Status:** Ready for planning (auto defaults)
+**Gathered:** 2026-05-27
+**Status:** Ready for planning
 
 <domain>
 ## Phase Boundary
 
-Emitir JSON-LD `BlogPosting` en el detalle de post publicado (`post_detail.html`), reutilizando helpers SEO existentes (`post_meta_description`, `post_social_image_url`, `absolute_url`). Sin JSON-LD en admin/auth, sin `WebSite` (fase 31), sin BreadcrumbList.
+Añadir `<script type="application/ld+json">` con schema `BlogPosting` en el detalle de cada post **publicado** (`/post/<slug>`). Reutiliza helpers SEO existentes. Sin JSON-LD en admin/auth, borradores ni listado (fase 31).
 
 </domain>
 
 <decisions>
 ## Implementation Decisions
 
-### Ubicación y forma del JSON-LD
-- **D-01:** Helper Python `post_blogposting_json_ld(post: Post) -> dict` en `utils/seo_helpers.py` — misma capa que meta OG/Twitter; testeable sin parsear Jinja.
-- **D-02:** Template global en `app.py` (patrón `post_social_image_url`).
-- **D-03:** Nuevo bloque `{% block structured_data %}{% endblock %}` en `base.html` dentro de `<head>`, después de `{% block meta %}`.
-- **D-04:** `post_detail.html` rellena el bloque con `<script type="application/ld+json">{{ post_blogposting_json_ld(post) | tojson }}</script>`.
+### Author
+- **D-01:** `author` = objeto `Person` con solo `name` = `post.author.full_name` (fallback `'Autor'` si no hay relación).
+- **D-02:** No incluir `url`, `email` ni `alternateName` — no existe perfil público de autor.
 
-### Campos Schema.org BlogPosting
-- **D-05:** `@context` = `https://schema.org`, `@type` = `BlogPosting`.
-- **D-06:** `headline` = `post.title`; `description` = `post_meta_description(post)` (paridad con OG).
-- **D-07:** `url` e `mainEntityOfPage` (@type WebPage, @id) = canonical absoluta del post (`absolute_url(url_for('main.post_detail', slug=post.slug))`).
-- **D-08:** `image` = URL absoluta de `post_social_image_url(post)` (string, no array — una imagen suficiente).
-- **D-09:** `datePublished` = ISO 8601 de `post.published_at` (timezone-aware); `dateModified` = ISO 8601 de `post.updated_at`.
-- **D-10:** `author` = objeto `Person` con `name` = `post.author.full_name` si hay autor; fallback `"Autor"`.
-- **D-11:** `inLanguage` = `"es-ES"` (alineado con `<html lang="es">`).
+### Schema fields
+- **D-03:** Alcance **mínimo SEO-07** únicamente:
+  - `@context`: `https://schema.org`
+  - `@type`: `BlogPosting`
+  - `headline`: `post.title`
+  - `description`: vía `post_meta_description(post)`
+  - `url`: canonical del post (`absolute_url(url_for('main.post_detail', slug=post.slug))`)
+  - `image`: vía `post_social_image_url(post)` (URL absoluta)
+  - `datePublished`: ISO 8601 desde `post.published_at`
+  - `dateModified`: ISO 8601 desde `post.updated_at`
+  - `author`: Person con `name` (D-01)
+- **D-04:** Sin `publisher`, `keywords`, `mainEntityOfPage`, `articleBody`, `inLanguage` en esta fase.
 
-### Alcance y exclusiones
-- **D-12:** Solo posts publicados en ruta pública — la view ya filtra; no JSON-LD en borradores.
-- **D-13:** Sin `publisher` Organization en esta fase (defer SEO-09 / fase futura si hace falta rich results).
-- **D-14:** Sin `@graph` ni múltiples entidades — un solo objeto BlogPosting (WebSite queda en fase 31).
+### Generation
+- **D-05:** Nuevo helper en `utils/seo_helpers.py` (p. ej. `post_blogposting_json_ld(post) -> dict[str, Any]`) que construye el dict del schema.
+- **D-06:** Exponer helper como template global en `app.py` (paridad con `post_meta_description`, `post_social_image_url`).
+- **D-07:** En `post_detail.html`, bloque `<script type="application/ld+json">` con `{{ post_blogposting_json_ld(post) | tojson }}` (o equivalente seguro).
+
+### OG ↔ JSON-LD consistency
+- **D-08:** El helper JSON-LD **debe** llamar a los mismos helpers que OG: `post_meta_description()`, `post_social_image_url()`, misma URL canonical — no duplicar lógica de truncado/imagen.
+- **D-09:** Tests verifican JSON parseable en HTML y presencia de campos clave; no hace falta test de paridad explícita OG vs JSON-LD si reutilizan el mismo helper.
+
+### Dates
+- **D-10:** Fechas en ISO 8601 con timezone (UTC) — coherente con `datetime` timezone-aware del modelo.
 
 ### Tests
-- **D-15:** Unit tests en `tests/unit/utils/test_seo_helpers.py` — dict con campos clave y URLs absolutas.
-- **D-16:** Integration test en `tests/unit/views/test_post_meta.py` (o archivo hermano) — GET post publicado incluye `application/ld+json`, JSON parseable, `@type` BlogPosting, headline/description/url/image/dates/author.
+- **D-11:** Tests unitarios del helper en `tests/unit/utils/test_seo_helpers.py` (o archivo dedicado si crece).
+- **D-12:** Test HTTP en ruta post publicado: presencia de `application/ld+json`, `@type":"BlogPosting"`, campos clave parseables.
 
 ### Claude's Discretion
-- Formato exacto de fechas ISO (Z vs offset) — preferir UTC con sufijo `Z` si datetimes son UTC-aware.
-- Orden de claves en el dict (sin impacto funcional).
+- Nombre exacto del helper y serialización segura en template (`tojson` vs `json.dumps` en helper).
+- Fallback de `datePublished` si `published_at` es None (post publicado debería tenerlo; usar `created_at` solo si necesario).
+- Ubicación del `<script>` dentro de `{% block meta %}` o bloque adyacente en `<head>`.
 
 </decisions>
 
@@ -48,20 +58,25 @@ Emitir JSON-LD `BlogPosting` en el detalle de post publicado (`post_detail.html`
 
 **Downstream agents MUST read these before planning or implementing.**
 
-### SEO foundation (v1.7–v1.8)
-- `.planning/milestones/v1.7-phases/24-site-url-foundation/24-CONTEXT.md` — `SITE_URL`, `absolute_url()`
-- `.planning/milestones/v1.7-phases/25-social-meta-tags/25-01-SUMMARY.md` — meta OG en post detail
-- `.planning/milestones/v1.8-phases/29-listing-meta-tags/29-CONTEXT.md` — helpers sitio (sin JSON-LD aún)
+### Requirements & roadmap
+- `.planning/REQUIREMENTS.md` — SEO-07 acceptance criteria
+- `.planning/ROADMAP.md` — Phase 30 success criteria
 
-### Requirements
-- `.planning/REQUIREMENTS.md` — SEO-07
+### Prior phase context
+- `.planning/milestones/v1.8-phases/29-listing-meta-tags/29-CONTEXT.md` — sin JSON-LD en listado (fase 31)
+- `.planning/milestones/v1.8-phases/28-robots-canonical/28-CONTEXT.md` — canonical en post detail
 
-### Implementation anchors
-- `utils/seo_helpers.py` — helpers meta existentes
+### Existing implementation
+- `utils/seo_helpers.py` — `post_meta_description`, `post_social_image_url`, truncado
 - `utils/url_helpers.py` — `absolute_url()`
-- `templates/post_detail.html` — bloque `meta` actual
-- `templates/base.html` — bloques `canonical`, `meta`
-- `tests/unit/views/test_post_meta.py` — patrón de tests HTML SEO
+- `templates/post_detail.html` — OG/Twitter meta + canonical
+- `templates/base.html` — `{% block meta %}`
+- `models/post.py` — `published_at`, `updated_at`, `author`
+- `models/user.py` — `full_name` property
+- `tests/unit/views/test_robots_canonical.py` — patrón test HTTP HTML
+
+### External
+- [Google Search Central — BlogPosting structured data](https://developers.google.com/search/docs/appearance/structured-data/article) — referencia de campos recomendados (implementamos subconjunto mínimo acordado)
 
 </canonical_refs>
 
@@ -69,40 +84,43 @@ Emitir JSON-LD `BlogPosting` en el detalle de post publicado (`post_detail.html`
 ## Existing Code Insights
 
 ### Reusable Assets
-- `post_meta_description(post)` — description alineada con og:description
-- `post_social_image_url(post)` — image con companion OG / default
-- `absolute_url()` — template global y helper Python
-- `post_detail.html` — ya calcula `meta_description`, `social_image`, `canonical_url`
+- `post_meta_description(post)` — misma description para OG y JSON-LD
+- `post_social_image_url(post)` — companion OG JPEG o default
+- `absolute_url()` — URLs absolutas con `SITE_URL`
+- Template globals ya registrados en `app.py`
 
 ### Established Patterns
-- Helpers SEO en `utils/seo_helpers.py`, expuestos vía `@app.template_global` en `app.py`
-- Tests unitarios de helpers + tests de vista que assert strings en HTML
-- `TestingConfig.SITE_URL = 'https://test.example.com'` para URLs deterministas
+- Helpers SEO en `utils/seo_helpers.py`, expuestos como Jinja globals
+- Meta social en `{% block meta %}` de `post_detail.html`
+- Tests HTTP con `test_client` + asserts sobre substring HTML
 
 ### Integration Points
-- Añadir bloque `structured_data` en `base.html` `<head>`
-- Extender `post_detail.html` sin duplicar lógica meta (reutilizar helper)
+- `post_detail.html` — añadir script JSON-LD junto a meta OG existentes
+- `app.py` — registrar nuevo global del helper
+- Solo posts con `is_published=True` en ruta pública (ya filtrado en view)
 
 </code_context>
 
 <specifics>
 ## Specific Ideas
 
-Paridad de datos entre Open Graph y JSON-LD — mismos title/description/image/url que ya emiten meta tags.
+- Mantener paridad simple: si OG muestra X, JSON-LD muestra X vía el mismo helper.
+- Autor como persona real (full_name), no Organization del sitio.
 
 </specifics>
 
 <deferred>
 ## Deferred Ideas
 
-- `publisher` Organization / logo — rich results avanzados; backlog SEO-09
-- BreadcrumbList JSON-LD — requirement SEO-09 deferred
-- JSON-LD `WebSite` en `/blog` — Phase 31 (SEO-07b)
-- `@graph` combinando BlogPosting + WebSite — innecesario; fases separadas
+- `publisher` Organization / WebSite en BlogPosting — fuera del mínimo acordado; evaluar en fase futura si Google lo pide
+- `keywords` desde tags del post — SEO-09 / extendido
+- `BreadcrumbList` — SEO-09 backlog
+- Página pública de autor con `@id` en Person — no existe; requiere fase propia
+- JSON-LD WebSite en `/blog` — Phase 31 (SEO-07b)
 
 </deferred>
 
 ---
 
 *Phase: 30-blogposting-json-ld*
-*Context gathered: 2026-05-28*
+*Context gathered: 2026-05-27*

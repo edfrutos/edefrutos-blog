@@ -245,10 +245,47 @@
 - @graph WebSite + CollectionPage aporta semántica sin complejidad excesiva
 - Milestone de 2 fases es ideal para cierre en una sesión
 
+## Milestone: v2.0 — UI Pro Max
+
+**Shipped:** 2026-05-29  
+**Phases:** 9 | **Plans:** 21
+
+### What Was Built
+
+- Tokens y primitivas CSS admin/auth/public en monolito `app.css`
+- Migración completa de templates auth, admin y público sin `style=` inline en scope
+- Macros Jinja (`page_header`, `empty_state`, auth-panel)
+- Audit WCAG 2.2 AA con `40-VERIFICATION.md`, fixes export/landmarks, `test_a11y_regression.py`
+
+### What Worked
+
+- CSS-only constraint evitó regresiones backend y mantuvo SEO/JSON-LD intactos
+- Fases 32→39 en cadena: foundation → auth → admin → public → audit
+- Tests de regresión por superficie (auth, admin, public, a11y) en cada fase
+
+### What Was Inefficient
+
+- `gsd-tools milestone complete` generó bullets "Completed:" vacíos en MILESTONES.md
+- E2E Playwright no ejecutable en sandbox CI del agente (`playwright install` manual)
+- Fase 30 JSON-LD quedó en `.planning/phases/` hasta el cierre (ahora en v1.9-phases)
+
+### Patterns Established
+
+- Secciones CSS por superficie: Admin & Auth, Public, brand tokens
+- `admin-export.js` IIFE con `preventDefault` + `aria-describedby` en export bloqueado
+- `<footer role="contentinfo">` en `base.html`
+
+### Key Lessons
+
+- Audit a11y al final del milestone captura hallazgos cross-template que fases aisladas no ven
+- Impeccible + DESIGN.md como contrato evita drift visual entre admin y público
+- 144 unit tests es la nueva baseline post-v2.0
+
 ## Cross-Milestone Trends
 
 | Milestone | Phases | Plans | Focus |
 |-----------|--------|-------|-------|
+| v2.0 | 9 | 21 | UI unificado Impeccible + WCAG audit |
 | v1.9 | 2 | 2 | JSON-LD BlogPosting + WebSite graph |
 | v1.8 | 3 | 3 | Sitemap + robots/canonical + listing OG meta |
 | v1.7 | 3 | 3 | SITE_URL + OG/Twitter meta + OG image pipeline |

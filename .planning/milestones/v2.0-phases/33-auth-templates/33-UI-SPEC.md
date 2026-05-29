@@ -16,12 +16,14 @@ reviewed_at: 2026-05-21
 
 ## Design System
 
+```sh
 | Property | Value |
 |----------|-------|
 | Tool | none (hereda fase 32) |
 | Component library | `.auth-panel*` + `.password-field` en `app.css` |
 | Icon library | none — texto solo |
 | Font | System stack (hereda DESIGN.md) |
+```
 
 **Registro:** product. **Pantallas:** login (re-touch), register, forgot_password, reset_password, pending.
 
@@ -31,14 +33,18 @@ reviewed_at: 2026-05-21
 
 Hereda tokens fase 32 (`--space-*`, `--radius-*`). Sin nuevos tokens salvo uso de existentes.
 
+```sh
+
 | Token | Usage fase 33 |
 |-------|----------------|
 | `--space-md` (16px) | Gap en `.auth-panel__grid` |
 | `--space-xl` (32px) | Padding vertical pending card (opcional vía card default) |
 | `--space-lg` (24px) | Margin bajo lead copy |
+```
 
 **New class spacing:**
 
+```sh
 | Class | Rule |
 |-------|------|
 | `.auth-panel__grid` | `gap: var(--space-md)`; 2 cols ≥640px, 1 col `<640px` |
@@ -60,6 +66,7 @@ Hereda escala fase 32 (14/16/20px, weights 400/600).
 | pending | `.auth-panel__title` — Solicitud enviada | body copy 16px/400 |
 
 ---
+```
 
 ## Color
 
@@ -123,6 +130,7 @@ Patrón único auth: `.auth-panel` > `.card` > (title → lead → form/status �
 All password inputs wrapped in `.password-field` > `input` + `button.password-toggle`.
 
 Toggle button spec:
+
 - Initial text: **Mostrar**
 - Toggled text: **Ocultar**
 - Attributes: `type="button"`, `aria-controls="{inputId}"`, `aria-pressed="true|false"`
@@ -131,25 +139,30 @@ Toggle button spec:
 ### Template structure per screen
 
 **login.html** (re-touch only — structure exists):
+
 - Add `autocomplete="username"` on username field
 - Add `autocomplete="current-password"` on password
 - Verify `aria-pressed` on toggle
 
 **register.html:**
+
 - `.auth-panel` > `.card`
 - `.auth-panel__grid` for first_name / last_name
 - `.auth-panel__submit` wraps submit button
 - Footer: `.auth-panel__link`
 
 **forgot_password.html:**
+
 - Same shell as login (420px default)
 - Single email field; `.auth-panel__submit`
 
 **reset_password.html:**
+
 - Two `.password-field` blocks
 - Toggle JS must set `aria-pressed` and text Mostrar/Ocultar (replace emoji toggle)
 
 **pending.html:**
+
 - `.auth-panel` > `.card.text-center`
 - Optional `.empty-state__icon` (aria-hidden)
 - `.auth-panel__title`, `.auth-panel__status-body`

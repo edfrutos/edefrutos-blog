@@ -1,56 +1,51 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.0
-milestone_name: UI Pro Max
-status: planning
-last_updated: "2026-05-29T18:41:15.194Z"
-last_activity: 2026-05-29
+milestone: none
+milestone_name: none
+status: idle
+last_updated: "2026-05-29T21:00:00Z"
+last_activity: 2026-05-29 — v2.0 milestone archived
 progress:
-  total_phases: 9
-  completed_phases: 8
-  total_plans: 21
-  completed_plans: 18
-  percent: 86
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
 
-**Last updated:** 2026-05-21 — milestone v2.0 started
+**Last updated:** 2026-05-29 — milestone v2.0 shipped and archived
 
 ## Project Reference
 
-See: `.planning/PROJECT.md` (updated 2026-05-21)
+See: `.planning/PROJECT.md` (updated 2026-05-29)
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** Phase 40 — a11y audit
+**Current focus:** No active milestone — run `/gsd-new-milestone` to start the next cycle
 
 ## Current Position
 
-Phase: 32
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-05-29
+Milestone: **v2.0 UI Pro Max** — shipped 2026-05-29  
+Next: define v2.1+ goals via `/gsd-new-milestone`
 
 ```
-Progress: v2.0 ○ (8/9 phases) — Phases 32–39 ✓
+Progress: idle — awaiting next milestone
 ```
 
 ## Accumulated Context
 
-- v1.9: JSON-LD BlogPosting + WebSite @graph; 128 unit tests
-- `base.html` Impeccable (~19–20/20): CSS/JS externos, skip link, inert modal, design tokens
-- Auth + profile (fases 33–34): pantallas auth y perfil sin inline styles ni emojis
-- Admin (fases 35–38): dashboard, post form, users, export pulidos
-- Public (fase 39): blog, contact, post_detail, index, error, rate_limit brand-aligned; SEO intacto
-- v2.0 constraint: solo CSS + templates; emails fuera de scope
-- Backlog restante: SEO-08, SEO-09
+- v2.0: UI unificado (admin/auth/public), DESIGN.md + Impeccable, WCAG 2.2 AA audit (fases 32–40); 144 unit tests
+- v1.9: JSON-LD BlogPosting + WebSite @graph; SEO structured data complete
+- `app.css` monolito con tokens, secciones Admin/Auth/Public; macros Jinja compartidas
+- E2E Playwright: job CI existe; local requiere `playwright install chromium`
+- Backlog: SEO-08 (hreflang), SEO-09 (BreadcrumbList)
 
 ## Session Continuity
 
-**Resume command:** `/gsd-plan-phase 40`
-**Resume file:** .planning/phases/40-a11y-audit/40-01-PLAN.md
-**Previous milestone:** `.planning/milestones/v1.9-ROADMAP.md`
+**Resume command:** `/gsd-new-milestone`
+**Previous milestone:** `.planning/milestones/v2.0-ROADMAP.md`
 
 ---
-*v2.0 UI Pro Max — started 2026-05-21*
+*v2.0 archived — tag `v2.0`*

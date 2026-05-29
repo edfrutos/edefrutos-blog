@@ -8,23 +8,10 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
-## Current Milestone: v2.0 UI Pro Max
-
-**Goal:** Unificar admin, auth y superficies públicas bajo DESIGN.md e Impeccable — sin emojis decorativos, sin inline styles, WCAG 2.2 AA.
-
-**Target features:**
-- Auth completo (login, register, forgot/reset, pending)
-- Perfil de usuario
-- Admin: dashboard, post form, users, export
-- Público: contact, blog, post detail polish
-- Audit a11y final cross-superficies
-
-**Constraints:** Solo CSS + templates (sin cambios backend ni emails). Fases 32–40.
-
-## Current State (post-v1.9)
+## Current State (post-v2.0)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
-- **Tests:** 112 pytest unit (default); markers opt-in `e2e`, `postgresql`, `benchmark`
+- **Tests:** 144 pytest unit (default); markers opt-in `e2e`, `postgresql`, `benchmark`
 - **CI:** Cinco workflows en paralelo — `tests.yml`, `type-check.yml`, `e2e.yml`, `postgresql.yml`, `benchmarks.yml`
 - **DB:** Alembic baseline `f20baseline001`; `_init_database()` usa `upgrade()` en dev/prod; SQLite default en tests
 - **PostgreSQL:** Integración opt-in vía `TEST_DATABASE_URL`; DEPLOY apéndices PG + migración SQLite→PG
@@ -34,25 +21,22 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **SEO social:** Meta OG/Twitter en posts y listado `/blog`; `og:image` vía companion o default
 - **SEO crawl:** `/sitemap.xml`, `/robots.txt`, `<link rel="canonical">` en rutas públicas
 - **SEO structured data:** JSON-LD `BlogPosting` en post detail; `@graph` WebSite + CollectionPage en `/blog` p1
-- **UI:** Layout Impeccable en `base.html` — CSS/JS externos, a11y hardened (`static/css/app.css`, `static/js/app.js`); admin export migrado (fase 38); público pendiente polish
+- **UI:** Admin, auth y público unificados bajo DESIGN.md — monolito `app.css`, macros Jinja, sin inline styles en scope v2.0; `admin-export.js` externo; audit WCAG 2.2 AA (fase 40)
 - **Benchmarks:** Baseline en `.planning/intel/WEBP-ROUTE-BENCHMARKS.md`
 
 ## Requirements
 
-### Active (v2.0)
+### Validated (v2.0)
 
-- UI-01 — Foundation: tokens, componentes CSS compartidos, macros Jinja
-- UI-02 — Auth templates (login, register, forgot, reset, pending)
-- UI-03 — Perfil de usuario
-- UI-04 — Admin dashboard
-- UI-05 — Admin post form
-- UI-06 — Admin users + user edit
-- UI-08 — Public templates polish (contact, blog, post detail, index, errors)
-- A11Y-01 — Audit a11y final cross-superficies
-
-### Validated (v2.0 partial)
-
-- ✓ UI-07 — Admin export — Validated in Phase 38: export.html sin inline styles, JS externo, loading accesible
+- ✓ UI-01 — Foundation: tokens, componentes CSS, macros Jinja (fase 32)
+- ✓ UI-02 — Auth templates — 5 pantallas auth-panel (fase 33)
+- ✓ UI-03 — Perfil de usuario (fase 34)
+- ✓ UI-04 — Admin dashboard (fase 35)
+- ✓ UI-05 — Admin post form + modal imagen (fase 36)
+- ✓ UI-06 — Admin users + user edit (fase 37)
+- ✓ UI-07 — Admin export — JS externo, loading accesible (fase 38)
+- ✓ UI-08 — Public templates polish (fase 39)
+- ✓ A11Y-01 — Audit a11y cross-superficies + regresión tests (fase 40)
 
 ### Validated (v1.0 + v1.1)
 
@@ -112,7 +96,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 **Testing:** `pytest.ini` excluye `e2e`, `postgresql`, `benchmark` por defecto.
 
-**Planning:** Milestones v1.0–v1.9 en `.planning/milestones/`.
+**Planning:** Milestones v1.0–v2.0 en `.planning/milestones/`. Sin milestone activo — usar `/gsd-new-milestone`.
 
 ## Constraints
 
@@ -121,7 +105,6 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **SQLite dev:** Default local; PostgreSQL opt-in vía env/CI
 - **Pillow:** AVIF solo si codec disponible; JPEG fallback obligatorio
 - **CI:** Nuevos checks como jobs paralelos opt-in
-- **v2.0 UI:** Solo CSS + templates — sin cambios backend, sin emails
 
 ## Key Decisions
 
@@ -140,12 +123,20 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 | @graph WebSite + CollectionPage (v1.9) | SEO-07b + semántica de listado | ✓ Good |
 | JSON-LD solo en /blog p1 (v1.9) | Identidad sitio no cambia por paginación | ✓ Good |
 | Helper Python + tojson (v1.9) | Testeable; paridad con meta OG | ✓ Good |
-| CSS-only v2.0 (v2.0) | UI sin riesgo backend; paridad Impeccable | Pending |
-| Fases 32+ continúan numeración (v2.0) | Historial GSD coherente post-v1.9 | Pending |
+| CSS-only v2.0 (v2.0) | UI sin riesgo backend; paridad Impeccible | ✓ Good |
+| Fases 32+ continúan numeración (v2.0) | Historial GSD coherente post-v1.9 | ✓ Good |
+| Audit a11y al cierre v2.0 (v2.0) | WCAG 2.2 AA documentado + fixes P0/P1 | ✓ Good |
 
 ## Evolution
 
 **Tras cada milestone:** revisar Core Value, Validated/Deferred, y estado en intel.
+
+<details>
+<summary>v2.0 milestone (archived)</summary>
+
+UI-01–08, A11Y-01, fases 32–40. Ver `milestones/v2.0-ROADMAP.md` y `v2.0-phases/`.
+
+</details>
 
 <details>
 <summary>v1.9 milestone (archived)</summary>
@@ -218,4 +209,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-29 — Phase 38 admin export complete*
+*Last updated: 2026-05-29 — v2.0 UI Pro Max shipped*
