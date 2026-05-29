@@ -97,14 +97,14 @@
         </details>
 
         {% if total == 0 %}
-        <div class="admin-export-warning" role="status">
+        <div class="admin-export-warning" id="export-empty-warning" role="status">
             No hay posts en el blog todavía. Crea al menos uno antes de exportar.
         </div>
         {% endif %}
 
         <div class="export-form-actions">
             <button type="submit" class="btn btn-primary" id="exportSubmit"
-                    {% if total == 0 %}disabled data-export-blocked="true"{% endif %}>
+                    {% if total == 0 %}disabled data-export-blocked="true" aria-describedby="export-empty-warning"{% endif %}>
                 Descargar XML para WordPress
             </button>
             <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Cancelar</a>

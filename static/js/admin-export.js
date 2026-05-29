@@ -44,12 +44,21 @@
         setSelectedOption();
         updatePreview();
 
-        form.addEventListener('submit', function () {
-            if (submit.disabled || exportBlocked) return;
+        var resetTimer = null;
+
+        form.addEventListener('submit', function (event) {
+            if (submit.disabled || exportBlocked) {
+                event.preventDefault();
+                return;
+            }
+            if (resetTimer) {
+                window.clearTimeout(resetTimer);
+            }
             submit.disabled = true;
             submit.textContent = LOADING_LABEL;
             submit.setAttribute('aria-busy', 'true');
-            window.setTimeout(function () {
+            resetTimer = window.setTimeout(function () {
+                resetTimer = null;
                 if (exportBlocked) return;
                 submit.disabled = false;
                 submit.textContent = SUBMIT_LABEL;

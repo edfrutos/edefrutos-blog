@@ -1695,6 +1695,11 @@ code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-si
     color: var(--dark);
 }
 
+.export-instructions summary:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
 .export-instructions ol {
     margin: var(--space-md) 0 0 var(--space-lg);
     line-height: 2;
