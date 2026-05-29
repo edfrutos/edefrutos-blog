@@ -34,7 +34,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **SEO social:** Meta OG/Twitter en posts y listado `/blog`; `og:image` vía companion o default
 - **SEO crawl:** `/sitemap.xml`, `/robots.txt`, `<link rel="canonical">` en rutas públicas
 - **SEO structured data:** JSON-LD `BlogPosting` en post detail; `@graph` WebSite + CollectionPage en `/blog` p1
-- **UI:** Layout Impeccable en `base.html` — CSS/JS externos, a11y hardened (`static/css/app.css`, `static/js/app.js`); admin/auth con deuda visual (inline styles, emojis)
+- **UI:** Layout Impeccable en `base.html` — CSS/JS externos, a11y hardened (`static/css/app.css`, `static/js/app.js`); admin export migrado (fase 38); público pendiente polish
 - **Benchmarks:** Baseline en `.planning/intel/WEBP-ROUTE-BENCHMARKS.md`
 
 ## Requirements
@@ -47,9 +47,12 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - UI-04 — Admin dashboard
 - UI-05 — Admin post form
 - UI-06 — Admin users + user edit
-- UI-07 — Admin export
 - UI-08 — Public templates polish (contact, blog, post detail, index, errors)
 - A11Y-01 — Audit a11y final cross-superficies
+
+### Validated (v2.0 partial)
+
+- ✓ UI-07 — Admin export — Validated in Phase 38: export.html sin inline styles, JS externo, loading accesible
 
 ### Validated (v1.0 + v1.1)
 
@@ -215,4 +218,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-21 — milestone v2.0 UI Pro Max started*
+*Last updated: 2026-05-29 — Phase 38 admin export complete*
