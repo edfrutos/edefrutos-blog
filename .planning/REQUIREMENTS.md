@@ -32,7 +32,7 @@
 
 ### Admin — Export
 
-- [ ] **UI-07**: Pantalla de exportación WordPress sin inline styles; progreso y acciones con componentes compartidos
+- [x] **UI-07**: Pantalla de exportación WordPress sin inline styles; progreso y acciones con componentes compartidos
 
 ### Public
 
@@ -74,7 +74,7 @@ Deferred a milestone futuro.
 | UI-04 | Phase 35 | Pending |
 | UI-05 | Phase 36 | Pending |
 | UI-06 | Phase 37 | Complete |
-| UI-07 | Phase 38 | Pending |
+| UI-07 | Phase 38 | Complete |
 | UI-08 | Phase 39 | Pending |
 | A11Y-01 | Phase 40 | Pending |
 

@@ -26,7 +26,7 @@
 | 35 | Admin dashboard | 2/2 | Complete    | 2026-05-28 |
 | 36 | Admin post form | 2/2 | Complete    | 2026-05-28 |
 | 37 | Admin users | 2/2 | Complete    | 2026-05-28 |
-| 38 | Admin export | Exportación WordPress UI | UI-07 | Pending |
+| 38 | Admin export | 2/2 | Complete    | 2026-05-29 |
 | 39 | Public polish | Contact, blog, post, errors | UI-08 | Pending |
 | 40 | A11y audit | Audit final cross-superficies | A11Y-01 | Pending |
 
@@ -136,11 +136,11 @@ Plans:
 
 **Requirements:** UI-07
 
-**Plans:** 2 plans
+**Plans:** 2/2 plans complete
 
 Plans:
-- [ ] 38-01-PLAN.md — Admin Export CSS + admin-export.js stub (wave 1)
-- [ ] 38-02-PLAN.md — Migrate export.html, complete JS, tests (wave 2)
+- [x] 38-01-PLAN.md — Admin Export CSS + admin-export.js stub (wave 1)
+- [x] 38-02-PLAN.md — Migrate export.html, complete JS, tests (wave 2)
 
 **Success Criteria:**
 
