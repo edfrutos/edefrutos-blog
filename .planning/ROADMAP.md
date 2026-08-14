@@ -13,10 +13,23 @@
 - ✅ **v1.8 SEO Crawlability & Discovery** — Phases 27-29 (shipped 2026-05-26) — [archivo](milestones/v1.8-ROADMAP.md)
 - ✅ **v1.9 SEO Structured Data** — Phases 30-31 (shipped 2026-05-28) — [archivo](milestones/v1.9-ROADMAP.md)
 - ✅ **v2.0 UI Pro Max** — Phases 32-40 (shipped 2026-05-29) — [archivo](milestones/v2.0-ROADMAP.md)
+- ✅ **v2.1 SEO Semantic Enhancements** — Phases 41-42 (shipped 2026-08-14) — [archivo](milestones/v2.1-ROADMAP.md)
 
 ## Active Work
 
-Sin milestone activo. Iniciar el siguiente con `/gsd-new-milestone`.
+Sin milestone activo. Iniciar el siguiente definiendo objetivos en `.planning/PROJECT.md`/`ROADMAP.md` (plugin `/gsd-new-milestone` no disponible en este entorno).
+
+<details>
+<summary>✅ v2.1 SEO Semantic Enhancements (Phases 41-42) — SHIPPED 2026-08-14</summary>
+
+| # | Phase | Goal | Status | Completed |
+|---|-------|------|--------|-----------|
+| 41 | hreflang self-referencing | `<link rel="alternate" hreflang="es-ES"\|"x-default">` en rutas públicas indexables | Complete | 2026-08-14 |
+| 42 | BreadcrumbList JSON-LD | Breadcrumbs estructurados en post detail y listado `/blog` | Complete | 2026-08-14 |
+
+Artefactos: [milestones/v2.1-ROADMAP.md](milestones/v2.1-ROADMAP.md), [milestones/v2.1-REQUIREMENTS.md](milestones/v2.1-REQUIREMENTS.md)
+
+</details>
 
 <details>
 <summary>✅ v2.0 UI Pro Max (Phases 32-40) — SHIPPED 2026-05-29</summary>
@@ -38,4 +51,4 @@ Artefactos: [milestones/v2.0-phases/](milestones/v2.0-phases/)
 </details>
 
 ---
-*Last updated: 2026-05-29 — v2.0 milestone shipped*
+*Last updated: 2026-08-14 — v2.1 milestone shipped (phases 41-42 complete)*

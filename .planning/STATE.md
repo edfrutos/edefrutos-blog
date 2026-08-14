@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: none
 milestone_name: none
 status: idle
-last_updated: "2026-05-29T21:00:00Z"
-last_activity: 2026-05-29 — v2.0 milestone archived
+last_updated: "2026-08-14T00:00:00Z"
+last_activity: 2026-08-14 — v2.1 milestone shipped and archived
 progress:
   total_phases: 0
   completed_phases: 0
@@ -15,20 +15,20 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-05-29 — milestone v2.0 shipped and archived
+**Last updated:** 2026-08-14 — milestone v2.1 shipped and archived
 
 ## Project Reference
 
-See: `.planning/PROJECT.md` (updated 2026-05-29)
+See: `.planning/PROJECT.md` (updated 2026-08-14)
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** No active milestone — run `/gsd-new-milestone` to start the next cycle
+**Current focus:** No active milestone — define el siguiente en `.planning/PROJECT.md`/`ROADMAP.md` (plugin `/gsd-new-milestone` no disponible en este entorno)
 
 ## Current Position
 
-Milestone: **v2.0 UI Pro Max** — shipped 2026-05-29  
-Next: define v2.1+ goals via `/gsd-new-milestone`
+Milestone: **v2.1 SEO Semantic Enhancements** — shipped 2026-08-14
+Next: define v2.2+ goals manually via `.planning/`
 
 ```
 Progress: idle — awaiting next milestone
@@ -36,16 +36,19 @@ Progress: idle — awaiting next milestone
 
 ## Accumulated Context
 
-- v2.0: UI unificado (admin/auth/public), DESIGN.md + Impeccable, WCAG 2.2 AA audit (fases 32–40); 144 unit tests
-- v1.9: JSON-LD BlogPosting + WebSite @graph; SEO structured data complete
+- v2.1: hreflang self-referencing (`{% block hreflang %}` en `base.html` + `blog.html`/`post_detail.html`/`contact.html`, coherente con `canonical` incl. `/blog` paginado) + `BreadcrumbList` JSON-LD (`utils/seo_helpers.py`: `breadcrumb_list_json_ld`/`blog_breadcrumb_json_ld`/`post_breadcrumb_json_ld`) en post detail y listado; 183 tests unitarios (+39 desde v2.0)
+- v2.0: UI unificado (admin/auth/public), DESIGN.md + Impeccable, WCAG 2.2 AA audit (fases 32–40)
+- v1.9: JSON-LD BlogPosting + WebSite @graph vía `utils/seo_helpers.py`
+- `utils/url_helpers.py:absolute_url()` disponible para URLs absolutas
+- Rutas públicas indexables: `/blog` (+ paginación), `/post/<slug>`, `/contacto` (`/` solo redirige 302 a `/blog`, sin HTML propio)
 - `app.css` monolito con tokens, secciones Admin/Auth/Public; macros Jinja compartidas
 - E2E Playwright: job CI existe; local requiere `playwright install chromium`
-- Backlog: SEO-08 (hreflang), SEO-09 (BreadcrumbList)
+- Backlog SEO original queda vacío (SEO-08/09 cerrados en v2.1)
 
 ## Session Continuity
 
-**Resume command:** `/gsd-new-milestone`
-**Previous milestone:** `.planning/milestones/v2.0-ROADMAP.md`
+**Resume command:** definir siguiente milestone manualmente en `.planning/` (plugin GSD no disponible en este entorno)
+**Previous milestone:** `.planning/milestones/v2.1-ROADMAP.md`
 
 ---
-*v2.0 archived — tag `v2.0`*
+*v2.1 shipped — no tag (repo local, no commiteado todavía)*

@@ -8,10 +8,10 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
-## Current State (post-v2.0)
+## Current State (post-v2.1)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
-- **Tests:** 144 pytest unit (default); markers opt-in `e2e`, `postgresql`, `benchmark`
+- **Tests:** 183 pytest unit (default); markers opt-in `e2e`, `postgresql`, `benchmark`
 - **CI:** Cinco workflows en paralelo — `tests.yml`, `type-check.yml`, `e2e.yml`, `postgresql.yml`, `benchmarks.yml`
 - **DB:** Alembic baseline `f20baseline001`; `_init_database()` usa `upgrade()` en dev/prod; SQLite default en tests
 - **PostgreSQL:** Integración opt-in vía `TEST_DATABASE_URL`; DEPLOY apéndices PG + migración SQLite→PG
@@ -20,7 +20,8 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **Imágenes:** Upload triple JPEG+WebP+AVIF; companion `.og.jpg` 1200×630; entrega `<picture>` AVIF→WebP→JPEG
 - **SEO social:** Meta OG/Twitter en posts y listado `/blog`; `og:image` vía companion o default
 - **SEO crawl:** `/sitemap.xml`, `/robots.txt`, `<link rel="canonical">` en rutas públicas
-- **SEO structured data:** JSON-LD `BlogPosting` en post detail; `@graph` WebSite + CollectionPage en `/blog` p1
+- **SEO structured data:** JSON-LD `BlogPosting` en post detail; `@graph` WebSite + CollectionPage en `/blog` p1; `BreadcrumbList` en post detail y listado
+- **SEO hreflang:** `<link rel="alternate" hreflang="es-ES"|"x-default">` self-referencing en `/blog`, `/post/<slug>`, `/contacto`
 - **UI:** Admin, auth y público unificados bajo DESIGN.md — monolito `app.css`, macros Jinja, sin inline styles en scope v2.0; `admin-export.js` externo; audit WCAG 2.2 AA (fase 40)
 - **Benchmarks:** Baseline en `.planning/intel/WEBP-ROUTE-BENCHMARKS.md`
 
@@ -83,10 +84,10 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - ✓ SEO-07 — JSON-LD BlogPosting en post detail
 - ✓ SEO-07b — JSON-LD WebSite + CollectionPage en listado `/blog`
 
-### Deferred (backlog)
+### Validated (v2.1)
 
-- SEO-08 — hreflang / i18n SEO
-- SEO-09 — BreadcrumbList JSON-LD
+- ✓ SEO-08 — hreflang self-referencing (es-ES + x-default) en rutas públicas indexables — sin alternates reales, sitio sigue monolingüe (fase 41)
+- ✓ SEO-09 — BreadcrumbList JSON-LD en post detail y listado `/blog` (fase 42)
 
 ## Context
 
@@ -96,7 +97,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 **Testing:** `pytest.ini` excluye `e2e`, `postgresql`, `benchmark` por defecto.
 
-**Planning:** Milestones v1.0–v2.0 en `.planning/milestones/`. Sin milestone activo — usar `/gsd-new-milestone`.
+**Planning:** Milestones v1.0–v2.1 archivados en `.planning/milestones/`. Sin milestone activo.
 
 ## Constraints
 
@@ -126,10 +127,20 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 | CSS-only v2.0 (v2.0) | UI sin riesgo backend; paridad Impeccible | ✓ Good |
 | Fases 32+ continúan numeración (v2.0) | Historial GSD coherente post-v1.9 | ✓ Good |
 | Audit a11y al cierre v2.0 (v2.0) | WCAG 2.2 AA documentado + fixes P0/P1 | ✓ Good |
+| hreflang self-referencing reducido (v2.1) | Sitio monolingüe — alternates reales inventarían URLs inexistentes | ✓ Good |
+| Sin nivel "Blog" en breadcrumbs (v2.1) | `Inicio` y el listado son la misma URL en este sitio; nivel duplicado sería ruido | ✓ Good |
+| Milestone v2.1 definido/ejecutado a mano (v2.1) | Plugin `/gsd-new-milestone` no disponible en este entorno; se siguió la convención `.planning/` manualmente | ✓ Good |
 
 ## Evolution
 
 **Tras cada milestone:** revisar Core Value, Validated/Deferred, y estado en intel.
+
+<details>
+<summary>v2.1 milestone (archived)</summary>
+
+SEO-08/09, fases 41–42. Ver `milestones/v2.1-ROADMAP.md`.
+
+</details>
 
 <details>
 <summary>v2.0 milestone (archived)</summary>
@@ -209,4 +220,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-05-29 — v2.0 UI Pro Max shipped*
+*Last updated: 2026-08-14 — v2.1 SEO Semantic Enhancements shipped*

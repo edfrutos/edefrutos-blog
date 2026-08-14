@@ -1,5 +1,28 @@
 # Milestones
 
+## v2.1 SEO Semantic Enhancements (Shipped: 2026-08-14)
+
+**Phases:** 2 (41–42) | **Plans:** 2 | **Requirements:** SEO-08, SEO-09
+
+**Goal:** Completar señales SEO estructuradas pendientes desde v1.9: hreflang self-referencing y BreadcrumbList JSON-LD, sin romper el JSON-LD BlogPosting/WebSite existente.
+
+**Delivered:** `{% block hreflang %}` self-referencing (es-ES + x-default) en `/blog`, `/post/<slug>`, `/contacto`; helpers `breadcrumb_list_json_ld()`/`blog_breadcrumb_json_ld()`/`post_breadcrumb_json_ld()` en `utils/seo_helpers.py` con `BreadcrumbList` en listado y detalle de post; 183 tests unitarios (+6 sobre v2.0).
+
+**Key accomplishments:**
+
+- Fase 41: hreflang self-referencing coherente con `canonical` existente, incl. `/blog` paginado (SEO-08)
+- Fase 42: `BreadcrumbList` reflejando jerarquía real (`Inicio` = listado, sin nivel "Blog" redundante); reutiliza `absolute_url()` y patrón helper Python + `| tojson` de v1.9 (SEO-09)
+
+**Stats:** 2 phases, 2 plans; timeline 2026-08-14 (mismo día — implementación directa sin ronda de research/discusión GSD)
+
+**Archives:**
+
+- [Roadmap](milestones/v2.1-ROADMAP.md) · [Requirements](milestones/v2.1-REQUIREMENTS.md)
+
+**Pre-flight:** Plugin `/gsd-new-milestone` no disponible en este entorno; milestone definido y ejecutado manualmente siguiendo la convención de `.planning/`. No hay artefactos de fase (CONTEXT/RESEARCH/PLAN/SUMMARY) — solo código + tests + docs de planning. Requirements 2/2 complete.
+
+---
+
 ## v2.0 UI Pro Max (Shipped: 2026-05-29)
 
 **Phases:** 9 (32–40) | **Plans:** 21 | **Requirements:** UI-01–08, A11Y-01
