@@ -112,6 +112,15 @@ def _extract_json_ld(html: str) -> dict:
     return json.loads(match.group(1))
 
 
+def _extract_all_json_ld(html: str) -> list[dict]:
+    blocks = re.findall(
+        r'<script type="application/ld\+json">(.*?)</script>',
+        html,
+        re.DOTALL,
+    )
+    return [json.loads(block) for block in blocks]
+
+
 def test_blog_listing_emits_website_json_ld(app, admin_user, db_session):
     _published_post(app, admin_user)
     client = app.test_client()
@@ -128,7 +137,7 @@ def test_blog_listing_emits_website_json_ld(app, admin_user, db_session):
     assert 'description' in website
 
 
-def test_blog_listing_page_two_omits_json_ld(app, admin_user, db_session):
+def test_blog_listing_page_two_omits_website_json_ld(app, admin_user, db_session):
     for i in range(6):
         _published_post(
             app,
@@ -139,7 +148,57 @@ def test_blog_listing_page_two_omits_json_ld(app, admin_user, db_session):
     client = app.test_client()
     html = client.get('/blog?page=2').data.decode()
 
-    assert 'application/ld+json' not in html
+    types = {node['@type'] for node in _extract_all_json_ld(html)}
+    assert 'WebSite' not in types
+    assert 'CollectionPage' not in types
+    assert 'BreadcrumbList' in types
+
+
+def test_blog_listing_page_one_emits_breadcrumb_json_ld(app, admin_user, db_session):
+    _published_post(app, admin_user)
+    client = app.test_client()
+    html = client.get('/blog').data.decode()
+
+    blocks = _extract_all_json_ld(html)
+    breadcrumb = next(n for n in blocks if n.get('@type') == 'BreadcrumbList')
+    items = breadcrumb['itemListElement']
+
+    assert len(items) == 1
+    assert items[0]['name'] == 'Inicio'
+    assert items[0]['item'] == 'https://test.example.com/blog'
+
+
+def test_blog_listing_page_two_breadcrumb_adds_page_level(app, admin_user, db_session):
+    for i in range(6):
+        _published_post(
+            app,
+            admin_user,
+            title=f'Breadcrumb Paginación {i}',
+            slug=f'breadcrumb-paginacion-{i}',
+        )
+    client = app.test_client()
+    html = client.get('/blog?page=2').data.decode()
+
+    breadcrumb = next(n for n in _extract_all_json_ld(html) if n['@type'] == 'BreadcrumbList')
+    items = breadcrumb['itemListElement']
+
+    assert len(items) == 2
+    assert items[1]['name'] == 'Página 2'
+    assert items[1]['item'] == 'https://test.example.com/blog?page=2'
+
+
+def test_post_detail_emits_breadcrumb_json_ld(app, admin_user, db_session):
+    slug = _published_post(app, admin_user, title='Breadcrumb Detail Post')
+    client = app.test_client()
+    html = client.get(f'/post/{slug}').data.decode()
+
+    breadcrumb = next(n for n in _extract_all_json_ld(html) if n['@type'] == 'BreadcrumbList')
+    items = breadcrumb['itemListElement']
+
+    assert len(items) == 2
+    assert items[0]['name'] == 'Inicio'
+    assert items[1]['name'] == 'Breadcrumb Detail Post'
+    assert items[1]['item'] == f'https://test.example.com/post/{slug}'
 
 
 def test_post_detail_emits_blogposting_json_ld(app, admin_user, db_session):

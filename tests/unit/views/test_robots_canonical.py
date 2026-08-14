@@ -68,3 +68,53 @@ def test_contact_page_has_canonical_link(app, admin_user, db_session):
         '<link rel="canonical" href="https://test.example.com/contacto">'
         in html
     )
+
+
+def test_blog_listing_has_self_referencing_hreflang(app, admin_user, db_session):
+    _published_post(app, admin_user)
+    client = app.test_client()
+    response = client.get('/blog?page=2')
+    html = response.data.decode()
+
+    assert response.status_code == 200
+    assert (
+        '<link rel="alternate" hreflang="es-ES" href="https://test.example.com/blog">'
+        in html
+    )
+    assert (
+        '<link rel="alternate" hreflang="x-default" href="https://test.example.com/blog">'
+        in html
+    )
+
+
+def test_post_detail_has_self_referencing_hreflang(app, admin_user, db_session):
+    slug = _published_post(app, admin_user)
+    client = app.test_client()
+    response = client.get(f'/post/{slug}')
+    html = response.data.decode()
+
+    assert response.status_code == 200
+    assert (
+        f'<link rel="alternate" hreflang="es-ES" href="https://test.example.com/post/{slug}">'
+        in html
+    )
+    assert (
+        f'<link rel="alternate" hreflang="x-default" href="https://test.example.com/post/{slug}">'
+        in html
+    )
+
+
+def test_contact_page_has_self_referencing_hreflang(app, admin_user, db_session):
+    client = app.test_client()
+    response = client.get('/contacto')
+    html = response.data.decode()
+
+    assert response.status_code == 200
+    assert (
+        '<link rel="alternate" hreflang="es-ES" href="https://test.example.com/contacto">'
+        in html
+    )
+    assert (
+        '<link rel="alternate" hreflang="x-default" href="https://test.example.com/contacto">'
+        in html
+    )

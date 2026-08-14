@@ -5,9 +5,11 @@ from __future__ import annotations
 from models import db
 from models.post import Post
 from utils.seo_helpers import (
+    blog_breadcrumb_json_ld,
     default_og_image_url,
     plain_text_from_markdown,
     post_blogposting_json_ld,
+    post_breadcrumb_json_ld,
     post_meta_description,
     post_social_image_url,
     site_listing_json_ld,
@@ -193,3 +195,66 @@ def test_site_listing_json_ld_graph(app):
         assert collection['@id'] == 'https://test.example.com/blog#webpage'
         assert collection['url'] == 'https://test.example.com/blog'
         assert collection['isPartOf'] == {'@id': website['@id']}
+
+
+def test_blog_breadcrumb_json_ld_page_one(app):
+    with app.app_context():
+        data = blog_breadcrumb_json_ld(1)
+
+        assert data['@context'] == 'https://schema.org'
+        assert data['@type'] == 'BreadcrumbList'
+        items = data['itemListElement']
+        assert len(items) == 1
+        assert items[0] == {
+            '@type': 'ListItem',
+            'position': 1,
+            'name': 'Inicio',
+            'item': 'https://test.example.com/blog',
+        }
+
+
+def test_blog_breadcrumb_json_ld_page_two_adds_page_level(app):
+    with app.app_context():
+        data = blog_breadcrumb_json_ld(2)
+
+        items = data['itemListElement']
+        assert len(items) == 2
+        assert items[0]['name'] == 'Inicio'
+        assert items[0]['position'] == 1
+        assert items[1] == {
+            '@type': 'ListItem',
+            'position': 2,
+            'name': 'Página 2',
+            'item': 'https://test.example.com/blog?page=2',
+        }
+
+
+def test_post_breadcrumb_json_ld_fields(app, admin_user, db_session):
+    with app.app_context():
+        post = Post(
+            title='Breadcrumb Post',
+            content='Contenido.',
+            slug='breadcrumb-post',
+            user_id=admin_user,
+        )
+        post.publish()
+        db.session.add(post)
+        db.session.commit()
+
+        data = post_breadcrumb_json_ld(post)
+
+        assert data['@type'] == 'BreadcrumbList'
+        items = data['itemListElement']
+        assert len(items) == 2
+        assert items[0] == {
+            '@type': 'ListItem',
+            'position': 1,
+            'name': 'Inicio',
+            'item': 'https://test.example.com/blog',
+        }
+        assert items[1] == {
+            '@type': 'ListItem',
+            'position': 2,
+            'name': 'Breadcrumb Post',
+            'item': 'https://test.example.com/post/breadcrumb-post',
+        }

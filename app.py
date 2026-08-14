@@ -87,8 +87,10 @@ def create_app(config_name: str | None = None) -> Flask:
     from utils.image_helpers import avif_url_for_jpeg, webp_url_for_jpeg
     from utils.url_helpers import absolute_url
     from utils.seo_helpers import (
+        blog_breadcrumb_json_ld,
         default_og_image_url,
         post_blogposting_json_ld,
+        post_breadcrumb_json_ld,
         post_meta_description,
         post_social_image_url,
         site_listing_json_ld,
@@ -140,6 +142,14 @@ def create_app(config_name: str | None = None) -> Flask:
     @app.template_global(name='default_og_image_url')
     def _template_default_og_image_url() -> str:
         return default_og_image_url()
+
+    @app.template_global(name='blog_breadcrumb_json_ld')
+    def _template_blog_breadcrumb_json_ld(page: int) -> dict[str, Any]:
+        return blog_breadcrumb_json_ld(page)
+
+    @app.template_global(name='post_breadcrumb_json_ld')
+    def _template_post_breadcrumb_json_ld(post: Post) -> dict[str, Any]:
+        return post_breadcrumb_json_ld(post)
 
     @app.template_filter('markdown')
     def markdown_filter(text: str | None) -> Markup:

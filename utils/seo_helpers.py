@@ -119,6 +119,37 @@ def post_blogposting_json_ld(post: Post) -> dict[str, Any]:
     }
 
 
+def breadcrumb_list_json_ld(items: list[tuple[str, str]]) -> dict[str, Any]:
+    """Dict JSON-LD BreadcrumbList a partir de pares (nombre, url) en orden jerárquico."""
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+            {
+                '@type': 'ListItem',
+                'position': position,
+                'name': name,
+                'item': url,
+            }
+            for position, (name, url) in enumerate(items, start=1)
+        ],
+    }
+
+
+def blog_breadcrumb_json_ld(page: int) -> dict[str, Any]:
+    """BreadcrumbList del listado /blog; añade 'Página N' como último nivel si page > 1."""
+    items = [('Inicio', site_listing_og_url())]
+    if page > 1:
+        items.append((f'Página {page}', absolute_url(url_for('main.blog', page=page))))
+    return breadcrumb_list_json_ld(items)
+
+
+def post_breadcrumb_json_ld(post: Post) -> dict[str, Any]:
+    """BreadcrumbList del detalle de post: Inicio > título del post."""
+    canonical = absolute_url(url_for('main.post_detail', slug=post.slug))
+    return breadcrumb_list_json_ld([('Inicio', site_listing_og_url()), (post.title, canonical)])
+
+
 def site_listing_json_ld() -> dict[str, Any]:
     """Dict JSON-LD @graph WebSite + CollectionPage para listado /blog."""
     listing_url = site_listing_og_url()

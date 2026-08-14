@@ -9,6 +9,11 @@
 <link rel="canonical" href="{{ absolute_url(url_for('main.blog')) }}">
 {% endblock %}
 
+{% block hreflang %}
+<link rel="alternate" hreflang="es-ES" href="{{ absolute_url(url_for('main.blog')) }}">
+<link rel="alternate" hreflang="x-default" href="{{ absolute_url(url_for('main.blog')) }}">
+{% endblock %}
+
 {% block meta %}
 {% set listing_title = site_meta_title() %}
 {% set listing_description = site_meta_description() %}
@@ -29,6 +34,7 @@
 {% if posts.page == 1 %}
 <script type="application/ld+json">{{ site_listing_json_ld() | tojson }}</script>
 {% endif %}
+<script type="application/ld+json">{{ blog_breadcrumb_json_ld(posts.page) | tojson }}</script>
 {% endblock %}
 
 {% block content %}
