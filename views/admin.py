@@ -274,8 +274,8 @@ def user_approve(user_id: int) -> ResponseReturnValue:
     try:
         from utils.mail import send_approved_email
         send_approved_email(user)
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning('approval_email_failed', error=str(e), user_id=user.id)
 
     flash(f'Usuario "{user.username}" aprobado. Se le ha notificado por email.', 'success')
     return redirect(url_for('admin.users', filter='pending'))
@@ -296,8 +296,8 @@ def user_reject(user_id: int) -> ResponseReturnValue:
     try:
         from utils.mail import send_rejected_email
         send_rejected_email(user)
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning('rejection_email_failed', error=str(e), user_id=user.id)
 
     flash(f'Usuario "{user.username}" rechazado/desactivado.', 'success')
     return redirect(url_for('admin.users'))

@@ -283,7 +283,7 @@ python3 create_admin.py
 # Sigue el asistente interactivo para crear tu admin de producción
 ```
 
-> El usuario `admin` con contraseña `admin123` se crea automáticamente. **Cámbiala inmediatamente** o crea un nuevo admin y elimina el de por defecto desde el panel.
+> El usuario `admin` se crea automáticamente en el primer arranque. En producción **no** usa `admin123` — si no defines `ADMIN_SEED_PASSWORD` en `.env`, se genera una contraseña aleatoria y se registra en el log de arranque (`admin_seed_password_generated`). Revísala ahí, o mejor, define `ADMIN_SEED_PASSWORD` antes del primer arranque, o crea un nuevo admin con `create_admin.py` y elimina el de por defecto desde el panel.
 
 ---
 

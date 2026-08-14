@@ -1,4 +1,5 @@
 import os
+import secrets
 import sys
 import markdown as md_lib
 from datetime import datetime
@@ -182,7 +183,7 @@ def create_app(config_name: str | None = None) -> Flask:
     # Inicializar DB y crear usuario admin por defecto
     with app.app_context():
         _init_database(app)
-        _seed_admin()
+        _seed_admin(app)
 
     # Manejadores de error
     @app.errorhandler(403)
@@ -316,20 +317,44 @@ def _init_database(app: Flask) -> None:
         upgrade()
 
 
-def _seed_admin() -> None:
-    """Crea el usuario admin por defecto si no existe (aprobado y activo para dev y tests)."""
-    if not User.query.filter_by(username='admin').first():
-        admin = User.create_user(
-            username='admin',
-            email='admin@example.com',
-            password='admin123',
-            first_name='Admin',
-            is_admin=True,
-            is_approved=True,
-            is_active=True,
-        )
-        db.session.add(admin)
-        db.session.commit()
+def _seed_admin(app: Flask) -> None:
+    """Crea el usuario admin por defecto si no existe (aprobado y activo).
+
+    En dev/testing usa 'admin123' por comodidad (tests y docs lo asumen).
+    En producción, 'admin123' es un secreto público desde que el repo es
+    open source: exige ADMIN_SEED_PASSWORD o genera una contraseña aleatoria
+    y la registra en el log de arranque en vez de usar el valor conocido.
+    """
+    if User.query.filter_by(username='admin').first():
+        return
+
+    seed_password = os.environ.get('ADMIN_SEED_PASSWORD')
+    if not seed_password:
+        if app.debug:
+            seed_password = 'admin123'
+        else:
+            seed_password = secrets.token_urlsafe(16)
+            logger.warning(
+                'admin_seed_password_generated',
+                message=(
+                    'ADMIN_SEED_PASSWORD no definida en producción; '
+                    'se generó una contraseña aleatoria para el admin por defecto. '
+                    'Cámbiala inmediatamente desde el panel.'
+                ),
+                password=seed_password,
+            )
+
+    admin = User.create_user(
+        username='admin',
+        email='admin@example.com',
+        password=seed_password,
+        first_name='Admin',
+        is_admin=True,
+        is_approved=True,
+        is_active=True,
+    )
+    db.session.add(admin)
+    db.session.commit()
 
 
 # Punto de entrada
