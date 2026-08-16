@@ -181,6 +181,9 @@ Session.vim
 .cursor/
 .zed/
 
+# opencode (CLI de IA alternativo, config/plugins locales)
+.opencode/
+
 # ══════════════════════════════════════════════════════════════════════════════
 # HERRAMIENTAS DE DESARROLLO
 # ══════════════════════════════════════════════════════════════════════════════
