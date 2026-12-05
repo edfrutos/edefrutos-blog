@@ -259,6 +259,25 @@ def user_edit(user_id: int) -> ResponseReturnValue:
     return render_template('admin/user_edit.html', user=user)
 
 
+def _queue_user_notification(send: Callable[[User], None], user: User, event: str) -> bool:
+    """Encola un email de notificación al usuario; False si el correo no está configurado o falla al encolar.
+
+    El envío SMTP ocurre en un hilo aparte, así que True solo garantiza que el
+    mensaje quedó encolado, no que llegue.
+    """
+    from utils.mail import mail_config_status
+
+    if not mail_config_status()['configured']:
+        logger.warning(event, error='mail_not_configured', user_id=user.id)
+        return False
+    try:
+        send(user)
+    except Exception as e:
+        logger.warning(event, error=str(e), user_id=user.id)
+        return False
+    return True
+
+
 @admin_bp.route('/users/<int:user_id>/approve', methods=['POST'])
 @admin_required
 def user_approve(user_id: int) -> ResponseReturnValue:
@@ -271,13 +290,16 @@ def user_approve(user_id: int) -> ResponseReturnValue:
     user.is_active = True
     db.session.commit()
 
-    try:
-        from utils.mail import send_approved_email
-        send_approved_email(user)
-    except Exception as e:
-        logger.warning('approval_email_failed', error=str(e), user_id=user.id)
+    from utils.mail import send_approved_email
 
-    flash(f'Usuario "{user.username}" aprobado. Se le ha notificado por email.', 'success')
+    if _queue_user_notification(send_approved_email, user, 'approval_email_failed'):
+        flash(f'Usuario "{user.username}" aprobado. Se le está enviando un email de aviso.', 'success')
+    else:
+        flash(
+            f'Usuario "{user.username}" aprobado, pero no se ha podido enviar el email de aviso. '
+            'Avísale por otro medio.',
+            'warning',
+        )
     return redirect(url_for('admin.users', filter='pending'))
 
 
@@ -293,13 +315,11 @@ def user_reject(user_id: int) -> ResponseReturnValue:
     user.is_active = False
     db.session.commit()
 
-    try:
-        from utils.mail import send_rejected_email
-        send_rejected_email(user)
-    except Exception as e:
-        logger.warning('rejection_email_failed', error=str(e), user_id=user.id)
+    from utils.mail import send_rejected_email
 
     flash(f'Usuario "{user.username}" rechazado/desactivado.', 'success')
+    if not _queue_user_notification(send_rejected_email, user, 'rejection_email_failed'):
+        flash('No se ha podido enviar el email de aviso al usuario.', 'warning')
     return redirect(url_for('admin.users'))
 
 
