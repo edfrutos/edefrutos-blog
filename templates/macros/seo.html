@@ -1,0 +1,8 @@
+{#- canonical + hreflang self-referencing (SEO-05/SEO-08): una sola URL absoluta
+    para las tres etiquetas, así no pueden divergir. Sitio monolingüe: es-ES y
+    x-default apuntan a la propia página. -#}
+{% macro canonical_links(url) %}
+<link rel="canonical" href="{{ url }}">
+<link rel="alternate" hreflang="es-ES" href="{{ url }}">
+<link rel="alternate" hreflang="x-default" href="{{ url }}">
+{% endmacro %}

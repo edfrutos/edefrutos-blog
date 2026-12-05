@@ -1,18 +1,12 @@
 {% extends "base.html" %}
 
+{% from 'macros/seo.html' import canonical_links %}
 {% from 'macros/images.html' import responsive_image %}
 {% from 'macros/ui.html' import empty_state %}
 
 {% block title %}Blog{% endblock %}
 
-{% block canonical %}
-<link rel="canonical" href="{{ blog_canonical_url(posts.page) }}">
-{% endblock %}
-
-{% block hreflang %}
-<link rel="alternate" hreflang="es-ES" href="{{ blog_canonical_url(posts.page) }}">
-<link rel="alternate" hreflang="x-default" href="{{ blog_canonical_url(posts.page) }}">
-{% endblock %}
+{% block canonical %}{{ canonical_links(blog_canonical_url(posts.page)) }}{% endblock %}
 
 {% block meta %}
 {% set listing_title = site_meta_title() %}

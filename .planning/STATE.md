@@ -36,7 +36,7 @@ Progress: idle — awaiting next milestone
 
 ## Accumulated Context
 
-- v2.1: hreflang self-referencing (`{% block hreflang %}` en `base.html` + `blog.html`/`post_detail.html`/`contact.html`, coherente con `canonical`; desde 2026-12-05 cada `/blog?page=N` es canónica de sí misma) + `BreadcrumbList` JSON-LD (`utils/seo_helpers.py`: `breadcrumb_list_json_ld`/`blog_breadcrumb_json_ld`/`post_breadcrumb_json_ld`) en post detail y listado; 183 tests unitarios (+39 desde v2.0)
+- v2.1: hreflang self-referencing (macro `canonical_links()` en `templates/macros/seo.html`, usada por `blog.html`/`post_detail.html`/`contact.html`, coherente con `canonical`; desde 2026-12-05 cada `/blog?page=N` es canónica de sí misma) + `BreadcrumbList` JSON-LD (`utils/seo_helpers.py`: `breadcrumb_list_json_ld`/`blog_breadcrumb_json_ld`/`post_breadcrumb_json_ld`) en post detail y listado; 183 tests unitarios (+39 desde v2.0)
 - v2.0: UI unificado (admin/auth/public), DESIGN.md + Impeccable, WCAG 2.2 AA audit (fases 32–40)
 - v1.9: JSON-LD BlogPosting + WebSite @graph vía `utils/seo_helpers.py`
 - `utils/url_helpers.py:absolute_url()` disponible para URLs absolutas
