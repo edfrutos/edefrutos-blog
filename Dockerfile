@@ -2,7 +2,10 @@
 FROM python:3.11-alpine
 
 # Variables de entorno
-ENV PYTHONUNBUFFERED=1 \
+# FLASK_ENV=production: imagen pensada para servirse detrás de un proxy HTTPS
+# (cookies de sesión Secure). Para usarla en local por HTTP: -e FLASK_ENV=development
+ENV FLASK_ENV=production \
+    PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
@@ -26,6 +29,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copiar el código de la aplicación
 COPY --chown=appuser:appgroup . .
+
+# instance/ (SQLite) se excluye en .dockerignore y /app pertenece a root:
+# crearla con dueño appuser para que la app pueda escribir la base de datos
+RUN mkdir -p /app/instance && chown appuser:appgroup /app/instance
 
 # Cambiar al usuario no-root
 USER appuser

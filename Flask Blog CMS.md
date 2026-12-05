@@ -668,8 +668,11 @@ Genera un fichero `.xml` en formato **WXR 1.2** compatible con el importador nat
 docker build -t flask-blog .
 
 # Ejecutar con variables de entorno
+# La imagen usa FLASK_ENV=production (cookies de sesión solo por HTTPS).
+# En local por HTTP, sobrescríbelo con FLASK_ENV=development o no podrás iniciar sesión.
 docker run -d \
   -p 5003:5000 \
+  -e FLASK_ENV=development \
   -e SECRET_KEY=mi-clave-segura \
   -e DATABASE_URL=sqlite:///app.db \
   -e MAIL_USERNAME=tu@gmail.com \
@@ -687,14 +690,20 @@ docker stop flask-blog && docker rm flask-blog
 ### Imagen pública en Docker Hub
 
 ```bash
-docker run -d -p 5003:5000 --name flask-blog edefrutos/edefrutos-blog:latest
+docker run -d -p 5003:5000 \
+  -e SECRET_KEY=mi-clave-segura \
+  -e ADMIN_SEED_PASSWORD=una-contraseña-segura \
+  --name flask-blog edefrutos/edefrutos-blog:latest
 ```
+
+> Sin `ADMIN_SEED_PASSWORD` no se crea ningún admin; créalo después con `docker exec -it flask-blog python create_admin.py`. Sirve el contenedor detrás de un proxy HTTPS: con `FLASK_ENV=production` las cookies de sesión solo viajan por HTTPS.
 
 ### Variables de entorno disponibles
 
 | Variable | Valor por defecto | Descripción |
 |---|---|---|
-| `FLASK_ENV` | `development` | `development` \| `production` \| `testing` |
+| `FLASK_ENV` | `development` (imagen Docker: `production`) | `development` \| `production` \| `testing`. Sin definir usa la config de desarrollo, pero no crea el admin con `admin123` |
+| `ADMIN_SEED_PASSWORD` | — | Contraseña del admin por defecto fuera de `development`/`testing`; si falta, no se crea admin |
 | `FLASK_DEBUG` | `False` | Activar modo debug |
 | `SECRET_KEY` | *(inseguro)* | **Cambiar siempre en producción** |
 | `DATABASE_URL` | `sqlite:///app.db` | URL de conexión a la base de datos |

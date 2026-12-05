@@ -4,7 +4,7 @@ milestone: none
 milestone_name: none
 status: idle
 last_updated: "2026-12-05T00:00:00Z"
-last_activity: 2026-12-05 — quick task blog-canonical-paginado
+last_activity: 2026-12-05 — quick task docker-produccion
 progress:
   total_phases: 0
   completed_phases: 0
@@ -52,6 +52,7 @@ Progress: idle — awaiting next milestone
 | 2026-12-05 | [seed-admin-entorno-explicito](quick/20261205-seed-admin-entorno-explicito/) | `admin123` solo con `FLASK_ENV` development/testing explícito (Docker sin `FLASK_ENV` ya no lo siembra) |
 | 2026-12-05 | [seed-admin-sin-password-en-log](quick/20261205-seed-admin-sin-password-en-log/) | Sin `ADMIN_SEED_PASSWORD` fuera de dev/testing no se crea admin; ninguna contraseña en el log |
 | 2026-12-05 | [blog-canonical-paginado](quick/20261205-blog-canonical-paginado/) | Canonical y hreflang propios en `/blog?page=N`, alineados con BreadcrumbList |
+| 2026-12-05 | [docker-produccion](quick/20261205-docker-produccion/) | `FLASK_ENV=production` en la imagen, `/app/instance` escribible y Alembic ya no silencia los loggers de la app |
 
 ## Session Continuity
 
