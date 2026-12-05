@@ -1,8 +1,12 @@
-"""Tests de app._seed_admin — 'admin123' solo en dev/testing, nunca en producción."""
+"""Tests de app._seed_admin — 'admin123' solo con dev/testing explícito, nunca por defecto."""
 
 from __future__ import annotations
 
-from app import _seed_admin
+from collections.abc import Iterator
+
+import pytest
+
+from app import _admin_seed_allows_default_password, _seed_admin
 from models import db
 from models.user import User
 
@@ -12,47 +16,90 @@ def _delete_admin() -> None:
     db.session.commit()
 
 
-def test_seed_admin_dev_uses_admin123(app, db_session):
+@pytest.fixture
+def no_admin(app, db_session) -> Iterator[None]:
+    """Borra el admin antes del test y lo vuelve a sembrar con 'admin123' al acabar."""
     with app.app_context():
         _delete_admin()
-        app.debug = True
-        _seed_admin(app)
+        yield
+        _delete_admin()
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setitem(app.config, 'ADMIN_SEED_ALLOW_DEFAULT_PASSWORD', True)
+            mp.delenv('ADMIN_SEED_PASSWORD', raising=False)
+            _seed_admin(app)
 
-        admin = User.query.filter_by(username='admin').first()
-        assert admin is not None
-        assert admin.check_password('admin123')
+
+# ── Cuándo se permite 'admin123' ─────────────────────────────────────────────
+
+@pytest.mark.parametrize('config_name', ['development', 'testing'])
+def test_explicit_dev_or_testing_allows_default_password(config_name, monkeypatch):
+    monkeypatch.delenv('FLASK_ENV', raising=False)
+    assert _admin_seed_allows_default_password(config_name) is True
 
 
-def test_seed_admin_production_without_env_var_generates_random_password(
-    app, db_session, monkeypatch
+def test_production_disallows_default_password(monkeypatch):
+    monkeypatch.setenv('FLASK_ENV', 'development')
+    assert _admin_seed_allows_default_password('production') is False
+
+
+def test_without_flask_env_disallows_default_password(monkeypatch):
+    """Caso Docker sin .env: FLASK_ENV ausente no debe habilitar 'admin123'."""
+    monkeypatch.delenv('FLASK_ENV', raising=False)
+    assert _admin_seed_allows_default_password(None) is False
+
+
+@pytest.mark.parametrize('flask_env', ['development', 'testing'])
+def test_flask_env_dev_or_testing_allows_default_password(flask_env, monkeypatch):
+    monkeypatch.setenv('FLASK_ENV', flask_env)
+    assert _admin_seed_allows_default_password(None) is True
+
+
+@pytest.mark.parametrize('flask_env', ['production', 'staging', ''])
+def test_other_flask_env_disallows_default_password(flask_env, monkeypatch):
+    monkeypatch.setenv('FLASK_ENV', flask_env)
+    assert _admin_seed_allows_default_password(None) is False
+
+
+def test_testing_app_fixture_allows_default_password(app):
+    """create_app('testing') expone la decisión en la config."""
+    assert app.config['ADMIN_SEED_ALLOW_DEFAULT_PASSWORD'] is True
+
+
+# ── _seed_admin ──────────────────────────────────────────────────────────────
+
+def test_seed_admin_dev_uses_admin123(app, no_admin, monkeypatch):
+    monkeypatch.setitem(app.config, 'ADMIN_SEED_ALLOW_DEFAULT_PASSWORD', True)
+    monkeypatch.delenv('ADMIN_SEED_PASSWORD', raising=False)
+
+    _seed_admin(app)
+
+    admin = User.query.filter_by(username='admin').first()
+    assert admin is not None
+    assert admin.check_password('admin123')
+
+
+def test_seed_admin_not_allowed_without_env_var_generates_random_password(
+    app, no_admin, monkeypatch
 ):
-    with app.app_context():
-        _delete_admin()
-        monkeypatch.setattr(app, 'debug', False)
-        monkeypatch.delenv('ADMIN_SEED_PASSWORD', raising=False)
-        monkeypatch.setattr('app.secrets.token_urlsafe', lambda n: 'known-random-password')
+    monkeypatch.setitem(app.config, 'ADMIN_SEED_ALLOW_DEFAULT_PASSWORD', False)
+    monkeypatch.delenv('ADMIN_SEED_PASSWORD', raising=False)
+    monkeypatch.setattr('app.secrets.token_urlsafe', lambda n: 'known-random-password')
 
-        _seed_admin(app)
+    _seed_admin(app)
 
-        admin = User.query.filter_by(username='admin').first()
-        assert admin is not None
-        assert not admin.check_password('admin123')
-        assert admin.check_password('known-random-password')
+    admin = User.query.filter_by(username='admin').first()
+    assert admin is not None
+    assert not admin.check_password('admin123')
+    assert admin.check_password('known-random-password')
 
 
-def test_seed_admin_production_respects_env_var(app, db_session, monkeypatch):
-    with app.app_context():
-        _delete_admin()
-        monkeypatch.setattr(app, 'debug', False)
-        monkeypatch.setenv('ADMIN_SEED_PASSWORD', 'my-custom-secure-password')
+def test_seed_admin_not_allowed_respects_env_var(app, no_admin, monkeypatch):
+    monkeypatch.setitem(app.config, 'ADMIN_SEED_ALLOW_DEFAULT_PASSWORD', False)
+    monkeypatch.setenv('ADMIN_SEED_PASSWORD', 'my-custom-secure-password')
 
-        _seed_admin(app)
+    _seed_admin(app)
 
-        admin = User.query.filter_by(username='admin').first()
-        assert admin is not None
-        assert admin.check_password('my-custom-secure-password')
-        assert not admin.check_password('admin123')
-
-        _delete_admin()
-        app.debug = True
-        _seed_admin(app)
+    admin = User.query.filter_by(username='admin').first()
+    assert admin is not None
+    assert admin.check_password('my-custom-secure-password')
+    assert not admin.check_password('admin123')

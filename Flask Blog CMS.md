@@ -330,7 +330,7 @@ flask run
 # o explícito: flask run --port 5003
 ```
 
-La base de datos SQLite (`instance/app.db`) se crea en el primer arranque mediante migraciones Alembic (`flask db upgrade`), junto con un usuario `admin` con contraseña `admin123`.
+La base de datos SQLite (`instance/app.db`) se crea en el primer arranque mediante migraciones Alembic (`flask db upgrade`), junto con un usuario `admin`. Con `FLASK_ENV=development` (como en `.env.example`) su contraseña es `admin123`; con cualquier otro valor, o sin `FLASK_ENV`, se usa `ADMIN_SEED_PASSWORD` o se genera una aleatoria que aparece en el log de arranque (`admin_seed_password_generated`).
 
 ### Migraciones (Flask-Migrate)
 

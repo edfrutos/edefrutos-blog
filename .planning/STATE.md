@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: none
 milestone_name: none
 status: idle
-last_updated: "2026-08-14T00:00:00Z"
-last_activity: 2026-08-14 — v2.1 milestone shipped and archived
+last_updated: "2026-12-05T00:00:00Z"
+last_activity: 2026-12-05 — quick task seed-admin-entorno-explicito
 progress:
   total_phases: 0
   completed_phases: 0
@@ -44,6 +44,12 @@ Progress: idle — awaiting next milestone
 - `app.css` monolito con tokens, secciones Admin/Auth/Public; macros Jinja compartidas
 - E2E Playwright: job CI existe; local requiere `playwright install chromium`
 - Backlog SEO original queda vacío (SEO-08/09 cerrados en v2.1)
+
+## Quick Tasks Completed
+
+| Fecha | Slug | Descripción |
+|---|---|---|
+| 2026-12-05 | [seed-admin-entorno-explicito](quick/20261205-seed-admin-entorno-explicito/) | `admin123` solo con `FLASK_ENV` development/testing explícito (Docker sin `FLASK_ENV` ya no lo siembra) |
 
 ## Session Continuity
 

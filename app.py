@@ -33,11 +33,14 @@ logger = structlog.get_logger(__name__)
 
 def create_app(config_name: str | None = None) -> Flask:
     """Factory function para crear la aplicación Flask."""
-    env_name = config_name or os.environ.get('FLASK_ENV', 'development')
+    env_name = config_name or os.environ.get('FLASK_ENV')
     config_key = env_name if env_name in config_by_name else 'default'
 
     app = Flask(__name__)
     app.config.from_object(config_by_name[config_key])
+    app.config['ADMIN_SEED_ALLOW_DEFAULT_PASSWORD'] = (
+        _admin_seed_allows_default_password(config_name)
+    )
 
     setup_logging(app)
     init_sentry(app)
@@ -317,27 +320,41 @@ def _init_database(app: Flask) -> None:
         upgrade()
 
 
+def _admin_seed_allows_default_password(config_name: str | None) -> bool:
+    """Indica si el entorno declarado explícitamente permite sembrar 'admin123'.
+
+    Solo cuenta development/testing pasado a create_app() o definido en
+    FLASK_ENV. El fallback implícito a 'default' no cuenta, para que un
+    despliegue sin FLASK_ENV (p. ej. Docker sin .env) no siembre la
+    credencial pública.
+    """
+    env_name = config_name or os.environ.get('FLASK_ENV')
+    return env_name in ('development', 'testing')
+
+
 def _seed_admin(app: Flask) -> None:
     """Crea el usuario admin por defecto si no existe (aprobado y activo).
 
-    En dev/testing usa 'admin123' por comodidad (tests y docs lo asumen).
-    En producción, 'admin123' es un secreto público desde que el repo es
-    open source: exige ADMIN_SEED_PASSWORD o genera una contraseña aleatoria
-    y la registra en el log de arranque en vez de usar el valor conocido.
+    Usa 'admin123' solo si FLASK_ENV (o create_app) declaró explícitamente
+    development/testing (ADMIN_SEED_ALLOW_DEFAULT_PASSWORD). En cualquier otro
+    caso, incluido FLASK_ENV sin definir, 'admin123' es un secreto público
+    desde que el repo es open source: usa ADMIN_SEED_PASSWORD o genera una
+    contraseña aleatoria y la registra en el log de arranque.
     """
     if User.query.filter_by(username='admin').first():
         return
 
     seed_password = os.environ.get('ADMIN_SEED_PASSWORD')
     if not seed_password:
-        if app.debug:
+        cfg = cast(dict[str, Any], app.config)
+        if cfg.get('ADMIN_SEED_ALLOW_DEFAULT_PASSWORD', False):
             seed_password = 'admin123'
         else:
             seed_password = secrets.token_urlsafe(16)
             logger.warning(
                 'admin_seed_password_generated',
                 message=(
-                    'ADMIN_SEED_PASSWORD no definida en producción; '
+                    'ADMIN_SEED_PASSWORD no definida fuera de dev/testing explícito; '
                     'se generó una contraseña aleatoria para el admin por defecto. '
                     'Cámbiala inmediatamente desde el panel.'
                 ),
