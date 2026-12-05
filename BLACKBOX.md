@@ -40,8 +40,6 @@
 ```
 edefrutos-blog/
 ├── app.py                  # Punto de entrada — factory create_app()
-├── app_simple.py           # Versión mínima de referencia (no activa)
-├── app_complex.py          # Versión de referencia avanzada (no activa)
 ├── create_admin.py         # Script CLI interactivo para crear admins
 ├── test_functional.py      # Batería de 29 tests funcionales
 ├── requirements.txt        # Dependencias Python

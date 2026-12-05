@@ -7,6 +7,3 @@
 JWT_SECRET_KEY=<clave-jwt>
 JWT_SECRET_KEY.*jwt-secret-string
 GitHub Actions.*CI/CD
-
-# app_simple.py usa 'test' como dato de prueba en un endpoint de ejemplo
-test_data.*test.*True

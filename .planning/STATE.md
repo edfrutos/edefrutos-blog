@@ -4,7 +4,7 @@ milestone: none
 milestone_name: none
 status: idle
 last_updated: "2026-12-05T00:00:00Z"
-last_activity: 2026-12-05 — quick task docker-produccion
+last_activity: 2026-12-05 — quick task avisos-leves-revision
 progress:
   total_phases: 0
   completed_phases: 0
@@ -53,6 +53,7 @@ Progress: idle — awaiting next milestone
 | 2026-12-05 | [seed-admin-sin-password-en-log](quick/20261205-seed-admin-sin-password-en-log/) | Sin `ADMIN_SEED_PASSWORD` fuera de dev/testing no se crea admin; ninguna contraseña en el log |
 | 2026-12-05 | [blog-canonical-paginado](quick/20261205-blog-canonical-paginado/) | Canonical y hreflang propios en `/blog?page=N`, alineados con BreadcrumbList |
 | 2026-12-05 | [docker-produccion](quick/20261205-docker-produccion/) | `FLASK_ENV=production` en la imagen, `/app/instance` escribible y Alembic ya no silencia los loggers de la app |
+| 2026-12-05 | [avisos-leves-revision](quick/20261205-avisos-leves-revision/) | Macro `canonical_links`, flash de email veraz, borrados imagen sin uso y `app_simple.py`/`app_complex.py` |
 
 ## Session Continuity
 
