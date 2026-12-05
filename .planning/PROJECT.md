@@ -119,7 +119,8 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 | OG companion sin backfill (v1.7) | Política v1.5/v1.6 para uploads | ✓ Good |
 | Fallo OG no bloquea CMS (v1.7) | Resiliencia en upload/save admin | ✓ Good |
 | Sitemap antes de schema JSON-LD (v1.8) | Crawl basics primero | ✓ Good |
-| Canonical /blog sin paginación (v1.8) | Coherente con sitemap | ✓ Good |
+| Canonical /blog sin paginación (v1.8) | Coherente con sitemap | ⚠️ Revisada 2026-12-05 |
+| Canonical propio en /blog?page=N (2026-12-05) | Google desaconseja usar la página 1 como canonical de la serie; alinea canonical, hreflang y BreadcrumbList | ✓ Good |
 | JSON-LD tras crawl basics (v1.9) | Rich results después de sitemap/robots | ✓ Good |
 | @graph WebSite + CollectionPage (v1.9) | SEO-07b + semántica de listado | ✓ Good |
 | JSON-LD solo en /blog p1 (v1.9) | Identidad sitio no cambia por paginación | ✓ Good |

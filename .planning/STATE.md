@@ -4,7 +4,7 @@ milestone: none
 milestone_name: none
 status: idle
 last_updated: "2026-12-05T00:00:00Z"
-last_activity: 2026-12-05 — quick task seed-admin-sin-password-en-log
+last_activity: 2026-12-05 — quick task blog-canonical-paginado
 progress:
   total_phases: 0
   completed_phases: 0
@@ -36,7 +36,7 @@ Progress: idle — awaiting next milestone
 
 ## Accumulated Context
 
-- v2.1: hreflang self-referencing (`{% block hreflang %}` en `base.html` + `blog.html`/`post_detail.html`/`contact.html`, coherente con `canonical` incl. `/blog` paginado) + `BreadcrumbList` JSON-LD (`utils/seo_helpers.py`: `breadcrumb_list_json_ld`/`blog_breadcrumb_json_ld`/`post_breadcrumb_json_ld`) en post detail y listado; 183 tests unitarios (+39 desde v2.0)
+- v2.1: hreflang self-referencing (`{% block hreflang %}` en `base.html` + `blog.html`/`post_detail.html`/`contact.html`, coherente con `canonical`; desde 2026-12-05 cada `/blog?page=N` es canónica de sí misma) + `BreadcrumbList` JSON-LD (`utils/seo_helpers.py`: `breadcrumb_list_json_ld`/`blog_breadcrumb_json_ld`/`post_breadcrumb_json_ld`) en post detail y listado; 183 tests unitarios (+39 desde v2.0)
 - v2.0: UI unificado (admin/auth/public), DESIGN.md + Impeccable, WCAG 2.2 AA audit (fases 32–40)
 - v1.9: JSON-LD BlogPosting + WebSite @graph vía `utils/seo_helpers.py`
 - `utils/url_helpers.py:absolute_url()` disponible para URLs absolutas
@@ -51,6 +51,7 @@ Progress: idle — awaiting next milestone
 |---|---|---|
 | 2026-12-05 | [seed-admin-entorno-explicito](quick/20261205-seed-admin-entorno-explicito/) | `admin123` solo con `FLASK_ENV` development/testing explícito (Docker sin `FLASK_ENV` ya no lo siembra) |
 | 2026-12-05 | [seed-admin-sin-password-en-log](quick/20261205-seed-admin-sin-password-en-log/) | Sin `ADMIN_SEED_PASSWORD` fuera de dev/testing no se crea admin; ninguna contraseña en el log |
+| 2026-12-05 | [blog-canonical-paginado](quick/20261205-blog-canonical-paginado/) | Canonical y hreflang propios en `/blog?page=N`, alineados con BreadcrumbList |
 
 ## Session Continuity
 

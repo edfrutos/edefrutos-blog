@@ -6,6 +6,7 @@ from models import db
 from models.post import Post
 from utils.seo_helpers import (
     blog_breadcrumb_json_ld,
+    blog_canonical_url,
     default_og_image_url,
     plain_text_from_markdown,
     post_blogposting_json_ld,
@@ -195,6 +196,22 @@ def test_site_listing_json_ld_graph(app):
         assert collection['@id'] == 'https://test.example.com/blog#webpage'
         assert collection['url'] == 'https://test.example.com/blog'
         assert collection['isPartOf'] == {'@id': website['@id']}
+
+
+def test_blog_canonical_url_page_one_has_no_page_param(app):
+    with app.app_context():
+        assert blog_canonical_url(1) == 'https://test.example.com/blog'
+
+
+def test_blog_canonical_url_paginated_is_self_referencing(app):
+    with app.app_context():
+        assert blog_canonical_url(3) == 'https://test.example.com/blog?page=3'
+
+
+def test_blog_breadcrumb_last_item_matches_canonical(app):
+    with app.app_context():
+        items = blog_breadcrumb_json_ld(2)['itemListElement']
+        assert items[-1]['item'] == blog_canonical_url(2)
 
 
 def test_blog_breadcrumb_json_ld_page_one(app):

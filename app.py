@@ -91,6 +91,7 @@ def create_app(config_name: str | None = None) -> Flask:
     from utils.url_helpers import absolute_url
     from utils.seo_helpers import (
         blog_breadcrumb_json_ld,
+        blog_canonical_url,
         default_og_image_url,
         post_blogposting_json_ld,
         post_breadcrumb_json_ld,
@@ -145,6 +146,10 @@ def create_app(config_name: str | None = None) -> Flask:
     @app.template_global(name='default_og_image_url')
     def _template_default_og_image_url() -> str:
         return default_og_image_url()
+
+    @app.template_global(name='blog_canonical_url')
+    def _template_blog_canonical_url(page: int) -> str:
+        return blog_canonical_url(page)
 
     @app.template_global(name='blog_breadcrumb_json_ld')
     def _template_blog_breadcrumb_json_ld(page: int) -> dict[str, Any]:

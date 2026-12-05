@@ -136,11 +136,22 @@ def breadcrumb_list_json_ld(items: list[tuple[str, str]]) -> dict[str, Any]:
     }
 
 
+def blog_canonical_url(page: int) -> str:
+    """URL canónica absoluta de una página de /blog: /blog en la 1, /blog?page=N en las demás.
+
+    Cada página paginada se declara canónica de sí misma (recomendación de
+    Google: no usar la primera página como canonical de toda la serie).
+    """
+    if page > 1:
+        return absolute_url(url_for('main.blog', page=page))
+    return site_listing_og_url()
+
+
 def blog_breadcrumb_json_ld(page: int) -> dict[str, Any]:
     """BreadcrumbList del listado /blog; añade 'Página N' como último nivel si page > 1."""
     items = [('Inicio', site_listing_og_url())]
     if page > 1:
-        items.append((f'Página {page}', absolute_url(url_for('main.blog', page=page))))
+        items.append((f'Página {page}', blog_canonical_url(page)))
     return breadcrumb_list_json_ld(items)
 
 

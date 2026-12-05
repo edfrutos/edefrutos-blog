@@ -31,18 +31,33 @@ def test_robots_route_returns_plain_text(app, admin_user, db_session):
     assert 'Disallow: /admin/' in body
 
 
-def test_blog_listing_has_canonical_without_pagination(app, admin_user, db_session):
+def test_blog_listing_page_one_has_canonical_without_page_param(app, admin_user, db_session):
+    _published_post(app, admin_user)
+    client = app.test_client()
+    response = client.get('/blog')
+    html = response.data.decode()
+
+    assert response.status_code == 200
+    assert '<link rel="canonical" href="https://test.example.com/blog">' in html
+
+
+def test_blog_listing_page_one_explicit_param_canonical_is_blog(app, admin_user, db_session):
+    _published_post(app, admin_user)
+    client = app.test_client()
+    html = client.get('/blog?page=1').data.decode()
+
+    assert '<link rel="canonical" href="https://test.example.com/blog">' in html
+
+
+def test_blog_listing_paginated_has_self_referencing_canonical(app, admin_user, db_session):
+    """Cada página paginada es canónica de sí misma (no de la página 1)."""
     _published_post(app, admin_user)
     client = app.test_client()
     response = client.get('/blog?page=2')
     html = response.data.decode()
 
     assert response.status_code == 200
-    assert (
-        '<link rel="canonical" href="https://test.example.com/blog">'
-        in html
-    )
-    assert 'page=' not in html.split('rel="canonical"')[1].split('"')[2]
+    assert '<link rel="canonical" href="https://test.example.com/blog?page=2">' in html
 
 
 def test_post_detail_has_canonical_link(app, admin_user, db_session):
@@ -78,11 +93,11 @@ def test_blog_listing_has_self_referencing_hreflang(app, admin_user, db_session)
 
     assert response.status_code == 200
     assert (
-        '<link rel="alternate" hreflang="es-ES" href="https://test.example.com/blog">'
+        '<link rel="alternate" hreflang="es-ES" href="https://test.example.com/blog?page=2">'
         in html
     )
     assert (
-        '<link rel="alternate" hreflang="x-default" href="https://test.example.com/blog">'
+        '<link rel="alternate" hreflang="x-default" href="https://test.example.com/blog?page=2">'
         in html
     )
 
