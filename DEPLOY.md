@@ -283,7 +283,7 @@ python3 create_admin.py
 # Sigue el asistente interactivo para crear tu admin de producción
 ```
 
-> El usuario `admin` se crea automáticamente en el primer arranque. Solo usa `admin123` si `FLASK_ENV` es `development` o `testing` de forma explícita; en producción (o con `FLASK_ENV` sin definir) **no** — si no defines `ADMIN_SEED_PASSWORD` en `.env`, se genera una contraseña aleatoria y se registra en el log de arranque (`admin_seed_password_generated`). Revísala ahí, o mejor, define `ADMIN_SEED_PASSWORD` antes del primer arranque, o crea un nuevo admin con `create_admin.py` y elimina el de por defecto desde el panel.
+> En producción (o con `FLASK_ENV` sin definir) el usuario `admin` por defecto **solo** se crea en el primer arranque si defines `ADMIN_SEED_PASSWORD` en `.env`; nunca usa `admin123`, que queda reservado a `FLASK_ENV=development`/`testing` explícito. Si no defines la variable, no se crea ningún admin: el log de arranque lo indica con el evento `admin_seed_skipped` (sin ninguna contraseña) y debes crear tu admin con `create_admin.py`, como arriba.
 
 ---
 

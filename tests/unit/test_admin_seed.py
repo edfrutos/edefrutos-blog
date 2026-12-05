@@ -78,19 +78,14 @@ def test_seed_admin_dev_uses_admin123(app, no_admin, monkeypatch):
     assert admin.check_password('admin123')
 
 
-def test_seed_admin_not_allowed_without_env_var_generates_random_password(
-    app, no_admin, monkeypatch
-):
+def test_seed_admin_not_allowed_without_env_var_skips_admin(app, no_admin, monkeypatch):
+    """Sin ADMIN_SEED_PASSWORD fuera de dev/testing no se crea admin ni se genera contraseña."""
     monkeypatch.setitem(app.config, 'ADMIN_SEED_ALLOW_DEFAULT_PASSWORD', False)
     monkeypatch.delenv('ADMIN_SEED_PASSWORD', raising=False)
-    monkeypatch.setattr('app.secrets.token_urlsafe', lambda n: 'known-random-password')
 
     _seed_admin(app)
 
-    admin = User.query.filter_by(username='admin').first()
-    assert admin is not None
-    assert not admin.check_password('admin123')
-    assert admin.check_password('known-random-password')
+    assert User.query.filter_by(username='admin').first() is None
 
 
 def test_seed_admin_not_allowed_respects_env_var(app, no_admin, monkeypatch):

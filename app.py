@@ -1,5 +1,4 @@
 import os
-import secrets
 import sys
 import markdown as md_lib
 from datetime import datetime
@@ -338,8 +337,9 @@ def _seed_admin(app: Flask) -> None:
     Usa 'admin123' solo si FLASK_ENV (o create_app) declaró explícitamente
     development/testing (ADMIN_SEED_ALLOW_DEFAULT_PASSWORD). En cualquier otro
     caso, incluido FLASK_ENV sin definir, 'admin123' es un secreto público
-    desde que el repo es open source: usa ADMIN_SEED_PASSWORD o genera una
-    contraseña aleatoria y la registra en el log de arranque.
+    desde que el repo es open source: usa ADMIN_SEED_PASSWORD y, si no está
+    definida, no crea el admin (avisa en el log sin exponer ninguna
+    contraseña; el admin se crea con create_admin.py).
     """
     if User.query.filter_by(username='admin').first():
         return
@@ -350,16 +350,15 @@ def _seed_admin(app: Flask) -> None:
         if cfg.get('ADMIN_SEED_ALLOW_DEFAULT_PASSWORD', False):
             seed_password = 'admin123'
         else:
-            seed_password = secrets.token_urlsafe(16)
             logger.warning(
-                'admin_seed_password_generated',
+                'admin_seed_skipped',
                 message=(
                     'ADMIN_SEED_PASSWORD no definida fuera de dev/testing explícito; '
-                    'se generó una contraseña aleatoria para el admin por defecto. '
-                    'Cámbiala inmediatamente desde el panel.'
+                    'no se crea el admin por defecto. Define ADMIN_SEED_PASSWORD '
+                    'y reinicia, o crea un admin con: python create_admin.py'
                 ),
-                password=seed_password,
             )
+            return
 
     admin = User.create_user(
         username='admin',
