@@ -5,8 +5,10 @@ from __future__ import annotations
 from models import db
 from models.post import Post
 from utils.seo_helpers import (
+    Breadcrumb,
     blog_breadcrumb_json_ld,
     blog_canonical_url,
+    breadcrumb_list_json_ld,
     default_og_image_url,
     plain_text_from_markdown,
     post_blogposting_json_ld,
@@ -206,6 +208,20 @@ def test_blog_canonical_url_page_one_has_no_page_param(app):
 def test_blog_canonical_url_paginated_is_self_referencing(app):
     with app.app_context():
         assert blog_canonical_url(3) == 'https://test.example.com/blog?page=3'
+
+
+def test_breadcrumb_list_json_ld_numbers_levels_in_order():
+    data = breadcrumb_list_json_ld([
+        Breadcrumb('Inicio', 'https://a.test/'),
+        Breadcrumb('Sección', 'https://a.test/s'),
+        Breadcrumb('Página', 'https://a.test/s/p'),
+    ])
+
+    assert [(i['position'], i['name'], i['item']) for i in data['itemListElement']] == [
+        (1, 'Inicio', 'https://a.test/'),
+        (2, 'Sección', 'https://a.test/s'),
+        (3, 'Página', 'https://a.test/s/p'),
+    ]
 
 
 def test_blog_breadcrumb_last_item_matches_canonical(app):

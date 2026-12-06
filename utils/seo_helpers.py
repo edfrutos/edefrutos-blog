@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import re
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING, Any, cast
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 from flask import current_app, url_for
 
@@ -119,8 +120,15 @@ def post_blogposting_json_ld(post: Post) -> dict[str, Any]:
     }
 
 
-def breadcrumb_list_json_ld(items: list[tuple[str, str]]) -> dict[str, Any]:
-    """Dict JSON-LD BreadcrumbList a partir de pares (nombre, url) en orden jerárquico."""
+class Breadcrumb(NamedTuple):
+    """Un nivel de la miga de pan: texto visible y URL absoluta."""
+
+    name: str
+    url: str
+
+
+def breadcrumb_list_json_ld(items: Sequence[Breadcrumb]) -> dict[str, Any]:
+    """Dict JSON-LD BreadcrumbList a partir de los niveles en orden jerárquico."""
     return {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
@@ -128,10 +136,10 @@ def breadcrumb_list_json_ld(items: list[tuple[str, str]]) -> dict[str, Any]:
             {
                 '@type': 'ListItem',
                 'position': position,
-                'name': name,
-                'item': url,
+                'name': crumb.name,
+                'item': crumb.url,
             }
-            for position, (name, url) in enumerate(items, start=1)
+            for position, crumb in enumerate(items, start=1)
         ],
     }
 
@@ -149,16 +157,19 @@ def blog_canonical_url(page: int) -> str:
 
 def blog_breadcrumb_json_ld(page: int) -> dict[str, Any]:
     """BreadcrumbList del listado /blog; añade 'Página N' como último nivel si page > 1."""
-    items = [('Inicio', site_listing_og_url())]
+    items = [Breadcrumb('Inicio', site_listing_og_url())]
     if page > 1:
-        items.append((f'Página {page}', blog_canonical_url(page)))
+        items.append(Breadcrumb(f'Página {page}', blog_canonical_url(page)))
     return breadcrumb_list_json_ld(items)
 
 
 def post_breadcrumb_json_ld(post: Post) -> dict[str, Any]:
     """BreadcrumbList del detalle de post: Inicio > título del post."""
     canonical = absolute_url(url_for('main.post_detail', slug=post.slug))
-    return breadcrumb_list_json_ld([('Inicio', site_listing_og_url()), (post.title, canonical)])
+    return breadcrumb_list_json_ld([
+        Breadcrumb('Inicio', site_listing_og_url()),
+        Breadcrumb(post.title, canonical),
+    ])
 
 
 def site_listing_json_ld() -> dict[str, Any]:
