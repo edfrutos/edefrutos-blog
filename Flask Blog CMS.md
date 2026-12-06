@@ -528,8 +528,8 @@ edefrutos-blog/
 ├── .env                    # Variables de entorno locales (no subir a git)
 ├── .env.example            # Plantilla de variables de entorno
 ├── .dockerignore
-├── start.sh                # Script de inicio con detección de puerto libre
-├── run_flask.sh            # Script de arranque alternativo
+├── run_flask.sh            # Arranca la imagen Docker en local (primer puerto libre desde 5003)
+├── start.sh                # Atajo de run_flask.sh
 │
 ├── config/
 │   └── config.py           # Clases Config: Development, Production, Testing
@@ -782,6 +782,17 @@ FLASK_RUN_PORT=5003
 ```
 
 En producción/Docker, Gunicorn suele escuchar en **5000** dentro del contenedor; el host publica **5003** (`-p 5003:5000`).
+
+> En macOS el puerto **5000** del host lo ocupa el Receptor AirPlay (`ControlCenter`). No afecta al mapeo `-p 5003:5000`; solo chocaría con `-p 5000:5000`.
+
+### Probar la imagen Docker en local
+
+```bash
+./run_flask.sh                    # imagen de Docker Hub (edefrutos/edefrutos-blog:latest)
+IMAGE=flask-blog ./run_flask.sh   # imagen construida con: docker build -t flask-blog .
+```
+
+El script usa el primer puerto libre desde 5003, arranca con `FLASK_ENV=development` (en HTTP local las cookies `Secure` de producción impedirían iniciar sesión), guarda la base de datos en el volumen `edefrutos-blog-data` y espera a que `/health` responda. Acepta también `FLASK_ENV` y `SECRET_KEY`.
 
 ### Puerto 5003 ocupado
 
