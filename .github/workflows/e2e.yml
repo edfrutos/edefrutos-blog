@@ -4,6 +4,9 @@ name: E2E
 on:
   pull_request:
     branches: [main]
+  # Sin push a main: instala navegadores y dependencias de sistema en cada ejecución.
+  # Lánzalo a mano con: gh workflow run e2e.yml --ref main
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

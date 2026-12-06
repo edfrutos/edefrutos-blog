@@ -54,6 +54,7 @@ Progress: idle — awaiting next milestone
 | 2026-12-05 | [blog-canonical-paginado](quick/20261205-blog-canonical-paginado/) | Canonical y hreflang propios en `/blog?page=N`, alineados con BreadcrumbList |
 | 2026-12-05 | [docker-produccion](quick/20261205-docker-produccion/) | `FLASK_ENV=production` en la imagen, `/app/instance` escribible y Alembic ya no silencia los loggers de la app |
 | 2026-12-05 | [avisos-leves-revision](quick/20261205-avisos-leves-revision/) | Macro `canonical_links`, flash de email veraz, borrados imagen sin uso y `app_simple.py`/`app_complex.py` |
+| 2026-12-06 | [ci-ejecutar-en-main](quick/20261206-ci-ejecutar-en-main/) | Tests y Type Checking también en push a `main`; los tres workflows con `workflow_dispatch` |
 
 ## Session Continuity
 
