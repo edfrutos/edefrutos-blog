@@ -22,7 +22,6 @@ from markupsafe import Markup
 from config.config import config_by_name
 from models import init_db, db
 from models.user import User
-from models.post import Post
 from utils.logging_config import get_request_id, setup_logging
 from utils.rate_limit import init_rate_limit_backend
 from utils.sentry_config import bind_sentry_request_context, capture_error, init_sentry
@@ -103,61 +102,24 @@ def create_app(config_name: str | None = None) -> Flask:
         site_meta_title,
     )
 
-    @app.template_global(name='webp_url_for_jpeg')
-    def _template_webp_url_for_jpeg(relative_path: str) -> str | None:
-        return webp_url_for_jpeg(relative_path)
-
-    @app.template_global(name='avif_url_for_jpeg')
-    def _template_avif_url_for_jpeg(relative_path: str) -> str | None:
-        return avif_url_for_jpeg(relative_path)
-
-    @app.template_global(name='absolute_url')
-    def _template_absolute_url(path: str) -> str:
-        return absolute_url(path)
-
-    @app.template_global(name='post_meta_description')
-    def _template_post_meta_description(post: Post) -> str:
-        return post_meta_description(post)
-
-    @app.template_global(name='post_social_image_url')
-    def _template_post_social_image_url(post: Post) -> str:
-        return post_social_image_url(post)
-
-    @app.template_global(name='post_blogposting_json_ld')
-    def _template_post_blogposting_json_ld(post: Post) -> dict[str, Any]:
-        return post_blogposting_json_ld(post)
-
-    @app.template_global(name='site_listing_json_ld')
-    def _template_site_listing_json_ld() -> dict[str, Any]:
-        return site_listing_json_ld()
-
-    @app.template_global(name='site_meta_title')
-    def _template_site_meta_title() -> str:
-        return site_meta_title()
-
-    @app.template_global(name='site_meta_description')
-    def _template_site_meta_description() -> str:
-        return site_meta_description()
-
-    @app.template_global(name='site_listing_og_url')
-    def _template_site_listing_og_url() -> str:
-        return site_listing_og_url()
-
-    @app.template_global(name='default_og_image_url')
-    def _template_default_og_image_url() -> str:
-        return default_og_image_url()
-
-    @app.template_global(name='blog_canonical_url')
-    def _template_blog_canonical_url(page: int) -> str:
-        return blog_canonical_url(page)
-
-    @app.template_global(name='blog_breadcrumb_json_ld')
-    def _template_blog_breadcrumb_json_ld(page: int) -> dict[str, Any]:
-        return blog_breadcrumb_json_ld(page)
-
-    @app.template_global(name='post_breadcrumb_json_ld')
-    def _template_post_breadcrumb_json_ld(post: Post) -> dict[str, Any]:
-        return post_breadcrumb_json_ld(post)
+    # Funciones de utils/ disponibles en las plantillas con su mismo nombre.
+    for template_helper in (
+        webp_url_for_jpeg,
+        avif_url_for_jpeg,
+        absolute_url,
+        post_meta_description,
+        post_social_image_url,
+        post_blogposting_json_ld,
+        site_listing_json_ld,
+        site_meta_title,
+        site_meta_description,
+        site_listing_og_url,
+        default_og_image_url,
+        blog_canonical_url,
+        blog_breadcrumb_json_ld,
+        post_breadcrumb_json_ld,
+    ):
+        app.add_template_global(template_helper)
 
     @app.template_filter('markdown')
     def markdown_filter(text: str | None) -> Markup:
