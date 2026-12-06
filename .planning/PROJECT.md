@@ -26,6 +26,18 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **Benchmarks:** Baseline en `.planning/intel/WEBP-ROUTE-BENCHMARKS.md`
 - **Docker:** imagen `edefrutos/edefrutos-blog` (amd64 + arm64) con `FLASK_ENV=production`, `/app/instance` escribible; `run_flask.sh` la arranca en local en modo development con volumen
 
+## Current Milestone: v2.2 Contenido asistido por IA y envío a sitios externos
+
+**Goal:** Crear o mejorar entradas con IA (proveedor configurable, Anthropic por defecto), revisarlas y enviarlas a sitios WordPress externos configurados por dominio o subdominio. Siempre con revisión humana; sin IA ni destinos configurados, el blog funciona igual.
+
+**Target features:**
+- Capa `AIProvider` desactivable, con `AnthropicProvider` y `FakeProvider` para tests
+- Borradores generados en streaming y asistente en el editor (reescribir, resumir, metadatos)
+- Destinos WordPress con credenciales cifradas y protección SSRF
+- Envío revisado con registro y reenvío idempotente
+
+Detalle: `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md` (fases 43-47).
+
 ## Requirements
 
 ### Validated (v2.0)
@@ -98,7 +110,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 
 **Testing:** `pytest.ini` excluye `e2e`, `postgresql`, `benchmark` por defecto.
 
-**Planning:** Milestones v1.0–v2.1 archivados en `.planning/milestones/`. Sin milestone activo.
+**Planning:** Milestones v1.0–v2.1 archivados en `.planning/milestones/`. Activo: v2.2 (fases 43-47).
 
 ## Constraints
 
@@ -132,6 +144,9 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 | hreflang self-referencing reducido (v2.1) | Sitio monolingüe — alternates reales inventarían URLs inexistentes | ✓ Good |
 | Sin nivel "Blog" en breadcrumbs (v2.1) | `Inicio` y el listado son la misma URL en este sitio; nivel duplicado sería ruido | ✓ Good |
 | Milestone v2.1 definido/ejecutado a mano (v2.1) | Plugin `/gsd-new-milestone` no disponible en este entorno; se siguió la convención `.planning/` manualmente | ✓ Good |
+| IA con revisión humana obligatoria (v2.2) | La IA propone; publicar o enviar fuera es siempre decisión de un admin | — Pending |
+| Proveedor de IA tras interfaz, Anthropic por defecto (v2.2) | Proveedor configurable sin acoplar vistas a un SDK; tests sin coste con `FakeProvider` | — Pending |
+| Destinos externos WordPress, no multisitio (v2.2) | El trabajo se remite a sitios existentes en su dominio/subdominio | — Pending |
 
 ## Evolution
 

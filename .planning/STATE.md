@@ -1,10 +1,10 @@
 ---
 gsd_state_version: 1.0
-milestone: none
-milestone_name: none
-status: idle
-last_updated: "2026-12-05T00:00:00Z"
-last_activity: 2026-12-06 — quick task template-globals-sin-wrappers
+milestone: v2.2
+milestone_name: Contenido asistido por IA y envío a sitios externos
+status: defining
+last_updated: "2026-12-06T00:00:00Z"
+last_activity: 2026-12-06 — milestone v2.2 definido (fases 43-47)
 progress:
   total_phases: 0
   completed_phases: 0
@@ -15,7 +15,7 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-08-14 — milestone v2.1 shipped and archived
+**Last updated:** 2026-12-06 — milestone v2.2 definido
 
 ## Project Reference
 
@@ -23,15 +23,15 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** No active milestone — define el siguiente en `.planning/PROJECT.md`/`ROADMAP.md` (plugin `/gsd-new-milestone` no disponible en este entorno)
+**Current focus:** v2.2 — Contenido asistido por IA y envío a sitios externos (fases 43-47, definidas 2026-12-06; tooling GSD no disponible, seguimiento manual)
 
 ## Current Position
 
-Milestone: **v2.1 SEO Semantic Enhancements** — shipped 2026-08-14
-Next: define v2.2+ goals manually via `.planning/`
+Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — definido 2026-12-06
+Next: Phase 43 — Capa de proveedor IA
 
 ```
-Progress: idle — awaiting next milestone
+Progress: v2.2 [0/5 phases]
 ```
 
 ## Accumulated Context
