@@ -1,332 +1,125 @@
-# 🚀 TaskFlow v2.1.0 - Gestor de Proyectos Moderno Dockerizado
+# edefrutos-blog — Guía rápida
 
-Una aplicación web completa y moderna desarrollada con Flask y empaquetada con Docker. **TaskFlow** es un gestor de proyectos con interfaz moderna, modales dinámicos, API REST robusta, y funcionalidades de producción. Diseñada para ser fácil de usar, incluso sin conocimientos técnicos previos.
+Blog personal con gestor de contenidos: las entradas se escriben en **Markdown**, se publican desde un panel de administración y los nuevos usuarios necesitan la aprobación de un administrador para entrar.
 
-## 📋 ¿Qué es esta aplicación?
+Esta guía sirve para ponerlo en marcha en pocos minutos. La documentación completa (configuración, tests, API, estructura del código) está en **[Flask Blog CMS.md](Flask%20Blog%20CMS.md)** y el despliegue en servidor en **[DEPLOY.md](DEPLOY.md)**.
 
-Esta es una **aplicación web** que funciona como un servidor local en tu computadora. Está construida con:
+## Qué incluye
 
-- **Flask**: Un framework web de Python (como el motor de la aplicación)
-- **Docker**: Una tecnología que empaqueta la aplicación para que funcione en cualquier computadora
-- **HTML/CSS**: Para crear las páginas web que ves en tu navegador
+- Blog público con paginación, etiquetas, contador de visitas, sitemap y formulario de contacto
+- Editor Markdown (EasyMDE) con vista previa y subida de imágenes
+- Panel de administración de entradas y usuarios
+- Registro con aprobación por un administrador y avisos por email
+- Recuperación de contraseña por email
+- Perfil de usuario con foto de avatar
+- Exportación de entradas a WordPress (WXR)
+- API REST de solo lectura para las entradas publicadas
 
-## ✨ Características principales de TaskFlow
+## Opción 1 — Probarlo con Docker (lo más rápido)
 
-### 🎆 **Interfaz Moderna**
-- 🎨 **Modales dinámicos** - Toda la información se muestra en ventanas emergentes
-- ✨ **Diseño moderno** - CSS con gradientes, animaciones y efectos
-- 📱 **100% Responsive** - Se adapta perfectamente a móvil, tablet y desktop
-- 🔄 **Sin recarga de página** - Todas las interacciones vía AJAX
-
-### 🚀 **Funcionalidades Avanzadas**
-- 🧪 **Testing integrado** - Prueba la API directamente desde el navegador
-- 📋 **Copy-to-clipboard** - Copia comandos con un solo click
-- 🔔 **Notificaciones** - Alertas temporales para acciones del usuario
-- 📊 **Dashboard interactivo** - Métricas y estado en tiempo real
-
-### 🔒 **Producción Ready**
-- ❤️ **Health Check** - Sistema de monitoreo automático de salud
-- 🔒 **Seguridad** - Ejecuta con usuario no-root para mayor seguridad
-- 🌐 **API REST** - Endpoints robustos con validación y manejo de errores
-- 🐳 **Dockerizada** - Fácil instalación y ejecución en cualquier sistema
-
-## 🎯 ¿Para qué sirve?
-
-Esta aplicación puede usarse como:
-- **Base para aprender** desarrollo web con Flask y Docker
-- **Plantilla inicial** para crear tus propias aplicaciones web
-- **Ejemplo práctico** de cómo dockerizar una aplicación Python
-- **Servidor web local** para proyectos personales
-
-## 📦 ¿Qué necesito para usarla?
-
-### Opción 1: Usar la imagen de Docker Hub (Más fácil)
-Solo necesitas tener **Docker** instalado en tu computadora.
-
-### Opción 2: Construir desde el código
-- **Docker** instalado
-- **Git** (para descargar el código)
-
-## 🚀 Instalación y uso
-
-### 📥 Método 1: Usar imagen pre-construida (Recomendado)
+Solo necesitas **Docker** instalado.
 
 ```bash
-# 1. Descargar y ejecutar la aplicación automáticamente
-docker run -d -p 5003:5000 --name mi-flask-app edefrutos/flask-app:latest
-
-# 2. Abrir en tu navegador
-# Ve a: http://localhost:5003
-```
-
-### 🔧 Método 2: Construir desde el código fuente
-
-```bash
-# 1. Descargar el código
-git clone <URL-del-repositorio>
-cd flask-project
-
-# 2. Construir la imagen Docker
-docker build -t mi-flask-app .
-
-# 3. Ejecutar la aplicación
-./start.sh
-```
-
-## 🌐 Cómo usar la aplicación
-
-Puerto local por defecto: **5003** (`PORT` y `FLASK_RUN_PORT` en `.env`). Con `flask run` sin `FLASK_RUN_PORT`, Flask usa 5000 — ver README sección *Puerto de desarrollo*.
-
-Una vez que la aplicación esté ejecutándose, puedes acceder a:
-
-### 🏠 Páginas Web (para usuarios normales)
-- **Página Principal**: http://localhost:5003
-  - Página de bienvenida con información general
-- **Información del Sistema**: http://localhost:5003/info
-  - Detalles técnicos sobre la aplicación
-
-### 🔌 APIs (para programadores)
-- **Estado de la API**: http://localhost:5003/api/status
-  - Verifica si la aplicación funciona correctamente
-- **Endpoint de Datos**: http://localhost:5003/api/data
-  - Para enviar y recibir información en formato JSON
-- **Health Check**: http://localhost:5003/health
-  - Verificación rápida de salud de la aplicación
-
-## 📂 Estructura del proyecto
-
-```
-flask-project/
-├── 📝 README.md              # Este archivo (documentación)
-├── 🐍 app.py                 # Código principal de la aplicación
-├── 📋 requirements.txt       # Lista de dependencias Python
-├── 🐳 Dockerfile             # Instrucciones para crear el contenedor
-├── 🚫 .dockerignore          # Archivos a ignorar al crear el contenedor
-├── ⚙️ .env.example           # Ejemplo de configuración
-├── 🚀 start.sh               # Script fácil para iniciar la app
-├── 🔧 run_flask.sh           # Script avanzado con más opciones
-└── 📁 templates/             # Archivos HTML de las páginas web
-    ├── 📄 base.html          # Plantilla base
-    ├── 🏠 index.html         # Página principal
-    └── ℹ️ info.html          # Página de información
-```
-
-## ⚙️ Configuración avanzada
-
-### Variables de entorno
-Puedes personalizar la aplicación usando estas variables:
-
-```bash
-# Modo de desarrollo (más información en caso de errores)
-FLASK_DEBUG=True
-
-# Puerto personalizado
-PORT=5003
-
-# Clave secreta personalizada
-SECRET_KEY=mi-clave-super-secreta
-```
-
-### Ejecutar con configuración personalizada
-```bash
-docker run -d -p 5003:5000 \
-  -e FLASK_DEBUG=True \
-  -e SECRET_KEY=mi-clave-secreta \
-  --name mi-flask-app \
-  edefrutos/flask-app:latest
-```
-
-## 🛠️ Comandos útiles
-
-### Comandos básicos
-```bash
-# Ver si la aplicación está ejecutándose
-docker ps
-
-# Ver los logs de la aplicación (para detectar problemas)
-docker logs mi-flask-app
-
-# Parar la aplicación
-docker stop mi-flask-app
-
-# Eliminar completamente la aplicación
-docker stop mi-flask-app && docker rm mi-flask-app
-```
-
-### Scripts incluidos
-```bash
-# Iniciar con puerto automático (busca puerto disponible desde 5002)
-./start.sh
-
-# Reiniciar la aplicación
+git clone https://github.com/edfrutos/edefrutos-blog
+cd edefrutos-blog
 ./run_flask.sh
 ```
 
-## 🔍 Solución de problemas
+El script descarga la imagen `edefrutos/edefrutos-blog:latest`, la arranca en el primer puerto libre desde el **5003** y espera a que responda. Al terminar muestra la dirección, normalmente `http://localhost:5003`.
 
-### La aplicación no inicia
-```bash
-# 1. Verificar que Docker está ejecutándose
-docker --version
+Entra con el usuario **`admin`** y la contraseña **`admin123`**. Ese usuario solo se crea así porque el script arranca en modo `development`; no lo uses en un servidor público.
 
-# 2. Ver si hay errores en los logs
-docker logs mi-flask-app
-
-# 3. Verificar puertos ocupados
-lsof -i :5002
-```
-
-### No puedo acceder a la página web
-```bash
-# 1. Verificar que el contenedor está ejecutándose
-docker ps | grep flask-app
-
-# 2. Probar la API directamente
-curl http://localhost:5003/health
-
-# 3. Intentar otro puerto
-docker stop mi-flask-app
-docker run -d -p 5003:5000 --name mi-flask-app edefrutos/flask-app:latest
-```
-
-### Error de permisos
-```bash
-# En Mac/Linux, dar permisos a los scripts
-chmod +x start.sh
-chmod +x run_flask.sh
-```
-
-## 📊 Especificaciones técnicas
-
-| Característica | Descripción |
-|----------------|-------------|
-| **Lenguaje** | Python 3.11 |
-| **Framework** | Flask 2.3.3 |
-| **Servidor Web** | Gunicorn (2 workers) |
-| **Base Docker** | python:3.11-alpine |
-| **Puerto** | 5000 interno, configurable externamente |
-| **Health Check** | Cada 30 segundos |
-| **Tamaño imagen** | ~150MB (optimizada) |
-| **Seguridad** | Usuario no-root |
-
-## 📈 Monitoreo y métricas
-
-La aplicación incluye endpoints para monitoreo:
+Para probar el código que tienes en local en lugar de la imagen publicada:
 
 ```bash
-# Estado general
-curl http://localhost:5003/api/status
-
-# Salud de la aplicación
-curl http://localhost:5003/health
-
-# Información del sistema
-curl http://localhost:5003/info
+docker build -t flask-blog .
+IMAGE=flask-blog ./run_flask.sh
 ```
 
-## 🧪 Ejemplos de uso de la API
+Los datos se guardan en el volumen Docker `edefrutos-blog-data` y se conservan entre reinicios.
 
-### Obtener estado de la aplicación
-```bash
-curl http://localhost:5003/api/status
-```
+| Acción | Comando |
+|---|---|
+| Ver los logs | `docker logs -f edefrutos-blog` |
+| Parar | `docker stop edefrutos-blog` |
+| Volver a arrancar | `./run_flask.sh` |
+| Borrar todo y empezar de cero | `docker rm -f edefrutos-blog && docker volume rm edefrutos-blog-data` |
 
-### Enviar datos a la aplicación
-```bash
-curl -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"nombre": "Juan", "edad": 25}' \
-  http://localhost:5003/api/data
-```
+## Opción 2 — Ejecutarlo con Python
 
-## 🤝 Contribuir
-
-Si quieres mejorar esta aplicación:
-
-1. **Haz un fork** del proyecto
-2. **Crea una rama** para tu mejora: `git checkout -b mi-mejora`
-3. **Haz tus cambios** y pruébalos
-4. **Envía un pull request**
-
-## 📝 Licencia
-
-Este proyecto está bajo licencia MIT - puedes usarlo libremente para tus proyectos.
-
-## 🆘 Obtener ayuda
-
-Si tienes problemas:
-
-1. **Revisa la sección** "Solución de problemas" arriba
-2. **Verifica los logs** con `docker logs mi-flask-app`
-3. **Busca en Issues** del repositorio
-4. **Crea un nuevo Issue** si no encuentras solución
-
-## 🌍 Acceso Público - Docker Hub
-
-### 📦 Imagen Disponible en Docker Hub
-
-- **Repositorio**: https://hub.docker.com/r/edefrutos/flask-app
-- **Imagen Latest**: `edefrutos/flask-app:latest`
-- **Versiones disponibles**:
-  - `v2.1.0` - TaskFlow con interfaz moderna y modales
-  - `v2.0.0` - Versión mejorada con API robusta
-  - `v1.0.0` - Versión inicial básica
-
-### 🚀 Ejecución Rápida
+Necesitas **Python 3.11 o superior**.
 
 ```bash
-# Ejecutar la última versión (TaskFlow v2.1.0)
-docker run -d -p 5003:5000 --name taskflow edefrutos/flask-app:latest
-
-# Acceder a la aplicación
-open http://localhost:5003
+git clone https://github.com/edfrutos/edefrutos-blog
+cd edefrutos-blog
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env               # revisa los valores, sobre todo SECRET_KEY
+python app.py
 ```
 
-### 📊 Estadísticas de la Imagen
+Abre `http://localhost:5003`. Con `FLASK_ENV=development` (el valor de `.env.example`) se crea el usuario `admin` / `admin123`. La base de datos SQLite queda en `instance/app.db`.
 
-| Información | Valor |
-|--------------|-------|
-| **Tamaño** | ~325MB |
-| **Plataforma** | linux/amd64 |
-| **Base** | python:3.11-alpine |
-| **Capas** | 11 capas optimizadas |
-| **Compresión** | Multi-stage build |
-| **Seguridad** | Usuario no-root |
+## Primeros pasos
 
-### 🔄 Versions History
+1. Entra en `/auth/login` con el administrador.
+2. Cambia su contraseña en **`/auth/profile`**.
+3. Crea una entrada desde **`/admin/post/new`** y pulsa **Publicar**: aparecerá en **`/blog`**.
+4. Para crear otro administrador: `python create_admin.py` (o, con Docker, `docker exec -it edefrutos-blog python create_admin.py`).
 
-#### v2.1.0 (Actual) - TaskFlow UI
-- ✨ Interfaz moderna con modales dinámicos
-- 🚀 Testing de API integrado en el navegador
-- 📋 Funciones copy-to-clipboard
-- 🔔 Notificaciones temporales
-- 📱 100% responsive design
+Para que funcionen los emails (aprobación de usuarios, recuperación de contraseña, contacto) configura `MAIL_USERNAME`, `MAIL_PASSWORD` y `MAIL_DEFAULT_SENDER` en `.env`. Con Gmail hace falta una *contraseña de aplicación*; los pasos están en [Flask Blog CMS.md](Flask%20Blog%20CMS.md#3-configurar-email-con-gmail-app-password).
 
-#### v2.0.0 - Enhanced API
-- 🔧 API REST robusta con validación
-- ❤️ Health checks mejorados
-- 📊 Endpoint de métricas
-- 🔒 Mejoras de seguridad
-- 🌐 CORS habilitado
+## Direcciones útiles
 
-#### v1.0.0 - Base Version
-- 🎆 Aplicación Flask básica
-- 🐳 Dockerizada con Gunicorn
-- 📊 APIs simples
-- 🛡️ Health check básico
+| Dirección | Qué es |
+|---|---|
+| `/blog` | Entradas publicadas |
+| `/admin/` | Panel de administración |
+| `/admin/users` | Aprobar, rechazar y editar usuarios |
+| `/admin/export` | Exportar a WordPress |
+| `/auth/register` | Registro (queda pendiente de aprobación) |
+| `/contacto` | Formulario de contacto |
+| `/health` | Comprobación de que la aplicación responde |
+| `/api/posts` | Entradas publicadas en JSON |
 
-## 🎉 ¡Listo!
+## En producción
 
-¡Tu aplicación **TaskFlow** dockerizada está lista para usar! Ve a http://localhost:5003 y disfruta de la interfaz moderna con modales dinámicos.
+En un servidor, la imagen Docker arranca con `FLASK_ENV=production`:
 
-### 📱 **¿Qué puedes hacer ahora?**
+- **No** se crea `admin`/`admin123`. Define `ADMIN_SEED_PASSWORD` para crear el administrador en el primer arranque, o créalo después con `create_admin.py`.
+- Las cookies de sesión solo viajan por **HTTPS**: sirve la aplicación detrás de un proxy con certificado (Nginx, Plesk…).
+- Define una `SECRET_KEY` propia y fija.
 
-1. **🔍 Explorar la interfaz** - Haz clic en los botones para ver los modales
-2. **🧪 Probar la API** - Usa el formulario integrado para enviar datos
-3. **📋 Copiar comandos** - Haz clic en los comandos para copiarlos
-4. **📊 Ver métricas** - Revisa el estado del sistema en tiempo real
-5. **🚀 Expandir funcionalidades** - Usa TaskFlow como base para tus proyectos
+```bash
+docker run -d --name edefrutos-blog -p 5003:5000 \
+  -e SECRET_KEY='una-clave-larga-y-aleatoria' \
+  -e ADMIN_SEED_PASSWORD='una-contraseña-segura' \
+  -v edefrutos-blog-data:/app/instance \
+  edefrutos/edefrutos-blog:latest
+```
 
----
+La instalación sin Docker (Plesk + Ubuntu, Gunicorn y Nginx) está en [DEPLOY.md](DEPLOY.md).
 
-**🚀 TaskFlow v2.1.0 - Creado con ❤️ usando Flask + Docker + Modernas tecnologías web**
+## Problemas frecuentes
+
+**No puedo iniciar sesión en `http://localhost` con la imagen Docker.**
+La imagen trae `FLASK_ENV=production` y la cookie de sesión exige HTTPS. Arranca con `./run_flask.sh`, que ya usa `development`, o añade `-e FLASK_ENV=development` a tu `docker run`.
+
+**No aparece ningún usuario `admin`.**
+Fuera de `development` solo se crea si defines `ADMIN_SEED_PASSWORD`. El log lo indica con `admin_seed_skipped`. Crea uno con `create_admin.py`.
+
+**`http://localhost:5003` no responde.**
+```bash
+docker ps -a --filter name=edefrutos-blog --format '{{.Status}} {{.Ports}}'
+docker logs --tail 40 edefrutos-blog
+```
+Si el puerto 5003 estaba ocupado, el script habrá usado el siguiente libre (5004, 5005…): mira la columna de puertos.
+
+**El puerto 5000 está ocupado en el Mac.**
+Es el Receptor AirPlay de macOS (`ControlCenter`). No afecta: el blog se publica en el 5003 del Mac; el 5000 es el puerto interno del contenedor.
+
+**Los scripts no se ejecutan (`Permission denied`).**
+```bash
+chmod +x run_flask.sh start.sh
+```
