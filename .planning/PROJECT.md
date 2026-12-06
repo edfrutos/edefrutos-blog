@@ -8,22 +8,23 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
-## Current State (post-v2.1)
+## Current State (post-v2.1, actualizado 2026-12-06)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
-- **Tests:** 183 pytest unit (default); markers opt-in `e2e`, `postgresql`, `benchmark`
-- **CI:** Cinco workflows en paralelo — `tests.yml`, `type-check.yml`, `e2e.yml`, `postgresql.yml`, `benchmarks.yml`
+- **Tests:** 206 pytest por defecto (176 unit + 30 integración); opt-in 4 `e2e`, 3 `postgresql`, 4 `benchmark` — ver `.planning/codebase/TESTING.md`
+- **CI:** `tests.yml` y `type-check.yml` en PR y push a `main`; `e2e.yml` en PR; `postgresql.yml` y `benchmarks.yml` manuales; todos admiten `workflow_dispatch`
 - **DB:** Alembic baseline `f20baseline001`; `_init_database()` usa `upgrade()` en dev/prod; SQLite default en tests
 - **PostgreSQL:** Integración opt-in vía `TEST_DATABASE_URL`; DEPLOY apéndices PG + migración SQLite→PG
 - **Observabilidad:** structlog JSON en prod, Sentry opt-in, Redis rate limit opt-in
-- **Seguridad:** Login `next=` validado (`utils/url_safe.py`)
+- **Seguridad:** Login `next=` validado (`utils/url_safe.py`); seed admin `admin123` solo con `development`/`testing` explícitos, fuera de ellos solo con `ADMIN_SEED_PASSWORD` (si no, `admin_seed_skipped`)
 - **Imágenes:** Upload triple JPEG+WebP+AVIF; companion `.og.jpg` 1200×630; entrega `<picture>` AVIF→WebP→JPEG
 - **SEO social:** Meta OG/Twitter en posts y listado `/blog`; `og:image` vía companion o default
-- **SEO crawl:** `/sitemap.xml`, `/robots.txt`, `<link rel="canonical">` en rutas públicas
+- **SEO crawl:** `/sitemap.xml`, `/robots.txt`, `<link rel="canonical">` en rutas públicas (`/blog?page=N` canónica de sí misma)
 - **SEO structured data:** JSON-LD `BlogPosting` en post detail; `@graph` WebSite + CollectionPage en `/blog` p1; `BreadcrumbList` en post detail y listado
 - **SEO hreflang:** `<link rel="alternate" hreflang="es-ES"|"x-default">` self-referencing en `/blog`, `/post/<slug>`, `/contacto`
 - **UI:** Admin, auth y público unificados bajo DESIGN.md — monolito `app.css`, macros Jinja, sin inline styles en scope v2.0; `admin-export.js` externo; audit WCAG 2.2 AA (fase 40)
 - **Benchmarks:** Baseline en `.planning/intel/WEBP-ROUTE-BENCHMARKS.md`
+- **Docker:** imagen `edefrutos/edefrutos-blog` (amd64 + arm64) con `FLASK_ENV=production`, `/app/instance` escribible; `run_flask.sh` la arranca en local en modo development con volumen
 
 ## Requirements
 

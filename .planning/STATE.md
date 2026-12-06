@@ -4,7 +4,7 @@ milestone: none
 milestone_name: none
 status: idle
 last_updated: "2026-12-05T00:00:00Z"
-last_activity: 2026-12-05 — quick task avisos-leves-revision
+last_activity: 2026-12-06 — quick task docs-testing-estado
 progress:
   total_phases: 0
   completed_phases: 0
@@ -57,6 +57,7 @@ Progress: idle — awaiting next milestone
 | 2026-12-06 | [ci-ejecutar-en-main](quick/20261206-ci-ejecutar-en-main/) | Tests y Type Checking también en push a `main`; los tres workflows con `workflow_dispatch` |
 | 2026-12-06 | [scripts-arranque-imagen](quick/20261206-scripts-arranque-imagen/) | `run_flask.sh`/`start.sh` arrancan `edefrutos/edefrutos-blog` en modo development con volumen y espera a `/health` |
 | 2026-12-06 | [leeme-blog](quick/20261206-leeme-blog/) | `LEEME.md` reescrito como guía rápida del blog (antes documentaba TaskFlow) |
+| 2026-12-06 | [docs-testing-estado](quick/20261206-docs-testing-estado/) | `TESTING.md` reescrito con pytest real; `PROJECT.md` y CI documentados al día |
 
 ## Session Continuity
 
