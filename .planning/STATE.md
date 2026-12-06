@@ -4,7 +4,7 @@ milestone: none
 milestone_name: none
 status: idle
 last_updated: "2026-12-05T00:00:00Z"
-last_activity: 2026-12-06 — quick task docs-testing-estado
+last_activity: 2026-12-06 — quick task e2e-cache-playwright
 progress:
   total_phases: 0
   completed_phases: 0
@@ -58,6 +58,7 @@ Progress: idle — awaiting next milestone
 | 2026-12-06 | [scripts-arranque-imagen](quick/20261206-scripts-arranque-imagen/) | `run_flask.sh`/`start.sh` arrancan `edefrutos/edefrutos-blog` en modo development con volumen y espera a `/health` |
 | 2026-12-06 | [leeme-blog](quick/20261206-leeme-blog/) | `LEEME.md` reescrito como guía rápida del blog (antes documentaba TaskFlow) |
 | 2026-12-06 | [docs-testing-estado](quick/20261206-docs-testing-estado/) | `TESTING.md` reescrito con pytest real; `PROJECT.md` y CI documentados al día |
+| 2026-12-06 | [e2e-cache-playwright](quick/20261206-e2e-cache-playwright/) | Caché de Playwright por versión, `--only-shell` y apt solo cuando hace falta |
 
 ## Session Continuity
 

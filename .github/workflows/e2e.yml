@@ -4,7 +4,7 @@ name: E2E
 on:
   pull_request:
     branches: [main]
-  # Sin push a main: instala navegadores y dependencias de sistema en cada ejecución.
+  # Sin push a main: instala dependencias de sistema (apt) en cada ejecución.
   # Lánzalo a mano con: gh workflow run e2e.yml --ref main
   workflow_dispatch:
 
@@ -29,14 +29,28 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      # playwright no está fijado en requirements.txt: la clave usa la versión instalada,
+      # así la caché se renueva cuando cambia el navegador que esa versión espera.
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(python -c 'import importlib.metadata as m; print(m.version("playwright"))')" >> "$GITHUB_OUTPUT"
+
       - name: Cache Playwright browsers
+        id: pw-cache
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('requirements.txt') }}
+          key: ${{ runner.os }}-playwright-${{ steps.pw.outputs.version }}-chromium-shell
 
-      - name: Install Chromium (Playwright)
-        run: playwright install --with-deps chromium
+      # Headless solo necesita chromium-headless-shell (--only-shell), más ligero que Chromium completo.
+      - name: Install Chromium headless shell + system deps
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: playwright install --with-deps --only-shell chromium
+
+      # Con caché solo faltan las dependencias del sistema (apt), que no se pueden cachear.
+      - name: Install system deps only (browser from cache)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: playwright install-deps chromium
 
       - name: Run E2E suite (headless)
         run: pytest -o addopts="-ra" -m e2e tests/e2e/ -q
