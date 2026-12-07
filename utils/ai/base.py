@@ -148,7 +148,6 @@ class AIDisabledError(AIError):
         'fake_not_allowed': 'El proveedor de pruebas no está permitido en este entorno.',
         'invalid_effort': 'La IA está desactivada: AI_EFFORT tiene un valor no válido.',
         'unknown_provider': 'La IA está desactivada: AI_PROVIDER tiene un valor no válido.',
-        'not_implemented': 'El proveedor de IA configurado aún no está disponible.',
     }
 
     def __init__(self, reason: str) -> None:

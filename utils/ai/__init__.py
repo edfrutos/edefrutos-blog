@@ -91,25 +91,18 @@ def _build_provider(settings: AISettings) -> AIProvider:
         from utils.ai.fake import FakeProvider
 
         return FakeProvider(model=settings.model, effort=settings.effort)
-    # 'anthropic' con clave: AnthropicProvider llega en el plan 43-02.
-    return NullProvider('not_implemented', settings.model)
+    # Import perezoso: el SDK solo se carga si la IA está activa.
+    from utils.ai.anthropic_provider import AnthropicProvider
+
+    return AnthropicProvider(settings)
 
 
 def init_ai(app: Flask, *, allow_fake: bool) -> AISettings:
     """Lee AI_* de app.config y registra el proveedor. Idempotente (reconfigurable en tests)."""
     settings = load_ai_settings(app.config, allow_fake=allow_fake)
-    if settings.disabled_reason is None and settings.provider == 'anthropic':
-        # Sin implementación todavía: se refleja como no configurada.
-        settings = _with_reason(settings, 'not_implemented')
     app.extensions[_SETTINGS_KEY] = settings
     app.extensions[_PROVIDER_KEY] = _build_provider(settings)
     return settings
-
-
-def _with_reason(settings: AISettings, reason: str) -> AISettings:
-    from dataclasses import replace
-
-    return replace(settings, disabled_reason=reason)
 
 
 def get_ai_provider() -> AIProvider:

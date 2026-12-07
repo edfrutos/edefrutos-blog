@@ -10,7 +10,11 @@ import structlog
 
 from utils.logging_config import get_request_id
 
-_log: structlog.stdlib.BoundLogger = structlog.get_logger('ai')
+
+def _logger() -> structlog.stdlib.BoundLogger:
+    # Sin caché a nivel de módulo: con cache_logger_on_first_use=True un proxy
+    # compartido quedaría fijado a la primera configuración (p. ej. capture_logs).
+    return structlog.get_logger('ai')
 
 
 def log_ai_call(
@@ -27,7 +31,8 @@ def log_ai_call(
     provider_request_id: str | None,
 ) -> None:
     """Emite el evento ``ai.call``; ``outcome`` es 'ok', 'cancelled' o el code del error."""
-    event = _log.info if outcome in ('ok', 'cancelled') else _log.warning
+    log = _logger()
+    event = log.info if outcome in ('ok', 'cancelled') else log.warning
     event(
         'ai.call',
         operation=operation,

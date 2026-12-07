@@ -21,9 +21,11 @@ pytest -o addopts="-ra" -m e2e tests/e2e/ -v             # navegador (requiere: 
 TEST_DATABASE_URL=postgresql+psycopg://… \
   pytest -o addopts="-ra" -m postgresql tests/integration/test_postgresql.py -v
 pytest -o addopts="-ra" -m benchmark tests/benchmarks/ -v
+ANTHROPIC_API_KEY=… \
+  pytest -o addopts="-ra" -m anthropic_live tests/integration/test_ai_anthropic_live.py -v  # gasta tokens
 ```
 
-`addopts` excluye los marcadores `e2e`, `postgresql` y `benchmark`; para ejecutarlos hay que
+`addopts` excluye los marcadores `e2e`, `postgresql`, `benchmark` y `anthropic_live`; para ejecutarlos hay que
 anularlo con `-o addopts="-ra"`.
 
 ## Inventario (2026-12-06)
@@ -35,6 +37,7 @@ anularlo con `-o addopts="-ra"`.
 | E2E navegador | `tests/e2e/` | 4 | No (`e2e`) |
 | PostgreSQL | `tests/integration/test_postgresql.py` | 3 | No (`postgresql`, y skip sin `TEST_DATABASE_URL`) |
 | Benchmarks | `tests/benchmarks/` | 4 | No (`benchmark`) |
+| IA real (humo) | `tests/integration/test_ai_anthropic_live.py` | 2 | No (`anthropic_live`, y skip sin `ANTHROPIC_API_KEY`) |
 
 Ejecución por defecto: **206 passed, 11 deselected**.
 
@@ -69,6 +72,13 @@ Cada nivel tiene su `conftest.py`; los de nivel inferior sobrescriben fixtures d
   `create_app('production')`, que escribiría en `instance/app.db`.
 - **Plantillas/SEO:** se renderiza la ruta y se comprueban fragmentos del HTML (canonical,
   hreflang, JSON-LD) o se llama al helper de `utils/` directamente.
+- **IA (`utils/ai/`):** ningún test de la suite por defecto llama a la API real ni gasta.
+  `TestingConfig` deja la IA desactivada (`AI_PROVIDER='none'`). Para lógica que consume la IA,
+  usar `FakeProvider` (`utils.ai.fake`): `queue_text`/`queue_structured`/`queue_error` y `calls`;
+  se registra en una app con `AI_PROVIDER='fake'` + `init_ai(app, allow_fake=True)`.
+  `AnthropicProvider` se prueba con `httpx2.MockTransport` (SSE y JSON grabados) pasando
+  `http_client=anthropic.DefaultHttpxClient(transport=...)`; ver `test_ai_anthropic_provider.py`.
+  El registro `ai.call` se comprueba con `structlog.testing.capture_logs()`.
 - **Imágenes:** generadas en memoria con Pillow y subidas como `multipart/form-data`;
   `clean_avatar_uploads` deja `static/uploads/avatars/` como estaba.
 

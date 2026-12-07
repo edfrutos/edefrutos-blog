@@ -220,7 +220,24 @@ ADMIN_EMAIL=tu_cuenta@gmail.com
 
 # URL pública del sitio (sin barra final) — obligatoria en producción para meta OG/Twitter
 SITE_URL=https://blog.efjdefrutos.com
+
+# IA (opcional). Sin clave, o con AI_PROVIDER=none, el blog funciona igual
+# y las acciones de IA aparecen desactivadas.
+# ANTHROPIC_API_KEY=<clave de https://platform.claude.com>
+# AI_PROVIDER=anthropic
+# AI_MODEL=claude-opus-5-5
+# AI_EFFORT=medium
 ```
+
+**IA:** la clave vive solo en este `.env` (permisos `600`), nunca en el repositorio ni en
+los logs. Variables opcionales: `AI_TIMEOUT` (segundos por intento, 120), `AI_MAX_RETRIES` (2),
+`AI_FALLBACKS` (`true`: si el modelo rechaza, el servidor reintenta en otro modelo),
+`AI_MAX_TOKENS_TEXT` (64000) y `AI_MAX_TOKENS_STRUCTURED` (16000). Un valor no válido
+desactiva la IA con un aviso en el log; nunca impide arrancar. Para comprobarlo:
+`curl -s https://blog.efjdefrutos.com/health | python3 -m json.tool` muestra
+`ai.configured` y, si está desactivada, `ai.reason` (`missing_key`, `disabled`,
+`invalid_effort`…). Cada llamada deja un evento `ai.call` en el log con modelo, tokens,
+duración y `request_id`, sin el texto de la petición ni de la respuesta.
 
 Genera las claves seguras directamente en el servidor:
 

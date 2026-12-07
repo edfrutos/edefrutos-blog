@@ -2,20 +2,20 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: Contenido asistido por IA y envío a sitios externos
-status: executing
+status: in_progress
 last_updated: "2026-12-07T00:00:00Z"
-last_activity: 2026-12-07 — 43-01 completado (contrato, config, FakeProvider, /health)
+last_activity: 2026-12-07 — fase 43 completada (capa de proveedor IA)
 progress:
   total_phases: 0
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 2
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
 # Project State
 
-**Last updated:** 2026-12-07 — 43-01 completado
+**Last updated:** 2026-12-07 — fase 43 completada
 
 ## Project Reference
 
@@ -28,14 +28,15 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 ## Current Position
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — definido 2026-12-06
-Next: Phase 43 — ejecutar 43-02 (AnthropicProvider, registro, humo opt-in)
+Next: Phase 44 — Borradores con IA (o Phase 46 — Destinos externos, independiente de la IA)
 
 ```
-Progress: v2.2 [0/5 phases]
+Progress: v2.2 [1/5 phases]
 ```
 
 ## Accumulated Context
 
+- v2.2 fase 43: capa de IA en `utils/ai/` (contrato `AIProvider`, `AnthropicProvider` con SDK `anthropic` 2.x, `FakeProvider`, `get_ai_provider()`, estado en `/health`, evento `ai.call`). Salida estructurada con `output_config.format` + validación propia (no `parse()`). Tests sin red; humo real con `-m anthropic_live`
 - v2.1: hreflang self-referencing (macro `canonical_links()` en `templates/macros/seo.html`, usada por `blog.html`/`post_detail.html`/`contact.html`, coherente con `canonical`; desde 2026-12-05 cada `/blog?page=N` es canónica de sí misma) + `BreadcrumbList` JSON-LD (`utils/seo_helpers.py`: `breadcrumb_list_json_ld`/`blog_breadcrumb_json_ld`/`post_breadcrumb_json_ld`) en post detail y listado; 183 tests unitarios (+39 desde v2.0)
 - v2.0: UI unificado (admin/auth/public), DESIGN.md + Impeccable, WCAG 2.2 AA audit (fases 32–40)
 - v1.9: JSON-LD BlogPosting + WebSite @graph vía `utils/seo_helpers.py`

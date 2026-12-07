@@ -119,12 +119,16 @@ def test_init_ai_fake_registers_fake_provider() -> None:
         assert provider.model == 'fake-1'
 
 
-def test_init_ai_anthropic_not_implemented_yet() -> None:
+def test_init_ai_anthropic_with_key_registers_real_provider() -> None:
+    from utils.ai.anthropic_provider import AnthropicProvider
+
     app = _app(AI_PROVIDER='anthropic', ANTHROPIC_API_KEY=SECRET)
     settings = init_ai(app, allow_fake=False)
-    assert settings.disabled_reason == 'not_implemented'
+    assert settings.disabled_reason is None
     with app.app_context():
-        assert isinstance(get_ai_provider(), NullProvider)
+        provider = get_ai_provider()
+        assert isinstance(provider, AnthropicProvider)  # construirlo no llama a la red
+        assert provider.model == 'claude-opus-5-5'
 
 
 def test_get_ai_provider_without_init_is_disabled() -> None:

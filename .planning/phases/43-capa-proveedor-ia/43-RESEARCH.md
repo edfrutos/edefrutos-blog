@@ -20,8 +20,8 @@ La nota técnica del ROADMAP dice "serie 1.x". En PyPI la versión actual es **`
 | Necesidad | API real comprobada |
 |---|---|
 | Texto largo en streaming | `client.beta.messages.stream(...)` → context manager; `stream.text_stream` (iterador de `str`), `stream.get_final_message()`, **`stream.request_id`** (el mensaje final no lleva `_request_id`) |
-| Salida estructurada | `client.beta.messages.parse(..., output_format=ModeloPydantic)` → `.parsed_output` (instancia validada), `._request_id` |
-| Effort | `output_config={"effort": "medium"}`; con `parse` el SDK fusiona `effort` + `format` en el mismo `output_config` (verificado en el cuerpo enviado) |
+| Salida estructurada | ~~`client.beta.messages.parse(...)`~~ — **descartado en 43-02** (ver §1.5). Se usa `client.beta.messages.create(..., output_config={'effort': ..., 'format': {'type': 'json_schema', 'schema': anthropic.transform_schema(Modelo)}})` + `Modelo.model_validate_json(texto)` tras comprobar `stop_reason`; `._request_id` |
+| Effort | `output_config={"effort": "medium"}`; `effort` y `format` conviven en el mismo `output_config` (verificado en el cuerpo enviado) |
 | Fallback de servidor | `betas=["server-side-fallback-2026-07-01"]`, `fallbacks="default"` — solo existen en `client.beta.messages.*` (no en `client.messages.*`) |
 | Rechazos | `message.stop_reason == "refusal"`; `message.stop_details` (`BetaRefusalStopDetails`: `category`, `explanation`) solo poblado en ese caso |
 | `stop_reason` posibles | `end_turn`, `max_tokens`, `stop_sequence`, `tool_use`, `pause_turn`, `compaction`, `refusal`, `model_context_window_exceeded` |
@@ -37,7 +37,11 @@ Cuerpo real enviado en la prueba (stream): `{'model': 'claude-opus-5-5', 'max_to
 - Razonamiento siempre activo: **no enviar `thinking`** (omitirlo = adaptativo; `disabled` o `budget_tokens` → 400).
 - `effort` por defecto `medium` en este modelo: se envía siempre explícito desde `AI_EFFORT`.
 - Sin *prefill* (400). Sin `tool_choice` forzado (no lo necesitamos).
-- `max_tokens`: 64000 en streaming, 16000 en `parse` (valores por defecto recomendados; configurables).
+- `max_tokens`: 64000 en streaming, 16000 en la salida estructurada (valores por defecto recomendados; configurables).
+
+### 1.5 `parse()` valida dentro de la llamada (hallazgo en 43-02)
+
+Probado con `MockTransport`: `client.beta.messages.parse()` valida el JSON **antes de devolver**. Ante un rechazo (`stop_reason: "refusal"`, texto que no es JSON), un JSON incompleto (`max_tokens`) o un JSON que no cumple el modelo, la llamada lanza `pydantic.ValidationError` y el `stop_reason` se pierde. Eso impide cumplir AI-02 ("`stop_reason` comprobado antes de usar el contenido") y distinguir rechazo / truncado / salida inválida. Solución: `create()` con el esquema de `anthropic.transform_schema()` (idéntico al que envía `parse()`) y validación propia después de `_check_stop()`.
 
 ### 1.4 Semántica de rechazos con fallback
 

@@ -26,7 +26,7 @@ Requisitos: [REQUIREMENTS.md](REQUIREMENTS.md)
 
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
-| 43 | Capa de proveedor IA | Interfaz `AIProvider`, `AnthropicProvider`, config y `FakeProvider` para tests | AI-01..05 | In progress (1/2 plans) |
+| 43 | Capa de proveedor IA | Interfaz `AIProvider`, `AnthropicProvider`, config y `FakeProvider` para tests | AI-01..05 | Complete (2/2 plans) |
 | 44 | Borradores con IA | Nueva entrada generada en streaming y guardada sin publicar | GEN-01, GEN-04, GEN-05 | Not started |
 | 45 | Asistente en el editor | Reescribir/resumir/corregir y proponer título, meta y etiquetas | GEN-02, GEN-03 | Not started |
 | 46 | Destinos externos | CRUD de sitios WordPress con credenciales cifradas y prueba de conexión | DEST-01..04 | Not started |
@@ -45,7 +45,7 @@ Orden: 43 → 44 → 45 y 43 → 46 → 47 (46 no depende de la IA; 45 y 46 pued
 **Notas técnicas:**
 - SDK oficial `anthropic` 2.x (Python ≥ 3.10, usa `httpx2`, envía la versión de API `2026-10-21`, que rechaza `temperature`/`top_p`/`top_k`). Pin `anthropic>=2.17,<3` en `requirements.txt` (verificado en 43-RESEARCH; la serie 1.x quedó superada).
 - Modelo por defecto `claude-opus-5-5`. En este modelo el razonamiento (thinking) siempre está activo y el control de coste/latencia es `output_config.effort`, cuyo valor por defecto es `medium`: fijarlo explícitamente desde `AI_EFFORT`.
-- Texto largo: `client.messages.stream(...)`; metadatos: `client.messages.parse()` con un modelo Pydantic (salida estructurada). No usar *prefill* (rechazado en los modelos actuales).
+- Texto largo: `client.messages.stream(...)`; metadatos: salida estructurada (`output_config.format` con el esquema del modelo Pydantic y validación propia tras comprobar `stop_reason`; `parse()` se descartó porque valida dentro de la llamada y oculta los rechazos, ver 43-RESEARCH §1.5). No usar *prefill* (rechazado en los modelos actuales).
 - Rechazos: comprobar `stop_reason == "refusal"` (y `stop_details`) antes de leer el contenido. Activar por defecto el *fallback* del servidor (`betas=["server-side-fallback-2026-07-01"]`, `fallbacks="default"`), desactivable por config.
 - Timeouts y reintentos del cliente explícitos (`timeout`, `max_retries`); capturar errores tipados del SDK de más específico a más general.
 

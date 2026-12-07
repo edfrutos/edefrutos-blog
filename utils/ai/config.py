@@ -10,7 +10,11 @@ import structlog
 
 from utils.ai.base import EFFORT_VALUES, Effort
 
-_log: structlog.stdlib.BoundLogger = structlog.get_logger('ai')
+
+def _warn(event: str, **fields: object) -> None:
+    # Logger obtenido en cada aviso (ver utils/ai/call_log.py).
+    log: structlog.stdlib.BoundLogger = structlog.get_logger('ai')
+    log.warning(event, **fields)
 
 PROVIDERS = ('anthropic', 'none', 'fake')
 DEFAULT_MODEL = 'claude-opus-5-5'
@@ -60,7 +64,7 @@ def _as_positive(value: Any, default: float, name: str) -> float:
     except ValueError:
         number = -1.0
     if number <= 0:
-        _log.warning('ai.config_invalid_value', variable=name, using=default)
+        _warn('ai.config_invalid_value', variable=name, using=default)
         return default
     return number
 
@@ -93,7 +97,7 @@ def load_ai_settings(config: Mapping[str, Any], *, allow_fake: bool) -> AISettin
         reason = 'missing_key'
 
     if reason in ('unknown_provider', 'invalid_effort', 'fake_not_allowed'):
-        _log.warning('ai.disabled', reason=reason)
+        _warn('ai.disabled', reason=reason)
 
     return AISettings(
         provider=provider,
@@ -124,7 +128,7 @@ def _max_retries(value: Any) -> int:
     except ValueError:
         number = -1
     if number < 0:
-        _log.warning('ai.config_invalid_value', variable='AI_MAX_RETRIES', using=DEFAULT_MAX_RETRIES)
+        _warn('ai.config_invalid_value', variable='AI_MAX_RETRIES', using=DEFAULT_MAX_RETRIES)
         return DEFAULT_MAX_RETRIES
     return number
 

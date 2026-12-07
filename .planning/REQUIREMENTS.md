@@ -17,11 +17,11 @@
 
 ### Capa de IA (AI)
 
-- [ ] **AI-01**: Interfaz `AIProvider` en `utils/ai/` (tipada, Pyright strict) con dos operaciones: texto largo en streaming (borradores, reescrituras) y respuesta estructurada validada (título, meta description, etiquetas). Las vistas solo dependen de la interfaz.
-- [ ] **AI-02**: Implementación por defecto `AnthropicProvider` con el SDK oficial `anthropic` (Python). Modelo por defecto `claude-opus-5-5`; `effort` explícito (`medium` por defecto, configurable); streaming para texto largo; salida estructurada con `client.messages.parse()`; `stop_reason` comprobado (`refusal`, `max_tokens`) antes de usar el contenido; errores del SDK traducidos a errores propios con mensaje para el admin.
-- [ ] **AI-03**: Configuración por entorno: `AI_PROVIDER` (`anthropic` | `none`), `AI_MODEL`, `AI_EFFORT`, `ANTHROPIC_API_KEY`. Con `AI_PROVIDER=none` o sin clave, la app arranca igual y las acciones de IA aparecen desactivadas con explicación. `/health` informa si la IA está configurada, sin exponer la clave.
-- [ ] **AI-04**: `FakeProvider` determinista para tests: ningún test (unit, integración, E2E, CI) llama a la API real ni gasta dinero.
-- [ ] **AI-05**: Registro estructurado (structlog) de cada llamada: operación, modelo, tokens de entrada/salida, duración, `request_id` del proveedor y del blog. Nunca se registra el contenido completo ni la clave.
+- [x] **AI-01**: Interfaz `AIProvider` en `utils/ai/` (tipada, Pyright strict) con dos operaciones: texto largo en streaming (borradores, reescrituras) y respuesta estructurada validada (título, meta description, etiquetas). Las vistas solo dependen de la interfaz.
+- [x] **AI-02**: Implementación por defecto `AnthropicProvider` con el SDK oficial `anthropic` (Python). Modelo por defecto `claude-opus-5-5`; `effort` explícito (`medium` por defecto, configurable); streaming para texto largo; salida estructurada validada con Pydantic (`output_config.format`; `parse()` descartado, ver 43-RESEARCH §1.5); `stop_reason` comprobado (`refusal`, `max_tokens`) antes de usar el contenido; errores del SDK traducidos a errores propios con mensaje para el admin.
+- [x] **AI-03**: Configuración por entorno: `AI_PROVIDER` (`anthropic` | `none`), `AI_MODEL`, `AI_EFFORT`, `ANTHROPIC_API_KEY`. Con `AI_PROVIDER=none` o sin clave, la app arranca igual y las acciones de IA aparecen desactivadas con explicación. `/health` informa si la IA está configurada, sin exponer la clave.
+- [x] **AI-04**: `FakeProvider` determinista para tests: ningún test (unit, integración, E2E, CI) llama a la API real ni gasta dinero.
+- [x] **AI-05**: Registro estructurado (structlog) de cada llamada: operación, modelo, tokens de entrada/salida, duración, `request_id` del proveedor y del blog. Nunca se registra el contenido completo ni la clave.
 
 ### Generación y asistencia (GEN)
 
@@ -61,7 +61,7 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AI-01, AI-02, AI-03, AI-04, AI-05 | Phase 43 | Pending |
+| AI-01, AI-02, AI-03, AI-04, AI-05 | Phase 43 | Complete |
 | GEN-01, GEN-04, GEN-05 | Phase 44 | Pending |
 | GEN-02, GEN-03 | Phase 45 | Pending |
 | DEST-01, DEST-02, DEST-03, DEST-04 | Phase 46 | Pending |
