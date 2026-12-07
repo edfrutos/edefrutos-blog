@@ -71,6 +71,18 @@ class Config:
         or os.environ.get('MAIL_USERNAME')
     )
 
+    # IA (opcional). Se validan en utils/ai/config.py: un valor erróneo
+    # desactiva la IA con un aviso, nunca impide arrancar el blog.
+    AI_PROVIDER = os.environ.get('AI_PROVIDER', 'anthropic')  # anthropic | none | fake
+    AI_MODEL = os.environ.get('AI_MODEL', 'claude-opus-5-5')
+    AI_EFFORT = os.environ.get('AI_EFFORT', 'medium')  # low | medium | high | xhigh | max
+    ANTHROPIC_API_KEY = os.environ.get('ANTHROPIC_API_KEY')
+    AI_TIMEOUT = os.environ.get('AI_TIMEOUT')  # segundos (120 por defecto)
+    AI_MAX_RETRIES = os.environ.get('AI_MAX_RETRIES')  # 2 por defecto
+    AI_FALLBACKS = os.environ.get('AI_FALLBACKS', 'true')
+    AI_MAX_TOKENS_TEXT = os.environ.get('AI_MAX_TOKENS_TEXT')  # 64000
+    AI_MAX_TOKENS_STRUCTURED = os.environ.get('AI_MAX_TOKENS_STRUCTURED')  # 16000
+
 
 class DevelopmentConfig(Config):
     """Configuración de desarrollo"""
@@ -100,6 +112,9 @@ class TestingConfig(Config):
     WTF_CSRF_ENABLED = False
     ADMIN_EMAIL = 'contact-admin@localhost'
     SITE_URL = 'https://test.example.com'
+    # Ningún test llama a la IA real: los que la necesitan usan FakeProvider
+    AI_PROVIDER = 'none'
+    ANTHROPIC_API_KEY = None
 
 
 config_by_name = {

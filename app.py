@@ -22,6 +22,7 @@ from markupsafe import Markup
 from config.config import config_by_name
 from models import init_db, db
 from models.user import User
+from utils.ai import ai_status, get_ai_settings, init_ai
 from utils.logging_config import get_request_id, setup_logging
 from utils.rate_limit import init_rate_limit_backend
 from utils.sentry_config import bind_sentry_request_context, capture_error, init_sentry
@@ -41,6 +42,9 @@ def create_app(config_name: str | None = None) -> Flask:
     )
 
     setup_logging(app)
+    init_ai(
+        app, allow_fake=_admin_seed_allows_default_password(config_name)
+    )
     init_sentry(app)
     init_rate_limit_backend(app)
     RequestID(app)
@@ -214,10 +218,13 @@ def create_app(config_name: str | None = None) -> Flask:
         from utils.mail import mail_config_status
         email_status = mail_config_status(smtp_probe=False)
         overall = 'healthy' if email_status.get('configured') else 'degraded'
+        # La IA es opcional: informa de su estado sin alterar `status`.
+        ai_settings = get_ai_settings()
         return jsonify({
             'status': overall,
             'database': db_status,
             'email': email_status,
+            'ai': ai_status(ai_settings) if ai_settings else {'configured': False},
             'version': app.config['APP_VERSION'],
             'timestamp': datetime.now().isoformat(),
         }), 200

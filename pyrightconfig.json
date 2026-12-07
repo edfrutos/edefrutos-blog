@@ -19,6 +19,7 @@
   "strict": [
     "models",
     "config",
+    "utils/ai",
     "utils/image_helpers.py",
     "utils/logging_config.py",
     "utils/sentry_config.py",

@@ -81,3 +81,45 @@ def test_health_overall_degraded_without_smtp():
 
     payload = json.loads(response.data)
     assert payload['status'] == 'degraded'
+
+
+# ── Estado de la IA (AI-03) ─────────────────────────────────────────────────
+
+AI_SECRET = 'sk-ant-health-secret-que-no-debe-salir'
+
+
+def test_health_reports_ai_disabled_in_testing(health_app_valid):
+    payload = json.loads(health_app_valid.test_client().get('/health').data)
+    assert payload['ai'] == {
+        'configured': False,
+        'provider': 'none',
+        'model': 'claude-opus-5-5',
+        'reason': 'disabled',
+    }
+    # La IA es opcional: no degrada el estado global
+    assert payload['status'] == 'healthy'
+
+
+def test_health_never_exposes_ai_key(health_app_valid):
+    from utils.ai import init_ai
+
+    health_app_valid.config.update({
+        'AI_PROVIDER': 'anthropic',
+        'ANTHROPIC_API_KEY': AI_SECRET,
+    })
+    init_ai(health_app_valid, allow_fake=False)
+    response = health_app_valid.test_client().get('/health')
+    assert AI_SECRET not in response.get_data(as_text=True)
+    payload = json.loads(response.data)
+    assert payload['ai']['provider'] == 'anthropic'
+    assert payload['status'] == 'healthy'
+
+
+def test_health_ai_configured_with_fake(health_app_valid):
+    from utils.ai import init_ai
+
+    health_app_valid.config['AI_PROVIDER'] = 'fake'
+    init_ai(health_app_valid, allow_fake=True)
+    payload = json.loads(health_app_valid.test_client().get('/health').data)
+    assert payload['ai']['configured'] is True
+    assert 'reason' not in payload['ai']

@@ -2,20 +2,20 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: Contenido asistido por IA y envío a sitios externos
-status: planning
+status: executing
 last_updated: "2026-12-07T00:00:00Z"
-last_activity: 2026-12-07 — fase 43 planificada (2 planes)
+last_activity: 2026-12-07 — 43-01 completado (contrato, config, FakeProvider, /health)
 progress:
   total_phases: 0
   completed_phases: 0
   total_plans: 2
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
 # Project State
 
-**Last updated:** 2026-12-07 — fase 43 planificada
+**Last updated:** 2026-12-07 — 43-01 completado
 
 ## Project Reference
 
@@ -28,7 +28,7 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 ## Current Position
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — definido 2026-12-06
-Next: Phase 43 — Capa de proveedor IA: ejecutar 43-01 (contrato, config, FakeProvider, /health) y luego 43-02 (AnthropicProvider)
+Next: Phase 43 — ejecutar 43-02 (AnthropicProvider, registro, humo opt-in)
 
 ```
 Progress: v2.2 [0/5 phases]
