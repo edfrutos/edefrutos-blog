@@ -100,3 +100,19 @@ def test_ai_assistance_migration_up_and_down(tmp_path):
         assert "ai_assistance" not in _post_columns(db_file)
         upgrade()
         assert "ai_assistance" in _post_columns(db_file)
+
+
+def test_upgrade_keeps_werkzeug_info_logs(tmp_path):
+    """La config de logs de Alembic no silencia 'Running on ...' de flask run."""
+    import logging
+
+    app = Flask(__name__)
+    app.config.from_object(DevelopmentConfig)
+    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{(tmp_path / 'log.db').as_posix()}"
+    init_db(app)
+    with app.app_context():
+        upgrade()
+
+    werkzeug_logger = logging.getLogger("werkzeug")
+    assert werkzeug_logger.isEnabledFor(logging.INFO)
+    assert not werkzeug_logger.disabled
