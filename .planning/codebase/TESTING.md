@@ -34,12 +34,12 @@ anularlo con `-o addopts="-ra"`.
 |---|---|---|---|
 | Unitarios | `tests/unit/` (`models/`, `utils/`, `views/`, `templates/`, raíz) | 176 | Sí |
 | Integración HTTP | `tests/integration/` | 30 | Sí |
-| E2E navegador | `tests/e2e/` | 4 | No (`e2e`) |
+| E2E navegador | `tests/e2e/` | 6 | No (`e2e`) |
 | PostgreSQL | `tests/integration/test_postgresql.py` | 3 | No (`postgresql`, y skip sin `TEST_DATABASE_URL`) |
 | Benchmarks | `tests/benchmarks/` | 4 | No (`benchmark`) |
 | IA real (humo) | `tests/integration/test_ai_anthropic_live.py` | 2 | No (`anthropic_live`, y skip sin `ANTHROPIC_API_KEY`) |
 
-Ejecución por defecto: **206 passed, 11 deselected**.
+Ejecución por defecto: **328 passed, 15 deselected** (2026-12-07).
 
 ## Organización y fixtures
 
@@ -79,6 +79,9 @@ Cada nivel tiene su `conftest.py`; los de nivel inferior sobrescriben fixtures d
   `AnthropicProvider` se prueba con `httpx2.MockTransport` (SSE y JSON grabados) pasando
   `http_client=anthropic.DefaultHttpxClient(transport=...)`; ver `test_ai_anthropic_provider.py`.
   El registro `ai.call` se comprueba con `structlog.testing.capture_logs()`.
+  Las rutas SSE (`/admin/post/ai/stream`) se prueban leyendo el cuerpo y separando eventos por
+  línea en blanco; la desconexión del navegador se simula con `buffered=False` y
+  `response.close()` tras el primer fragmento. El E2E usa el fixture `fake_ai` de `tests/e2e/conftest.py`.
 - **Imágenes:** generadas en memoria con Pillow y subidas como `multipart/form-data`;
   `clean_avatar_uploads` deja `static/uploads/avatars/` como estaba.
 

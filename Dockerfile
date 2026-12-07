@@ -45,7 +45,9 @@ HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')" || exit 1
 
 # Comando para producción con Gunicorn
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--timeout", "120", "app:app"]
+# gthread: los borradores con IA se envían en streaming (SSE) durante minutos; con hilos
+# no bloquean el worker y --timeout no los corta (vigila el proceso, no la petición).
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--worker-class", "gthread", "--threads", "4", "--timeout", "120", "app:app"]
 
 # Para desarrollo, descomenta la siguiente línea y comenta la anterior:
 # CMD ["python", "app.py"]

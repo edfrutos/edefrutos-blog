@@ -14,6 +14,8 @@ from app import create_app
 import utils.rate_limit as rl
 from models import db
 from models.user import User
+from utils.ai import init_ai
+from utils.ai.fake import FakeProvider
 
 pytestmark = pytest.mark.e2e
 
@@ -23,10 +25,20 @@ ADMIN_PASSWORD = 'admin123'  # _seed_admin() en app.py
 
 @pytest.fixture(scope='session')
 def e2e_app():
-    """App Flask testing con CSRF activo (SQLite en memoria)."""
+    """App Flask testing con CSRF activo (SQLite en memoria) e IA simulada (FakeProvider)."""
     application = create_app('testing')
     application.config['WTF_CSRF_ENABLED'] = True
+    application.config['AI_PROVIDER'] = 'fake'
+    init_ai(application, allow_fake=True)
     yield application
+
+
+@pytest.fixture
+def fake_ai(e2e_app) -> FakeProvider:
+    """Proveedor de IA simulado del servidor E2E (cada test encola sus respuestas)."""
+    provider = e2e_app.extensions['ai_provider']
+    assert isinstance(provider, FakeProvider)
+    return provider
 
 
 @pytest.fixture(scope='session')

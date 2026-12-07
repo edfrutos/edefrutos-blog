@@ -7,6 +7,7 @@
 #   FLASK_ENV  por defecto development: la imagen trae production, cuyas cookies
 #              de sesión solo viajan por HTTPS y en http://localhost no podrías iniciar sesión.
 #   SECRET_KEY clave de sesión; si no la defines se usa la de desarrollo.
+#   ANTHROPIC_API_KEY, AI_PROVIDER, AI_MODEL, AI_EFFORT  activan la IA en el contenedor.
 #
 # Los datos (SQLite en /app/instance) se guardan en el volumen edefrutos-blog-data,
 # así que sobreviven a cada reinicio del contenedor.
@@ -39,6 +40,12 @@ run_args=(-d -p "$PORT:5000" --name "$CONTAINER"
 if [ -n "${SECRET_KEY:-}" ]; then
     run_args+=(-e SECRET_KEY="$SECRET_KEY")
 fi
+# IA opcional: se pasa por nombre (-e VAR) para que la clave no aparezca en la línea de órdenes
+for var in ANTHROPIC_API_KEY AI_PROVIDER AI_MODEL AI_EFFORT; do
+    if [ -n "${!var:-}" ]; then
+        run_args+=(-e "$var")
+    fi
+done
 docker run "${run_args[@]}" "$IMAGE" >/dev/null
 
 echo "⏳ Esperando a que responda /health..."

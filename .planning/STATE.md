@@ -4,12 +4,12 @@ milestone: v2.2
 milestone_name: Contenido asistido por IA y envío a sitios externos
 status: in_progress
 last_updated: "2026-12-07T00:00:00Z"
-last_activity: 2026-12-07 — 44-01 completado (backend de borradores con IA)
+last_activity: 2026-12-07 — fase 44 completada (borradores con IA)
 progress:
   total_phases: 0
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -28,7 +28,7 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 ## Current Position
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — definido 2026-12-06
-Next: Phase 44 — ejecutar 44-02 (interfaz, panel, gthread, E2E)
+Next: Phase 45 — Asistente en el editor (o Phase 46 — Destinos externos, independiente de la IA)
 
 ```
 Progress: v2.2 [1/5 phases]

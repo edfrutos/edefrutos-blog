@@ -26,6 +26,11 @@
         {% else %}
         <span class="badge badge-warning">Borrador</span>
         {% endif %}
+        {% if post.ai_assistance == 'generated' %}
+        <span class="badge badge-ai" title="Borrador generado por IA">IA</span>
+        {% elif post.ai_assistance == 'assisted' %}
+        <span class="badge badge-ai" title="Escrita con ayuda de la IA">IA asistida</span>
+        {% endif %}
     </td>
     <td>{{ post.view_count }}</td>
     <td class="admin-table__date">
@@ -58,6 +63,13 @@
 
 {% call page_header('Panel de administración', subtitle) %}
 <a href="{{ url_for('admin.post_new') }}" class="btn btn-primary btn-sm">Nuevo post</a>
+{% if ai_disabled_message %}
+<span class="btn btn-outline btn-sm" aria-disabled="true" title="{{ ai_disabled_message }}">
+    Nueva entrada con IA<span class="visually-hidden"> (no disponible: {{ ai_disabled_message }})</span>
+</span>
+{% else %}
+<a href="{{ url_for('admin.post_ai') }}" class="btn btn-outline btn-sm">Nueva entrada con IA</a>
+{% endif %}
 {% endcall %}
 
 <div class="admin-stats">

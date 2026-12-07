@@ -1730,6 +1730,48 @@ code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-si
     align-items: center;
 }
 
+/* Admin AI draft */
+/* .flash y .btn declaran display: el atributo hidden debe ganar siempre */
+[hidden] {
+    display: none !important;
+}
+
+.ai-draft__output {
+    margin-top: var(--space-lg);
+}
+
+.ai-draft__status {
+    color: var(--text-muted);
+    min-height: 1.5em;
+    margin-bottom: var(--space-sm);
+}
+
+.ai-draft__preview {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: var(--space-md);
+    background: var(--light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.ai-draft__preview:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.badge-ai {
+    background: var(--info-bg);
+    color: var(--info-text);
+    border: 1px solid var(--info-border);
+}
+
 /* Public */
 
 .visually-hidden {

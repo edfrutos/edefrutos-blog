@@ -97,7 +97,8 @@ def dashboard() -> ResponseReturnValue:
     return render_template('admin/dashboard.html',
                            posts=posts,
                            published=published,
-                           pending_users=pending_users)
+                           pending_users=pending_users,
+                           ai_disabled_message=_ai_disabled_message())
 
 
 @admin_bp.route('/post/new', methods=['GET', 'POST'])

@@ -59,8 +59,19 @@
         <div class="export-form-actions">
             <button type="submit" class="btn btn-primary" id="aiDraftSubmit"
                     {{ 'disabled' if ai_disabled_message }}>Generar borrador</button>
+            <button type="button" class="btn btn-outline" id="aiDraftCancel" hidden>Cancelar</button>
         </div>
     </div>
 </form>
+
+<section class="ai-draft__output" aria-labelledby="aiDraftOutputTitle">
+    <h2 id="aiDraftOutputTitle" class="visually-hidden">Resultado</h2>
+    <p id="aiDraftStatus" class="ai-draft__status" role="status"></p>
+    <div id="aiDraftAlert" class="flash error" role="alert" hidden></div>
+    <pre id="aiDraftPreview" class="ai-draft__preview" aria-label="Vista previa del borrador"
+         aria-busy="false" tabindex="0" hidden></pre>
+</section>
+
+<script src="{{ url_for('static', filename='js/admin-ai-draft.js', v=config.ASSET_VERSION) }}" defer></script>
 
 {% endblock %}

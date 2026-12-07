@@ -232,7 +232,8 @@ SITE_URL=https://blog.efjdefrutos.com
 **IA:** la clave vive solo en este `.env` (permisos `600`), nunca en el repositorio ni en
 los logs. Variables opcionales: `AI_TIMEOUT` (segundos por intento, 120), `AI_MAX_RETRIES` (2),
 `AI_FALLBACKS` (`true`: si el modelo rechaza, el servidor reintenta en otro modelo),
-`AI_MAX_TOKENS_TEXT` (64000) y `AI_MAX_TOKENS_STRUCTURED` (16000). Un valor no válido
+`AI_MAX_TOKENS_TEXT` (64000), `AI_MAX_TOKENS_STRUCTURED` (16000) y
+`AI_RATE_LIMIT_PER_HOUR` (20 peticiones de IA por administrador y hora). Un valor no válido
 desactiva la IA con un aviso en el log; nunca impide arrancar. Para comprobarlo:
 `curl -s https://blog.efjdefrutos.com/health | python3 -m json.tool` muestra
 `ai.configured` y, si está desactivada, `ai.reason` (`missing_key`, `disabled`,
@@ -328,7 +329,8 @@ WorkingDirectory=/var/www/vhosts/blog.efjdefrutos.com/flask-blog
 EnvironmentFile=/var/www/vhosts/blog.efjdefrutos.com/flask-blog/.env
 ExecStart=/var/www/vhosts/blog.efjdefrutos.com/flask-blog/.venv/bin/gunicorn \
     --workers 2 \
-    --worker-class sync \
+    --worker-class gthread \
+    --threads 4 \
     --bind 127.0.0.1:5000 \
     --timeout 120 \
     --access-logfile /var/log/flask-blog/access.log \
@@ -407,7 +409,7 @@ location / {
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_connect_timeout 60s;
     proxy_send_timeout 120s;
-    proxy_read_timeout 120s;
+    proxy_read_timeout 300s;
     proxy_buffering on;
     proxy_buffer_size 8k;
     proxy_buffers 8 8k;
@@ -416,6 +418,13 @@ location / {
 ```
 
 3. Pulsa **Aceptar** — Plesk recargará Nginx automáticamente.
+
+**Borradores con IA (streaming):** la generación llega al navegador como Server-Sent Events.
+No hace falta desactivar `proxy_buffering`: Flask envía `X-Accel-Buffering: no` en esa
+respuesta y Nginx la reenvía sin almacenarla. `proxy_read_timeout` cuenta el silencio
+entre dos envíos, y el modelo puede pensar un rato antes de escribir la primera palabra;
+por eso se sube a 300 s. Gunicorn usa `--worker-class gthread --threads 4` (§8): con
+`sync`, cada generación bloquearía un worker entero y `--timeout` la cortaría.
 
 ### Verificar que Nginx redirige correctamente
 

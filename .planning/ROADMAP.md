@@ -27,7 +27,7 @@ Requisitos: [REQUIREMENTS.md](REQUIREMENTS.md)
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
 | 43 | Capa de proveedor IA | Interfaz `AIProvider`, `AnthropicProvider`, config y `FakeProvider` para tests | AI-01..05 | Complete (2/2 plans) |
-| 44 | Borradores con IA | Nueva entrada generada en streaming y guardada sin publicar | GEN-01, GEN-04, GEN-05 | Planned (2 plans) |
+| 44 | Borradores con IA | Nueva entrada generada en streaming y guardada sin publicar | GEN-01, GEN-04, GEN-05 | Complete (2/2) |
 | 45 | Asistente en el editor | Reescribir/resumir/corregir y proponer título, meta y etiquetas | GEN-02, GEN-03 | Not started |
 | 46 | Destinos externos | CRUD de sitios WordPress con credenciales cifradas y prueba de conexión | DEST-01..04 | Not started |
 | 47 | Envío revisado | Enviar una entrada revisada a un destino, con registro y reenvío | SEND-01..04 | Not started |
