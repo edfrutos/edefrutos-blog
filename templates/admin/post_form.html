@@ -16,6 +16,10 @@
 <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">Volver</a>
 {% endcall %}
 
+{% if post and post.ai_assistance == 'generated' and not post.is_published %}
+<div class="flash info" role="status">Borrador generado por IA: revísalo antes de publicar.</div>
+{% endif %}
+
 <form method="POST" id="postForm" class="post-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 

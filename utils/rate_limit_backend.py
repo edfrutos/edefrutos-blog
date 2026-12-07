@@ -1,6 +1,7 @@
 """Backends intercambiables para rate limiting por IP."""
 from __future__ import annotations
 
+import threading
 import uuid
 from abc import ABC, abstractmethod
 from collections import defaultdict, deque
@@ -20,22 +21,29 @@ class RateLimitBackend(ABC):
 
 
 class MemoryRateLimitBackend(RateLimitBackend):
-    """Ventana deslizante in-memory (un proceso)."""
+    """Ventana deslizante in-memory (un proceso).
+
+    Con un lock: Gunicorn gthread atiende varias peticiones a la vez en el mismo
+    proceso y comprobar + registrar debe ser atómico.
+    """
 
     def __init__(self) -> None:
         self._storage: dict[str, deque[float]] = defaultdict(deque)
+        self._lock = threading.Lock()
 
     def check_and_record(self, key: str, max_calls: int, period: int, now: float) -> bool:
-        calls = self._storage[key]
-        while calls and calls[0] <= now - period:
-            calls.popleft()
-        if len(calls) >= max_calls:
-            return False
-        calls.append(now)
-        return True
+        with self._lock:
+            calls = self._storage[key]
+            while calls and calls[0] <= now - period:
+                calls.popleft()
+            if len(calls) >= max_calls:
+                return False
+            calls.append(now)
+            return True
 
     def clear(self) -> None:
-        self._storage.clear()
+        with self._lock:
+            self._storage.clear()
 
 
 class RedisRateLimitBackend(RateLimitBackend):

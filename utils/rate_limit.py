@@ -52,8 +52,24 @@ def get_rate_limit_backend_name() -> str:
     return _backend_name
 
 
-def rate_limited(max_calls: int = 3, period: int = 3600) -> Callable[[F], F]:
-    """Limita peticiones por IP; exceder el máximo devuelve HTTP 429."""
+def _client_ip() -> str:
+    return request.remote_addr or 'unknown'
+
+
+def rate_limited(
+    max_calls: int | Callable[[], int] = 3,
+    period: int = 3600,
+    *,
+    scope: str | None = None,
+    key_func: Callable[[], str] | None = None,
+) -> Callable[[F], F]:
+    """Limita peticiones POST; exceder el máximo devuelve HTTP 429.
+
+    Sin ``scope`` la clave es la IP (comportamiento histórico de /contacto).
+    Con ``scope`` la clave es ``'<scope>:<key_func()>'`` (por defecto la IP), de modo
+    que cada límite lleva su propio contador. ``max_calls`` puede ser una función,
+    evaluada en cada petición (p. ej. para leer ``app.config``).
+    """
 
     def decorator(func: F) -> F:
         @wraps(func)
@@ -61,9 +77,12 @@ def rate_limited(max_calls: int = 3, period: int = 3600) -> Callable[[F], F]:
             if request.method != 'POST':
                 return func(*args, **kwargs)
 
-            client_ip = request.remote_addr or 'unknown'
+            key = (key_func or _client_ip)()
+            if scope is not None:
+                key = f'{scope}:{key}'
+            limit = max_calls() if callable(max_calls) else max_calls
             now = time.time()
-            if not _backend.check_and_record(client_ip, max_calls, period, now):
+            if not _backend.check_and_record(key, limit, period, now):
                 abort(429)
 
             return func(*args, **kwargs)

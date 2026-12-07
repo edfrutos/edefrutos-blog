@@ -74,3 +74,29 @@ def test_init_database_uses_upgrade_when_not_testing(tmp_path, monkeypatch):
         _init_database(app)
 
     assert calls == ["upgrade"]
+
+
+def _post_columns(db_file) -> set[str]:
+    conn = sqlite3.connect(db_file)
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(posts)").fetchall()}
+    conn.close()
+    return columns
+
+
+def test_ai_assistance_migration_up_and_down(tmp_path):
+    """g44aiassist01 añade posts.ai_assistance y su downgrade la elimina (GEN-04)."""
+    from flask_migrate import downgrade
+
+    db_file = tmp_path / "ai_assistance.db"
+    app = Flask(__name__)
+    app.config.from_object(DevelopmentConfig)
+    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_file.as_posix()}"
+    init_db(app)
+
+    with app.app_context():
+        upgrade()
+        assert "ai_assistance" in _post_columns(db_file)
+        downgrade(revision="f20baseline001")
+        assert "ai_assistance" not in _post_columns(db_file)
+        upgrade()
+        assert "ai_assistance" in _post_columns(db_file)

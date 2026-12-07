@@ -10,6 +10,11 @@ from sqlalchemy import String, Text, ForeignKey
 from utils.markdown_helpers import extract_first_markdown_image_url, resolve_public_media_url
 from . import db
 
+# Valores de Post.ai_assistance (None = escrita sin IA)
+AI_GENERATED = 'generated'  # borrador creado por la IA (fase 44)
+AI_ASSISTED = 'assisted'  # escrita por una persona con ayuda de la IA (fase 45)
+
+
 class Post(db.Model):
     """Modelo de Post/Artículo"""
     __tablename__ = 'posts'
@@ -30,6 +35,7 @@ class Post(db.Model):
     # Metadatos
     tags: Mapped[Optional[str]] = mapped_column(String(200), default=None)  # Separados por comas
     view_count: Mapped[int] = mapped_column(default=0, nullable=False)
+    ai_assistance: Mapped[Optional[str]] = mapped_column(String(20), nullable=True, default=None)
     
     # Timestamps
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc), nullable=False)
@@ -51,6 +57,7 @@ class Post(db.Model):
         user_id: int,
         summary: str | None = None,
         tags: str | None = None,
+        ai_assistance: str | None = None,
     ) -> None:
         super().__init__()
         self.title = title
@@ -59,6 +66,7 @@ class Post(db.Model):
         self.user_id = user_id
         self.summary = summary
         self.tags = tags
+        self.ai_assistance = ai_assistance
 
     def __repr__(self):
         return f'<Post {self.title}>'

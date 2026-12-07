@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from 'macros/ui.html' import page_header %}
+
+{% block title %}Nueva entrada con IA{% endblock %}
+
+{% block content %}
+
+{% call page_header('Nueva entrada con IA', 'La IA escribe un borrador en Markdown; se guarda sin publicar para que lo revises.') %}
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">Volver</a>
+{% endcall %}
+
+{% if ai_disabled_message %}
+<div class="flash warning" role="status">{{ ai_disabled_message }}</div>
+{% endif %}
+
+<form method="POST" action="{{ url_for('admin.post_ai') }}"
+      data-stream-url="{{ url_for('admin.post_ai_stream') }}"
+      id="aiDraftForm" class="post-form ai-draft">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="post-form__section card">
+        <div class="form-group">
+            <label for="topic">Tema *</label>
+            <input type="text" id="topic" name="topic" value="{{ form.get('topic', '') }}"
+                   maxlength="300" required aria-describedby="topic-hint">
+            <p class="form-hint" id="topic-hint">De qué trata la entrada, en una frase.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="tone">Tono</label>
+            <select id="tone" name="tone">
+                {% for value, label in tones.items() %}
+                <option value="{{ value }}" {{ 'selected' if form.get('tone', 'neutro') == value }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="length">Extensión</label>
+            <select id="length" name="length">
+                {% for value, label in lengths.items() %}
+                <option value="{{ value }}" {{ 'selected' if form.get('length', 'media') == value }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="audience">Público <span class="text-muted">(opcional)</span></label>
+            <input type="text" id="audience" name="audience" value="{{ form.get('audience', '') }}"
+                   maxlength="200" aria-describedby="audience-hint">
+            <p class="form-hint" id="audience-hint">Por ejemplo: «desarrolladores que empiezan con Docker».</p>
+        </div>
+
+        <div class="form-group">
+            <label for="instructions">Instrucciones adicionales <span class="text-muted">(opcional)</span></label>
+            <textarea id="instructions" name="instructions" rows="4" maxlength="2000">{{ form.get('instructions', '') }}</textarea>
+        </div>
+
+        <div class="export-form-actions">
+            <button type="submit" class="btn btn-primary" id="aiDraftSubmit"
+                    {{ 'disabled' if ai_disabled_message }}>Generar borrador</button>
+        </div>
+    </div>
+</form>
+
+{% endblock %}

@@ -82,6 +82,8 @@ class Config:
     AI_FALLBACKS = os.environ.get('AI_FALLBACKS', 'true')
     AI_MAX_TOKENS_TEXT = os.environ.get('AI_MAX_TOKENS_TEXT')  # 64000
     AI_MAX_TOKENS_STRUCTURED = os.environ.get('AI_MAX_TOKENS_STRUCTURED')  # 16000
+    # Peticiones de IA por administrador y hora (borradores y asistente)
+    AI_RATE_LIMIT_PER_HOUR = os.environ.get('AI_RATE_LIMIT_PER_HOUR')  # 20
 
 
 class DevelopmentConfig(Config):

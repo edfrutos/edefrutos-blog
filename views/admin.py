@@ -1,16 +1,25 @@
 import os
 import uuid
+from collections.abc import Iterator
 from datetime import datetime, timezone
 from functools import wraps
 from typing import TypeVar, Callable, Any, cast
 
 import structlog
-from flask import Blueprint, render_template, redirect, url_for, request, flash, abort, jsonify, current_app
+from flask import (
+    Blueprint, Response, render_template, redirect, url_for, request, flash, abort, jsonify,
+    current_app, stream_with_context,
+)
 from flask_login import login_required, current_user
 from flask.typing import ResponseReturnValue
 from models import db
-from models.post import Post
+from models.post import AI_GENERATED, Post
 from models.user import User
+from utils.ai import AIDisabledError, AIError, NullProvider, get_ai_provider
+from utils.ai.drafts import (
+    LENGTHS, TONES, DraftOptions, build_draft_request, parse_draft_form, split_draft, sse_event,
+)
+from utils.rate_limit import rate_limited
 from utils.image_helpers import optimize_image_variants_for_upload
 from utils.og_image import sync_post_og_image, write_og_companion_from_jpeg_bytes
 
@@ -53,6 +62,28 @@ def admin_required(func: F) -> F:
             abort(403)
         return func(*args, **kwargs)
     return cast(F, wrapper)
+
+
+def _ai_disabled_message() -> str | None:
+    """Motivo legible si la IA está desactivada; None si está disponible."""
+    provider = get_ai_provider()
+    if isinstance(provider, NullProvider):
+        return AIDisabledError(provider.reason).user_message
+    return None
+
+
+def _ai_rate_limit() -> int:
+    """Peticiones de IA por administrador y hora (AI_RATE_LIMIT_PER_HOUR, 20 por defecto)."""
+    raw = _app_cfg().get('AI_RATE_LIMIT_PER_HOUR')
+    try:
+        value = int(str(raw)) if raw is not None else 20
+    except ValueError:
+        return 20
+    return value if value > 0 else 20
+
+
+def _ai_user_key() -> str:
+    return str(_current_admin().id)
 
 
 # ── Dashboard de posts ───────────────────────────────────────────────────────
@@ -105,6 +136,112 @@ def post_new() -> ResponseReturnValue:
         return redirect(url_for('admin.dashboard'))
 
     return render_template('admin/post_form.html', post=None)
+
+
+# ── Nueva entrada con IA (GEN-01) ────────────────────────────────────────────
+
+DraftEvent = tuple[str, dict[str, object]]
+
+
+def _draft_events(options: DraftOptions, user_id: int) -> Iterator[DraftEvent]:
+    """Genera el borrador y lo guarda solo si la IA terminó sin error.
+
+    Emite ('chunk', {text}), y al final ('done', {post_id, edit_url}) o
+    ('error', {message}). Si el consumidor abandona (GeneratorExit), no se guarda nada.
+    """
+    parts: list[str] = []
+    try:
+        for chunk in get_ai_provider().stream_text(build_draft_request(options)):
+            parts.append(chunk)
+            yield 'chunk', {'text': chunk}
+        title, content = split_draft(''.join(parts), options.topic)
+        post = Post(
+            title=title,
+            content=content,
+            slug=Post.create_slug(title),
+            user_id=user_id,
+            ai_assistance=AI_GENERATED,
+        )
+        db.session.add(post)
+        db.session.commit()
+    except AIError as exc:
+        yield 'error', {'message': exc.user_message}
+        return
+    except Exception:
+        db.session.rollback()
+        logger.exception('ai_draft_failed')
+        yield 'error', {'message': 'No se ha podido crear el borrador. Inténtalo de nuevo.'}
+        return
+
+    try:
+        sync_post_og_image(post)
+    except Exception as e:
+        logger.warning('og_sync_failed', error=str(e), post_id=post.id)
+    logger.info('ai_draft_saved', post_id=post.id)
+    yield 'done', {'post_id': post.id, 'edit_url': url_for('admin.post_edit', post_id=post.id)}
+
+
+def _render_post_ai(form: dict[str, str] | None = None, status: int = 200) -> ResponseReturnValue:
+    return render_template(
+        'admin/post_ai.html',
+        form=form or {},
+        tones=TONES,
+        lengths=LENGTHS,
+        ai_disabled_message=_ai_disabled_message(),
+    ), status
+
+
+@admin_bp.route('/post/ai', methods=['GET', 'POST'])
+@admin_required
+@rate_limited(_ai_rate_limit, scope='ai', key_func=_ai_user_key)
+def post_ai() -> ResponseReturnValue:
+    """Formulario y envío sin JavaScript: genera entero, guarda y redirige."""
+    if request.method == 'GET':
+        return _render_post_ai()
+
+    form = {key: request.form.get(key, '') for key in ('topic', 'tone', 'length', 'audience', 'instructions')}
+    disabled = _ai_disabled_message()
+    if disabled:
+        flash(disabled, 'error')
+        return _render_post_ai(form, 503)
+    options = parse_draft_form(request.form)
+    if isinstance(options, list):
+        for error in options:
+            flash(error, 'error')
+        return _render_post_ai(form, 400)
+
+    for name, data in _draft_events(options, _current_admin().id):
+        if name == 'done':
+            return redirect(str(data['edit_url']))
+        if name == 'error':
+            flash(str(data['message']), 'error')
+            return _render_post_ai(form)
+    return _render_post_ai(form)
+
+
+@admin_bp.route('/post/ai/stream', methods=['POST'])
+@admin_required
+@rate_limited(_ai_rate_limit, scope='ai', key_func=_ai_user_key)
+def post_ai_stream() -> ResponseReturnValue:
+    """Genera el borrador en streaming (Server-Sent Events)."""
+    disabled = _ai_disabled_message()
+    if disabled:
+        return jsonify({'error': disabled}), 503
+    options = parse_draft_form(request.form)
+    if isinstance(options, list):
+        return jsonify({'errors': options}), 400
+
+    user_id = _current_admin().id
+
+    def events() -> Iterator[str]:
+        for name, data in _draft_events(options, user_id):
+            yield sse_event(name, data)
+
+    return Response(
+        stream_with_context(events()),
+        mimetype='text/event-stream',
+        headers={'X-Accel-Buffering': 'no', 'Cache-Control': 'no-cache'},
+    )
 
 
 @admin_bp.route('/post/<int:post_id>/edit', methods=['GET', 'POST'])
