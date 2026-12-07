@@ -12,8 +12,10 @@ Uso desde una vista::
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import cast
 
+import structlog
 from flask import Flask, current_app
 
 from utils.ai.base import (
@@ -84,24 +86,32 @@ class NullProvider:
         raise AIDisabledError(self.reason)
 
 
-def _build_provider(settings: AISettings) -> AIProvider:
+def _build_provider(settings: AISettings) -> tuple[AIProvider, AISettings]:
     if settings.disabled_reason is not None:
-        return NullProvider(settings.disabled_reason, settings.model)
+        return NullProvider(settings.disabled_reason, settings.model), settings
     if settings.provider == 'fake':
         from utils.ai.fake import FakeProvider
 
-        return FakeProvider(model=settings.model, effort=settings.effort)
-    # Import perezoso: el SDK solo se carga si la IA está activa.
-    from utils.ai.anthropic_provider import AnthropicProvider
-
-    return AnthropicProvider(settings)
+        return FakeProvider(model=settings.model, effort=settings.effort), settings
+    # Import perezoso: el SDK solo se carga si la IA está activa. Si falta el
+    # paquete (dependencia sin instalar), la IA se desactiva: el blog arranca igual.
+    try:
+        from utils.ai.anthropic_provider import AnthropicProvider
+    except ImportError:
+        log: structlog.stdlib.BoundLogger = structlog.get_logger('ai')
+        log.warning('ai.disabled', reason='sdk_missing')
+        disabled = replace(settings, disabled_reason='sdk_missing')
+        return NullProvider('sdk_missing', settings.model), disabled
+    return AnthropicProvider(settings), settings
 
 
 def init_ai(app: Flask, *, allow_fake: bool) -> AISettings:
     """Lee AI_* de app.config y registra el proveedor. Idempotente (reconfigurable en tests)."""
-    settings = load_ai_settings(app.config, allow_fake=allow_fake)
+    provider, settings = _build_provider(
+        load_ai_settings(app.config, allow_fake=allow_fake)
+    )
     app.extensions[_SETTINGS_KEY] = settings
-    app.extensions[_PROVIDER_KEY] = _build_provider(settings)
+    app.extensions[_PROVIDER_KEY] = provider
     return settings
 
 

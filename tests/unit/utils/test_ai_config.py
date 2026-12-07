@@ -145,3 +145,21 @@ def test_create_app_testing_has_ai_disabled() -> None:
         settings = get_ai_settings()
         assert settings is not None
         assert settings.disabled_reason == 'disabled'
+
+
+def test_missing_sdk_disables_ai_instead_of_crashing(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+
+    # Simula el paquete anthropic sin instalar (None en sys.modules → ImportError)
+    monkeypatch.setitem(sys.modules, 'anthropic', None)
+    monkeypatch.delitem(sys.modules, 'utils.ai.anthropic_provider', raising=False)
+    app = _app(AI_PROVIDER='anthropic', ANTHROPIC_API_KEY=SECRET)
+    settings = init_ai(app, allow_fake=False)
+    assert settings.disabled_reason == 'sdk_missing'
+    assert ai_status(settings)['configured'] is False
+    with app.app_context():
+        provider = get_ai_provider()
+        assert isinstance(provider, NullProvider)
+        with pytest.raises(AIDisabledError) as excinfo:
+            provider.stream_text(TextRequest('s', 'p', 'op'))
+        assert 'pip install' in excinfo.value.user_message

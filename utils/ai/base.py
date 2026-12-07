@@ -148,6 +148,10 @@ class AIDisabledError(AIError):
         'fake_not_allowed': 'El proveedor de pruebas no está permitido en este entorno.',
         'invalid_effort': 'La IA está desactivada: AI_EFFORT tiene un valor no válido.',
         'unknown_provider': 'La IA está desactivada: AI_PROVIDER tiene un valor no válido.',
+        'sdk_missing': (
+            'La IA está desactivada: falta el paquete anthropic '
+            '(pip install -r requirements.txt).'
+        ),
     }
 
     def __init__(self, reason: str) -> None:
