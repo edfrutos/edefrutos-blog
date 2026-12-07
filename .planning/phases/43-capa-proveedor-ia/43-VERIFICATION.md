@@ -29,7 +29,7 @@ verified: 2026-12-07
 - Imagen `python:3.11-alpine` (aarch64) construida con el `Dockerfile` del repo: `anthropic` 2.17.0 y `pydantic` 2.14.4 se instalan; con clave ficticia `init_ai` registra `AnthropicProvider` y `/health` → `{'configured': True, 'provider': 'anthropic', 'model': 'claude-opus-5-5'}`.
 - Los 73 tests de IA y `/health` pasan con Python 3.11.18 dentro de la imagen.
 
-## Pendiente fuera de esta fase
+## Humo contra la API real
 
-- Humo real (`pytest -m anthropic_live`) a ejecutar manualmente con una clave cuando se quiera confirmar contra la API (gasta tokens).
-- El `.venv` del repo (macOS) necesita `pip install -r requirements.txt`.
+- 2026-12-07, en el Mac del usuario: `pytest -m anthropic_live tests/integration/test_ai_anthropic_live.py` → **2 passed in 2.93s** (stream de texto y salida estructurada con `claude-opus-5-5`).
+- Antes, la instalación reveló que con clave y sin el paquete `anthropic` la app no arrancaba; corregido en `d206b16` (`reason='sdk_missing'`).

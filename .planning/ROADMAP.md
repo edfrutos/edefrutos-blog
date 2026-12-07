@@ -27,7 +27,7 @@ Requisitos: [REQUIREMENTS.md](REQUIREMENTS.md)
 | # | Phase | Goal | Requirements | Status |
 |---|-------|------|--------------|--------|
 | 43 | Capa de proveedor IA | Interfaz `AIProvider`, `AnthropicProvider`, config y `FakeProvider` para tests | AI-01..05 | Complete (2/2 plans) |
-| 44 | Borradores con IA | Nueva entrada generada en streaming y guardada sin publicar | GEN-01, GEN-04, GEN-05 | Not started |
+| 44 | Borradores con IA | Nueva entrada generada en streaming y guardada sin publicar | GEN-01, GEN-04, GEN-05 | Planned (2 plans) |
 | 45 | Asistente en el editor | Reescribir/resumir/corregir y proponer título, meta y etiquetas | GEN-02, GEN-03 | Not started |
 | 46 | Destinos externos | CRUD de sitios WordPress con credenciales cifradas y prueba de conexión | DEST-01..04 | Not started |
 | 47 | Envío revisado | Enviar una entrada revisada a un destino, con registro y reenvío | SEND-01..04 | Not started |
@@ -59,6 +59,10 @@ Orden: 43 → 44 → 45 y 43 → 46 → 47 (46 no depende de la IA; 45 y 46 pued
 **Goal:** Crear una entrada nueva a partir de un tema e instrucciones, viendo el texto generarse.
 
 **Requirements:** GEN-01, GEN-04, GEN-05
+
+**Plans:** [44-01](phases/44-borradores-ia/44-01-PLAN.md) datos, prompt, rutas SSE/sin JS, límite por usuario · [44-02](phases/44-borradores-ia/44-02-PLAN.md) interfaz, panel, Gunicorn gthread, E2E — [investigación](phases/44-borradores-ia/44-RESEARCH.md)
+
+**Decisión cerrada (2026-12-07):** opción (a), Gunicorn `--worker-class gthread --threads 4` + SSE; medido en 44-RESEARCH §1.
 
 **Decisión a cerrar en la fase — streaming frente a Gunicorn:** producción usa Gunicorn con 2 workers *sync* y `--timeout 120`. Un borrador en streaming ocupa un worker durante toda la generación y puede superar 120 s. Opciones: (a) `--worker-class gthread --threads N` y SSE con `X-Accel-Buffering: no` en Nginx (recomendada: cambio pequeño y sin nuevos servicios); (b) generación en segundo plano con sondeo. Actualizar `Dockerfile`, `DEPLOY.md` y `run_flask.sh` según lo elegido.
 
