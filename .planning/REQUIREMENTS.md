@@ -26,8 +26,8 @@
 ### Generación y asistencia (GEN)
 
 - [x] **GEN-01**: Desde el admin, "Nueva entrada con IA": tema + instrucciones opcionales (tono, extensión, público) → borrador Markdown que se ve generarse en streaming y se guarda como entrada **no publicada**.
-- [ ] **GEN-02**: En el editor EasyMDE, acciones sobre la selección o el texto completo: reescribir, resumir, corregir. El resultado se muestra como propuesta para aceptar o descartar; nunca sustituye el texto sin confirmación.
-- [ ] **GEN-03**: "Proponer metadatos": título, meta description (≤ 160 caracteres, misma regla que `truncate_meta_description`) y etiquetas, como sugerencias editables en el formulario.
+- [x] **GEN-02**: En el editor EasyMDE, acciones sobre la selección o el texto completo: reescribir, resumir, corregir. El resultado se muestra como propuesta para aceptar o descartar; nunca sustituye el texto sin confirmación.
+- [x] **GEN-03**: "Proponer metadatos": título, meta description (≤ 160 caracteres, misma regla que `truncate_meta_description`) y etiquetas, como sugerencias editables en el formulario.
 - [x] **GEN-04**: Las entradas guardan si son "generadas" o "asistidas" por IA (columna nueva + migración Alembic), visible en el listado del admin.
 - [x] **GEN-05**: Solo administradores pueden usar la IA; límite de peticiones por usuario (reutilizando `utils/rate_limit`) y CSRF en todas las acciones.
 
@@ -63,7 +63,7 @@
 |-------------|-------|--------|
 | AI-01, AI-02, AI-03, AI-04, AI-05 | Phase 43 | Complete |
 | GEN-01, GEN-04, GEN-05 | Phase 44 | Complete |
-| GEN-02, GEN-03 | Phase 45 | Pending |
+| GEN-02, GEN-03 | Phase 45 | Complete |
 | DEST-01, DEST-02, DEST-03, DEST-04 | Phase 46 | Pending |
 | SEND-01, SEND-02, SEND-03, SEND-04 | Phase 47 | Pending |
 

@@ -22,6 +22,7 @@
 
 <form method="POST" id="postForm" class="post-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="ai_assisted" id="aiAssisted" value="0">
 
     <div class="post-form__section card">
         <div class="form-group">
@@ -67,6 +68,65 @@
             </details>
         </div>
     </div>
+
+    <section class="post-form__section card ai-assist" id="aiAssist"
+             data-assist-url="{{ url_for('admin.post_ai_assist') }}"
+             data-metadata-url="{{ url_for('admin.post_ai_metadata') }}"
+             aria-labelledby="aiAssistTitle" hidden>
+        <h2 id="aiAssistTitle" class="ai-assist__title">Asistente de IA</h2>
+        {% if ai_disabled_message %}
+        <p class="flash warning" role="status">{{ ai_disabled_message }}</p>
+        {% else %}
+        <p class="form-hint" id="aiAssistScope">Se aplicará a todo el texto. Selecciona un fragmento para trabajar solo con él.</p>
+        {% endif %}
+        <div class="ai-assist__actions" role="group" aria-label="Acciones de la IA">
+            {% for value, label in assist_actions.items() %}
+            <button type="button" class="btn btn-outline btn-sm" data-assist-action="{{ value }}"
+                    aria-describedby="aiAssistScope" {{ 'disabled' if ai_disabled_message }}>{{ label }}</button>
+            {% endfor %}
+            <button type="button" class="btn btn-outline btn-sm" id="aiMetadataButton"
+                    {{ 'disabled' if ai_disabled_message }}>Proponer metadatos</button>
+            <button type="button" class="btn btn-outline btn-sm" id="aiAssistCancel" hidden>Cancelar</button>
+        </div>
+
+        <p id="aiAssistStatus" class="ai-draft__status" role="status"></p>
+        <div id="aiAssistAlert" class="flash error" role="alert" hidden></div>
+
+        <div id="aiProposal" class="ai-assist__proposal" hidden>
+            <h3 class="ai-assist__subtitle" id="aiProposalTitle">Propuesta</h3>
+            <pre id="aiProposalText" class="ai-draft__preview" aria-labelledby="aiProposalTitle"
+                 aria-busy="false" tabindex="0"></pre>
+            <div class="ai-assist__decision">
+                <button type="button" class="btn btn-success btn-sm" id="aiProposalAccept" disabled>Aceptar</button>
+                <button type="button" class="btn btn-outline btn-sm" id="aiProposalDiscard">Descartar</button>
+            </div>
+        </div>
+
+        <div id="aiMetadata" class="ai-assist__proposal" hidden>
+            <h3 class="ai-assist__subtitle">Metadatos propuestos</h3>
+            <dl class="ai-assist__metadata">
+                <div class="ai-assist__metadata-row">
+                    <dt>Título</dt>
+                    <dd><span id="aiMetaTitle"></span>
+                        <button type="button" class="btn btn-outline btn-sm" data-meta-apply="title">Usar título</button></dd>
+                </div>
+                <div class="ai-assist__metadata-row">
+                    <dt>Resumen (meta description)</dt>
+                    <dd><span id="aiMetaSummary"></span>
+                        <button type="button" class="btn btn-outline btn-sm" data-meta-apply="summary">Usar resumen</button></dd>
+                </div>
+                <div class="ai-assist__metadata-row">
+                    <dt>Etiquetas</dt>
+                    <dd><span id="aiMetaTags"></span>
+                        <button type="button" class="btn btn-outline btn-sm" data-meta-apply="tags">Usar etiquetas</button></dd>
+                </div>
+            </dl>
+            <div class="ai-assist__decision">
+                <button type="button" class="btn btn-success btn-sm" id="aiMetaApplyAll">Usar todas</button>
+                <button type="button" class="btn btn-outline btn-sm" id="aiMetaDiscard">Descartar</button>
+            </div>
+        </div>
+    </section>
 
     <div class="post-form__section card">
         <div class="post-form__footer">
@@ -176,6 +236,7 @@ const easyMDE = new EasyMDE({
         drawImage: null,
     },
 });
+window.postEditor = easyMDE;  // lo usa admin-ai-assist.js
 
 const imgPosModal = document.getElementById('imgPosModal');
 const imgPosAlt = document.getElementById('imgPosAlt');
@@ -273,5 +334,6 @@ function uploadImage() {
     input.click();
 }
 </script>
+<script src="{{ url_for('static', filename='js/admin-ai-assist.js', v=config.ASSET_VERSION) }}" defer></script>
 
 {% endblock %}

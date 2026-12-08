@@ -28,7 +28,7 @@ Requisitos: [REQUIREMENTS.md](REQUIREMENTS.md)
 |---|-------|------|--------------|--------|
 | 43 | Capa de proveedor IA | Interfaz `AIProvider`, `AnthropicProvider`, config y `FakeProvider` para tests | AI-01..05 | Complete (2/2 plans) |
 | 44 | Borradores con IA | Nueva entrada generada en streaming y guardada sin publicar | GEN-01, GEN-04, GEN-05 | Complete (2/2) |
-| 45 | Asistente en el editor | Reescribir/resumir/corregir y proponer título, meta y etiquetas | GEN-02, GEN-03 | Not started |
+| 45 | Asistente en el editor | Reescribir/resumir/corregir y proponer título, meta y etiquetas | GEN-02, GEN-03 | Complete (2/2) |
 | 46 | Destinos externos | CRUD de sitios WordPress con credenciales cifradas y prueba de conexión | DEST-01..04 | Not started |
 | 47 | Envío revisado | Enviar una entrada revisada a un destino, con registro y reenvío | SEND-01..04 | Not started |
 
@@ -76,6 +76,8 @@ Orden: 43 → 44 → 45 y 43 → 46 → 47 (46 no depende de la IA; 45 y 46 pued
 **Goal:** Ayuda puntual de la IA dentro de EasyMDE sin perder nunca el control del texto.
 
 **Requirements:** GEN-02, GEN-03
+
+**Plans:** [45-01](phases/45-asistente-editor/45-01-PLAN.md) prompts, normalización y rutas · [45-02](phases/45-asistente-editor/45-02-PLAN.md) panel en el editor, JS, CSS y E2E — [investigación](phases/45-asistente-editor/45-RESEARCH.md)
 
 **Success Criteria:**
 1. Reescribir/resumir/corregir muestran una propuesta con aceptar/descartar; descartar no cambia nada.
