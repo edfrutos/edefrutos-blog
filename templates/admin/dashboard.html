@@ -44,6 +44,8 @@
             {% endif %}
             <a href="{{ url_for('admin.post_edit', post_id=post.id) }}"
                class="btn btn-primary btn-sm">Editar</a>
+            <a href="{{ url_for('admin.post_send', post_id=post.id) }}"
+               class="btn btn-outline btn-sm">Enviar<span class="visually-hidden"> «{{ post.title }}» a un destino</span></a>
             <form method="POST" action="{{ url_for('admin.post_toggle', post_id=post.id) }}" class="admin-table__inline-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-warning btn-sm">

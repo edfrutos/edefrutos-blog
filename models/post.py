@@ -5,6 +5,7 @@ from typing import Any, Optional, TYPE_CHECKING
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 if TYPE_CHECKING:
+    from models.post_send import PostSend
     from models.user import User
 from sqlalchemy import String, Text, ForeignKey
 from utils.markdown_helpers import extract_first_markdown_image_url, resolve_public_media_url
@@ -47,6 +48,10 @@ class Post(db.Model):
     
     # Relaciones
     author: Mapped[User] = relationship(back_populates="posts")
+    # Historial de envíos a destinos (fase 47); se borra con la entrada
+    sends: Mapped[list[PostSend]] = relationship(
+        back_populates="post", cascade="all, delete-orphan"
+    )
     
     def __init__(
         self,

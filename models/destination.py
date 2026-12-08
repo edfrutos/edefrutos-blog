@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from . import db
+
+if TYPE_CHECKING:
+    from models.post_send import PostSend
 
 DESTINATION_WORDPRESS = 'wordpress'
 
@@ -45,6 +48,11 @@ class Destination(db.Model):
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
         nullable=False,
+    )
+
+    # Historial de envíos (fase 47); se borra con el destino
+    sends: Mapped[list[PostSend]] = relationship(
+        back_populates='destination', cascade='all, delete-orphan'
     )
 
     def __init__(

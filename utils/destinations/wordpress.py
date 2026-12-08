@@ -7,10 +7,15 @@ credenciales inválidas, sitio inaccesible y REST API desactivada.
 from __future__ import annotations
 
 import base64
-from dataclasses import dataclass
+import html
+import json
+import re
+from dataclasses import dataclass, field
 from typing import Literal, cast
+from urllib.parse import quote
 
 from utils.destinations.http import HttpClient, HttpRequestError, HttpResponse
+from utils.destinations.payload import PostPayload
 
 CheckCode = Literal[
     'ok',
@@ -75,6 +80,49 @@ def _common_failure(response: HttpResponse) -> ConnectionCheck | None:
     return None
 
 
+SendCode = Literal[
+    'ok', 'invalid_credentials', 'forbidden', 'redirect', 'server_error',
+    'rejected', 'not_found', 'unreachable', 'unexpected',
+]
+SendAction = Literal['created', 'updated']
+
+_TAG_RE = re.compile(r'<[^>]+>')
+REMOTE_MESSAGE_MAX = 200
+
+
+@dataclass(frozen=True)
+class SendResult:
+    """Resultado de enviar una entrada (SEND-02..04)."""
+
+    code: SendCode
+    message: str
+    action: SendAction | None = None
+    remote_id: int | None = None
+    remote_url: str | None = None
+    remote_status: str | None = None
+    warnings: list[str] = field(default_factory=lambda: list[str]())
+
+    @property
+    def ok(self) -> bool:
+        return self.code == 'ok'
+
+
+def _remote_message(response: HttpResponse) -> str:
+    """Mensaje de error de WordPress, como texto plano y corto (se muestra al admin)."""
+    data = _as_dict(response.json())
+    message = data.get('message') if data else None
+    if not isinstance(message, str):
+        return ''
+    text = ' '.join(html.unescape(_TAG_RE.sub(' ', message)).split())
+    return text[:REMOTE_MESSAGE_MAX]
+
+
+def _safe_link(value: object) -> str | None:
+    if isinstance(value, str) and value.startswith(('https://', 'http://')) and len(value) <= 500:
+        return value
+    return None
+
+
 class WordPressClient:
     """Operaciones sobre un sitio WordPress concreto."""
 
@@ -88,6 +136,14 @@ class WordPressClient:
 
     def _get(self, path: str) -> HttpResponse:
         return self._http.request('GET', f'{self._base_url}{path}', headers=self._headers)
+
+    def _post_json(self, path: str, data: dict[str, object]) -> HttpResponse:
+        return self._http.request(
+            'POST',
+            f'{self._base_url}{path}',
+            headers={**self._headers, 'Content-Type': 'application/json; charset=utf-8'},
+            body=json.dumps(data, ensure_ascii=False).encode('utf-8'),
+        )
 
     def check_connection(self, *, needs_publish: bool = False) -> ConnectionCheck:
         """Comprueba REST API, credenciales y permisos. No crea ni modifica nada."""
@@ -155,3 +211,115 @@ class WordPressClient:
                 'defecto. Cambia el estado por defecto a borrador o usa otro usuario.',
             )
         return ConnectionCheck('ok', f'Conexión correcta como {name}.')
+
+    # ── Envío de entradas (fase 47) ──────────────────────────────────────────
+
+    def send_post(self, payload: PostPayload, *, status: str, remote_id: int | None) -> SendResult:
+        """Crea la entrada remota o, si ya se envió (``remote_id``), la actualiza.
+
+        Al actualizar no se envía ``status``: no se despublica ni publica algo que el
+        autor haya cambiado a mano en el destino. Si la entrada remota ya no existe, se
+        crea de nuevo y se avisa.
+        """
+        try:
+            warnings: list[str] = []
+            tag_ids = self._resolve_tags(payload.tags, warnings)
+            data: dict[str, object] = {
+                'title': payload.title,
+                'content': payload.content_html,
+                'excerpt': payload.excerpt,
+                'tags': tag_ids,
+            }
+            if remote_id is not None:
+                response = self._post_json(f'/wp-json/wp/v2/posts/{remote_id}', data)
+                if response.status in (404, 410):
+                    warnings.append(
+                        f'La entrada remota #{remote_id} ya no existía; se ha creado una nueva.'
+                    )
+                else:
+                    return self._send_result(response, 'updated', warnings)
+            response = self._post_json('/wp-json/wp/v2/posts', {**data, 'status': status})
+            return self._send_result(response, 'created', warnings)
+        except HttpRequestError as exc:
+            return SendResult('unreachable', f'{exc.message} No se ha enviado nada; inténtalo más tarde.')
+
+    def _send_result(self, response: HttpResponse, action: SendAction, warnings: list[str]) -> SendResult:
+        expected = 201 if action == 'created' else 200
+        failure = _common_failure(response)
+        if failure is not None:
+            code = cast(SendCode, failure.code)
+            return SendResult(code, failure.message, warnings=warnings)
+        body = _as_dict(response.json())
+        if response.status == expected and body is not None and isinstance(body.get('id'), int):
+            remote_id = cast(int, body['id'])
+            remote_status = body.get('status')
+            verb = 'creada' if action == 'created' else 'actualizada'
+            return SendResult(
+                'ok',
+                f'Entrada {verb} en el destino (#{remote_id}).',
+                action=action,
+                remote_id=remote_id,
+                remote_url=_safe_link(body.get('link')),
+                remote_status=remote_status if isinstance(remote_status, str) else None,
+                warnings=warnings,
+            )
+        if response.status == 400:
+            detail = _remote_message(response) or 'datos no válidos'
+            return SendResult('rejected', f'WordPress ha rechazado la entrada: {detail}.', warnings=warnings)
+        if response.status == 404:
+            return SendResult(
+                'not_found',
+                'No se encuentra la ruta de entradas de la REST API (404). Prueba la conexión del destino.',
+                warnings=warnings,
+            )
+        return SendResult('unexpected', f'Respuesta inesperada del destino ({response.status}).', warnings=warnings)
+
+    def _resolve_tags(self, names: list[str], warnings: list[str]) -> list[int]:
+        """IDs de las etiquetas en el destino; crea las que falten si el usuario puede."""
+        ids: list[int] = []
+        skipped: list[str] = []
+        for name in names:
+            tag_id = self._find_tag(name)
+            if tag_id is None:
+                tag_id = self._create_tag(name)
+            if tag_id is None:
+                skipped.append(name)
+            elif tag_id not in ids:
+                ids.append(tag_id)
+        if skipped:
+            warnings.append(
+                'No se han podido asignar estas etiquetas (el usuario no puede crearlas): '
+                + ', '.join(skipped) + '.'
+            )
+        return ids
+
+    def _find_tag(self, name: str) -> int | None:
+        response = self._get(f'/wp-json/wp/v2/tags?search={quote(name)}&per_page=100')
+        if response.status != 200:
+            return None
+        items = response.json()
+        if not isinstance(items, list):
+            return None
+        wanted = name.casefold()
+        for item in cast(list[object], items):
+            tag = _as_dict(item)
+            if tag is None:
+                continue
+            tag_name = tag.get('name')
+            tag_id = tag.get('id')
+            if isinstance(tag_name, str) and isinstance(tag_id, int) and html.unescape(tag_name).casefold() == wanted:
+                return tag_id
+        return None
+
+    def _create_tag(self, name: str) -> int | None:
+        response = self._post_json('/wp-json/wp/v2/tags', {'name': name})
+        body = _as_dict(response.json())
+        if body is None:
+            return None
+        if response.status == 201 and isinstance(body.get('id'), int):
+            return cast(int, body['id'])
+        # term_exists: la etiqueta existe con otro nombre visible (p. ej. mayúsculas)
+        data = _as_dict(body.get('data'))
+        if body.get('code') == 'term_exists' and data is not None and isinstance(data.get('term_id'), int):
+            return cast(int, data['term_id'])
+        return None

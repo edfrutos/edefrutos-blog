@@ -30,7 +30,7 @@ Requisitos: [REQUIREMENTS.md](REQUIREMENTS.md)
 | 44 | Borradores con IA | Nueva entrada generada en streaming y guardada sin publicar | GEN-01, GEN-04, GEN-05 | Complete (2/2) |
 | 45 | Asistente en el editor | Reescribir/resumir/corregir y proponer título, meta y etiquetas | GEN-02, GEN-03 | Complete (2/2) |
 | 46 | Destinos externos | CRUD de sitios WordPress con credenciales cifradas y prueba de conexión | DEST-01..04 | Complete (1/1) |
-| 47 | Envío revisado | Enviar una entrada revisada a un destino, con registro y reenvío | SEND-01..04 | Not started |
+| 47 | Envío revisado | Enviar una entrada revisada a un destino, con registro y reenvío | SEND-01..04 | Complete (1/1) |
 
 Orden: 43 → 44 → 45 y 43 → 46 → 47 (46 no depende de la IA; 45 y 46 pueden ir en paralelo).
 
@@ -104,6 +104,10 @@ Orden: 43 → 44 → 45 y 43 → 46 → 47 (46 no depende de la IA; 45 y 46 pued
 **Goal:** Llevar una entrada revisada a un destino, sabiendo siempre qué se envió y con qué resultado.
 
 **Requirements:** SEND-01, SEND-02, SEND-03, SEND-04
+
+**Plans:** [47-01](phases/47-envio-revisado/47-01-PLAN.md) payload, envío y reenvío, registro, página de envío — [investigación](phases/47-envio-revisado/47-RESEARCH.md)
+
+**Decisión (2026-12-08):** imágenes con URL absoluta al blog (sin subirlas a la biblioteca de medios).
 
 **Success Criteria:**
 1. El envío crea la entrada en el estado configurado del destino (borrador por defecto) y guarda ID y URL remotos.

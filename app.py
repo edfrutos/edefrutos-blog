@@ -1,6 +1,5 @@
 import os
 import sys
-import markdown as md_lib
 from datetime import datetime
 from typing import Any, cast
 
@@ -129,13 +128,9 @@ def create_app(config_name: str | None = None) -> Flask:
 
     @app.template_filter('markdown')
     def markdown_filter(text: str | None) -> Markup:
-        from utils.markdown_helpers import rewrite_markdown_image_urls
+        from utils.markdown_helpers import render_post_markdown
 
-        html = md_lib.markdown(
-            text or '',
-            extensions=['fenced_code', 'tables', 'nl2br', 'attr_list'],
-        )
-        return Markup(rewrite_markdown_image_urls(html))
+        return Markup(render_post_markdown(text))
 
     # Blueprints
     from views.main import main_bp

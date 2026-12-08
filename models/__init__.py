@@ -15,5 +15,6 @@ def init_db(app: Flask) -> SQLAlchemy:
     from . import post  # pyright: ignore[reportUnusedImport]
     from . import user  # pyright: ignore[reportUnusedImport]
     from . import destination  # pyright: ignore[reportUnusedImport]
+    from . import post_send  # pyright: ignore[reportUnusedImport]
     
     return db

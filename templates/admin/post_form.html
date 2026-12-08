@@ -14,6 +14,9 @@
 
 {% call page_header('Editar post' if post else 'Nuevo post') %}
 <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">Volver</a>
+{% if post %}
+<a href="{{ url_for('admin.post_send', post_id=post.id) }}" class="btn btn-outline btn-sm">Enviar a…</a>
+{% endif %}
 {% endcall %}
 
 {% if post and post.ai_assistance == 'generated' and not post.is_published %}

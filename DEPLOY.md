@@ -257,7 +257,9 @@ WordPress (Admin → Destinos). Guárdala con el resto de secretos: si se pierde
 las contraseñas guardadas dejan de poder leerse y hay que volver a introducirlas en cada
 destino. Las peticiones salientes solo van a `https://` en el puerto 443, a IPs públicas, sin
 seguir redirecciones y con un timeout de `DESTINATION_HTTP_TIMEOUT` segundos (10). `/health`
-muestra `destinations.configured`.
+muestra `destinations.configured`. Al enviar una entrada (Editar → «Enviar a…»), el HTML
+lleva las imágenes y enlaces internos con URL absoluta a `SITE_URL`, así que el blog debe ser
+público y `SITE_URL` correcto.
 
 Protege el fichero `.env` (solo lecible por root):
 

@@ -1824,6 +1824,39 @@ code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-si
     overflow-wrap: anywhere;
 }
 
+/* Admin send to destination */
+.send-summary {
+    margin: 0;
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.send-summary dt {
+    font-weight: 600;
+}
+
+.send-summary dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.send-form__destinations {
+    border: 0;
+    margin: 0 0 var(--space-md);
+    padding: 0;
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.send-form__confirm {
+    margin-bottom: var(--space-md);
+}
+
+.send-history__message {
+    max-width: 40ch;
+    overflow-wrap: anywhere;
+}
+
 /* Admin destinations */
 .destination-check__detail {
     display: block;

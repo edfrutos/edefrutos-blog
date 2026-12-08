@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 import re
 
+import markdown as md_lib
+
 from flask import current_app
 
 from utils.image_helpers import build_responsive_image_html
@@ -86,3 +88,12 @@ def rewrite_markdown_image_urls(html: str) -> str:
         return build_responsive_image_html(resolved, img_attrs)
 
     return _IMG_TAG_RE.sub(_repl, html)
+
+
+MARKDOWN_EXTENSIONS = ['fenced_code', 'tables', 'nl2br', 'attr_list']
+
+
+def render_post_markdown(text: str | None) -> str:
+    """HTML de una entrada: el mismo pipeline para el blog y para los envíos a destinos."""
+    html = md_lib.markdown(text or '', extensions=MARKDOWN_EXTENSIONS)
+    return rewrite_markdown_image_urls(html)

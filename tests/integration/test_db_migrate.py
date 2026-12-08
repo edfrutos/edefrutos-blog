@@ -146,3 +146,23 @@ def test_destinations_migration_up_and_down(tmp_path):
         assert "destinations" not in _tables(db_file)
         upgrade()
         assert "destinations" in _tables(db_file)
+
+
+def test_post_sends_migration_up_and_down(tmp_path):
+    """i47postsends01 crea post_sends y su downgrade la elimina (SEND-03)."""
+    from flask_migrate import downgrade
+
+    db_file = tmp_path / "post_sends.db"
+    app = Flask(__name__)
+    app.config.from_object(DevelopmentConfig)
+    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_file.as_posix()}"
+    init_db(app)
+
+    with app.app_context():
+        upgrade()
+        assert "post_sends" in _tables(db_file)
+        downgrade(revision="h46destinations01")
+        assert "post_sends" not in _tables(db_file)
+        assert "destinations" in _tables(db_file)
+        upgrade()
+        assert "post_sends" in _tables(db_file)

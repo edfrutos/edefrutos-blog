@@ -1,0 +1,276 @@
+"""Integración: enviar una entrada revisada a un destino (SEND-01..04) con WordPress simulado."""
+
+from __future__ import annotations
+
+from collections.abc import Generator
+
+import pytest
+from cryptography.fernet import Fernet
+from flask import Flask
+from flask.testing import FlaskClient
+
+from app import create_app
+from models import db
+from models.destination import Destination
+from models.post import Post
+from models.post_send import PostSend
+from models.user import User
+from tests.conftest import ADMIN_PASSWORD, ADMIN_USERNAME
+from tests.integration.conftest import extract_csrf_token
+from utils.destinations.app import get_cipher_status, init_destinations, set_http_client
+from utils.destinations.fake import FakeHttpClient
+from utils.destinations.http import HttpRequestError
+
+BASE = 'https://wp.example.com'
+POSTS = f'{BASE}/wp-json/wp/v2/posts'
+SECRET = 'Wp7x Ab3c De4f Gh5i Jk6l Mn8o'
+
+
+def _make_app(*, csrf: bool = False, key: str | None = None) -> Flask:
+    application = create_app('testing')
+    application.config.update(
+        WTF_CSRF_ENABLED=csrf,
+        DESTINATION_SECRET_KEY=key if key is not None else Fernet.generate_key().decode(),
+    )
+    init_destinations(application)
+    return application
+
+
+def _login(client: FlaskClient, username: str = ADMIN_USERNAME, password: str = ADMIN_PASSWORD) -> None:
+    assert client.post('/auth/login', data={'username': username, 'password': password}).status_code == 302
+
+
+def _wordpress() -> FakeHttpClient:
+    http = FakeHttpClient()
+    http.add_json('GET', f'{BASE}/wp-json/wp/v2/tags?search=flask&per_page=100', [{'id': 3, 'name': 'flask'}])
+    http.add_json('POST', POSTS, {'id': 42, 'link': f'{BASE}/?p=42', 'status': 'draft'}, status=201)
+    http.add_json('POST', f'{POSTS}/42', {'id': 42, 'link': f'{BASE}/hola/', 'status': 'publish'})
+    return http
+
+
+@pytest.fixture()
+def send_app() -> Generator[Flask, None, None]:
+    yield _make_app()
+
+
+@pytest.fixture()
+def ids(send_app: Flask) -> tuple[int, int]:
+    """(post_id, destination_id): entrada con imagen y enlace internos y un destino activo."""
+    with send_app.app_context():
+        admin = db.session.query(User).filter_by(username=ADMIN_USERNAME).one()
+        post = Post(title='Para enviar', content='Texto con [enlace](/blog).', slug='para-enviar',
+                    user_id=admin.id, tags='flask', summary='Resumen')
+        cipher = get_cipher_status().cipher
+        assert cipher is not None
+        destination = Destination(name='WP', base_url=BASE, username='editora',
+                                  credential_encrypted=cipher.encrypt(SECRET))
+        db.session.add_all([post, destination])
+        db.session.commit()
+        return post.id, destination.id
+
+
+@pytest.fixture()
+def admin(send_app: Flask) -> FlaskClient:
+    client = send_app.test_client()
+    _login(client)
+    return client
+
+
+def _send(admin: FlaskClient, post_id: int, destination_id: int, **extra: str):
+    return admin.post(f'/admin/post/{post_id}/send',
+                      data={'destination_id': str(destination_id), 'reviewed': 'on', **extra},
+                      follow_redirects=True)
+
+
+def _sends(send_app: Flask, post_id: int) -> list[PostSend]:
+    with send_app.app_context():
+        rows = db.session.query(PostSend).filter_by(post_id=post_id).order_by(PostSend.id).all()
+        for row in rows:
+            db.session.expunge(row)
+        return rows
+
+
+# ── Página y envío ───────────────────────────────────────────────────────────
+
+def test_send_page_shows_summary_and_destination(admin: FlaskClient, ids: tuple[int, int]) -> None:
+    post_id, _ = ids
+    html = admin.get(f'/admin/post/{post_id}/send').get_data(as_text=True)
+    assert 'Para enviar' in html and 'Resumen' in html and 'flask' in html
+    assert 'se creará como «borrador (recomendado)»' in html
+    assert 'name="reviewed" required' in html
+    assert SECRET not in html
+    assert 'Esta entrada aún no se ha enviado' in html
+
+
+def test_first_send_creates_remote_draft_and_records_it(send_app: Flask, admin: FlaskClient, ids: tuple[int, int]) -> None:
+    post_id, destination_id = ids
+    http = _wordpress()
+    set_http_client(send_app, http)
+
+    html = _send(admin, post_id, destination_id).get_data(as_text=True)
+
+    assert 'WP: Entrada creada en el destino (#42).' in html
+    create = next(r for r in http.requests if r.method == 'POST' and r.url == POSTS)
+    assert create.body is not None
+    body = create.body.decode()
+    assert '"status": "draft"' in body
+    assert 'href=\\"https://test.example.com/blog\\"' in body  # enlaces internos absolutos
+    assert '"tags": [3]' in body
+    [send] = _sends(send_app, post_id)
+    assert (send.status, send.action, send.remote_id, send.remote_url) == ('ok', 'created', 42, f'{BASE}/?p=42')
+    assert send.sent_by == ADMIN_USERNAME
+    assert f'href="{BASE}/?p=42"' in html
+
+
+def test_resend_updates_same_remote_post(send_app: Flask, admin: FlaskClient, ids: tuple[int, int]) -> None:
+    post_id, destination_id = ids
+    http = _wordpress()
+    set_http_client(send_app, http)
+    _send(admin, post_id, destination_id)
+
+    page = admin.get(f'/admin/post/{post_id}/send').get_data(as_text=True)
+    assert 'se actualizará la entrada remota #42' in page
+    html = _send(admin, post_id, destination_id).get_data(as_text=True)
+
+    assert 'Entrada actualizada en el destino (#42).' in html
+    assert [r.url for r in http.requests if r.method == 'POST' and r.url.startswith(POSTS)] == [POSTS, f'{POSTS}/42']
+    assert [(s.action, s.remote_id) for s in _sends(send_app, post_id)] == [('created', 42), ('updated', 42)]
+
+
+def test_error_is_recorded_and_cms_keeps_working(send_app: Flask, admin: FlaskClient, ids: tuple[int, int]) -> None:
+    post_id, destination_id = ids
+    http = _wordpress()
+    http.add('POST', POSTS, HttpRequestError('timeout', 'El sitio no ha respondido a tiempo.'))
+    set_http_client(send_app, http)
+
+    response = _send(admin, post_id, destination_id)
+
+    assert response.status_code == 200
+    assert 'El sitio no ha respondido a tiempo.' in response.get_data(as_text=True)
+    [send] = _sends(send_app, post_id)
+    assert (send.status, send.code, send.remote_id) == ('error', 'unreachable', None)
+    assert admin.get('/admin/').status_code == 200
+
+
+def test_failed_send_does_not_break_later_update(send_app: Flask, admin: FlaskClient, ids: tuple[int, int]) -> None:
+    """Un error tras un envío correcto no hace olvidar el ID remoto."""
+    post_id, destination_id = ids
+    http = _wordpress()
+    set_http_client(send_app, http)
+    _send(admin, post_id, destination_id)
+    http.add('POST', f'{POSTS}/42', HttpRequestError('network', 'No se ha podido conectar con el sitio.'))
+    _send(admin, post_id, destination_id)
+    http.add_json('POST', f'{POSTS}/42', {'id': 42, 'link': f'{BASE}/hola/', 'status': 'draft'})
+    _send(admin, post_id, destination_id)
+    assert [(s.status, s.remote_id) for s in _sends(send_app, post_id)] == [('ok', 42), ('error', None), ('ok', 42)]
+
+
+def test_remote_error_message_is_escaped(send_app: Flask, admin: FlaskClient, ids: tuple[int, int]) -> None:
+    post_id, destination_id = ids
+    http = _wordpress()
+    http.add_json('POST', POSTS, {'code': 'x', 'message': 'Malo &lt;img src=x onerror=alert(1)&gt;'}, status=400)
+    set_http_client(send_app, http)
+    html = _send(admin, post_id, destination_id).get_data(as_text=True)
+    assert '<img src=x onerror' not in html
+    assert '&lt;img src=x onerror=alert(1)&gt;' in html
+
+
+# ── Validaciones ─────────────────────────────────────────────────────────────
+
+def test_review_confirmation_required(send_app: Flask, admin: FlaskClient, ids: tuple[int, int]) -> None:
+    post_id, destination_id = ids
+    http = _wordpress()
+    set_http_client(send_app, http)
+    html = admin.post(f'/admin/post/{post_id}/send', data={'destination_id': str(destination_id)},
+                      follow_redirects=True).get_data(as_text=True)
+    assert 'Confirma que has revisado la entrada' in html
+    assert http.requests == [] and _sends(send_app, post_id) == []
+
+
+def test_inactive_or_unknown_destination_rejected(send_app: Flask, admin: FlaskClient, ids: tuple[int, int]) -> None:
+    post_id, destination_id = ids
+    http = _wordpress()
+    set_http_client(send_app, http)
+    with send_app.app_context():
+        destination = db.session.get(Destination, destination_id)
+        assert destination is not None
+        destination.is_active = False
+        db.session.commit()
+    for target in (destination_id, 999):
+        html = _send(admin, post_id, target).get_data(as_text=True)
+        assert 'no existe o está inactivo' in html
+    assert http.requests == []
+    assert 'No hay destinos activos' in admin.get(f'/admin/post/{post_id}/send').get_data(as_text=True)
+
+
+def test_deleting_post_or_destination_removes_history(send_app: Flask, admin: FlaskClient, ids: tuple[int, int]) -> None:
+    post_id, destination_id = ids
+    set_http_client(send_app, _wordpress())
+    _send(admin, post_id, destination_id)
+    admin.post(f'/admin/destinations/{destination_id}/delete')
+    assert _sends(send_app, post_id) == []
+
+    with send_app.app_context():
+        cipher = get_cipher_status().cipher
+        assert cipher is not None
+        destination = Destination(name='WP2', base_url=BASE, username='e', credential_encrypted=cipher.encrypt('x'))
+        db.session.add(destination)
+        db.session.commit()
+        new_id = destination.id
+    _send(admin, post_id, new_id)
+    assert len(_sends(send_app, post_id)) == 1
+    admin.post(f'/admin/post/{post_id}/delete')
+    with send_app.app_context():
+        assert db.session.query(PostSend).count() == 0
+
+
+# ── Acceso, CSRF y clave ─────────────────────────────────────────────────────
+
+def test_without_key_nothing_is_sent() -> None:
+    application = _make_app(key='')
+    client = application.test_client()
+    _login(client)
+    with application.app_context():
+        admin_user = db.session.query(User).filter_by(username=ADMIN_USERNAME).one()
+        post = Post(title='X', content='Y', slug='x-sin-clave', user_id=admin_user.id)
+        db.session.add(post)
+        db.session.commit()
+        post_id = post.id
+    html = client.post(f'/admin/post/{post_id}/send', data={'destination_id': '1', 'reviewed': 'on'},
+                       follow_redirects=True).get_data(as_text=True)
+    assert 'falta DESTINATION_SECRET_KEY' in html
+
+
+def test_non_admin_forbidden(send_app: Flask, ids: tuple[int, int]) -> None:
+    post_id, destination_id = ids
+    with send_app.app_context():
+        user = User.create_user('lectora2', 'lectora2@example.com', 'Segura123!')
+        user.is_approved = True
+        user.is_active = True
+        db.session.add(user)
+        db.session.commit()
+    client = send_app.test_client()
+    _login(client, 'lectora2', 'Segura123!')
+    assert client.get(f'/admin/post/{post_id}/send').status_code == 403
+    assert client.post(f'/admin/post/{post_id}/send',
+                       data={'destination_id': str(destination_id), 'reviewed': 'on'}).status_code == 403
+
+
+def test_csrf_required() -> None:
+    application = _make_app(csrf=True)
+    client = application.test_client()
+    token = extract_csrf_token(client.get('/auth/login').get_data(as_text=True))
+    client.post('/auth/login', data={'username': ADMIN_USERNAME, 'password': ADMIN_PASSWORD, 'csrf_token': token})
+    with application.app_context():
+        admin_user = db.session.query(User).filter_by(username=ADMIN_USERNAME).one()
+        post = Post(title='X', content='Y', slug='x-csrf', user_id=admin_user.id)
+        db.session.add(post)
+        db.session.commit()
+        post_id = post.id
+    assert client.post(f'/admin/post/{post_id}/send', data={'destination_id': '1', 'reviewed': 'on'}).status_code == 400
+
+
+def test_links_to_send_page(admin: FlaskClient, ids: tuple[int, int]) -> None:
+    post_id, _ = ids
+    assert f'href="/admin/post/{post_id}/send"' in admin.get('/admin/').get_data(as_text=True)
+    assert f'href="/admin/post/{post_id}/send"' in admin.get(f'/admin/post/{post_id}/edit').get_data(as_text=True)

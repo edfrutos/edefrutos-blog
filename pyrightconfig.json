@@ -39,6 +39,7 @@
     "views/main.py",
     "views/admin.py",
     "views/destinations.py",
+    "views/sends.py",
     "views/auth.py"
   ],
   "typeCheckingMode": "strict",

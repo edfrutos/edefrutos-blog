@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% from 'macros/ui.html' import page_header, empty_state %}
+
+{% block title %}Enviar — {{ post.title }}{% endblock %}
+
+{% block content %}
+
+{% call page_header('Enviar a un destino', post.title) %}
+<a href="{{ url_for('admin.post_edit', post_id=post.id) }}" class="btn btn-outline btn-sm">Volver a la entrada</a>
+{% endcall %}
+
+{% if disabled_message %}
+<div class="flash warning" role="status">{{ disabled_message }}</div>
+{% endif %}
+
+{% if post.ai_assistance == 'generated' and not post.is_published %}
+<div class="flash info" role="status">Borrador generado por IA: revísalo antes de enviarlo.</div>
+{% endif %}
+
+<section class="post-form__section card" aria-labelledby="sendSummaryTitle">
+    <h2 id="sendSummaryTitle" class="profile-section-title">Qué se envía</h2>
+    <dl class="send-summary">
+        <div><dt>Título</dt><dd>{{ payload.title }}</dd></div>
+        <div><dt>Extracto</dt><dd>{{ payload.excerpt or '—' }}</dd></div>
+        <div><dt>Etiquetas</dt><dd>{{ payload.tags | join(', ') if payload.tags else '—' }}</dd></div>
+        <div><dt>Contenido</dt><dd>HTML renderizado igual que en el blog; las imágenes se enlazan a este blog con URL absoluta.</dd></div>
+    </dl>
+</section>
+
+<section class="post-form__section card" aria-labelledby="sendFormTitle">
+    <h2 id="sendFormTitle" class="profile-section-title">Destino</h2>
+    {% if destinations %}
+    <form method="POST" action="{{ url_for('admin.post_send_submit', post_id=post.id) }}" class="send-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <fieldset class="send-form__destinations">
+            <legend class="visually-hidden">Elige el destino</legend>
+            {% for destination in destinations %}
+            {% set remote_id = remote_ids.get(destination.id) %}
+            <label class="form-check">
+                <input type="radio" name="destination_id" value="{{ destination.id }}" required
+                       {{ 'checked' if loop.first and destinations | length == 1 }}>
+                <span>
+                    <strong>{{ destination.name }}</strong>
+                    <span class="form-check__hint">
+                        {{ destination.base_url }} —
+                        {% if remote_id %}
+                        se actualizará la entrada remota #{{ remote_id }} (sin cambiar su estado)
+                        {% else %}
+                        se creará como «{{ statuses.get(destination.default_status, destination.default_status) | lower }}»
+                        {% endif %}
+                    </span>
+                </span>
+            </label>
+            {% endfor %}
+        </fieldset>
+
+        <label class="form-check send-form__confirm">
+            <input type="checkbox" name="reviewed" required>
+            <span><strong>He revisado la entrada y quiero enviarla</strong></span>
+        </label>
+
+        <div class="admin-user-form-actions">
+            <a href="{{ url_for('admin.post_edit', post_id=post.id) }}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-primary" {{ 'disabled' if disabled_message }}>Enviar</button>
+        </div>
+    </form>
+    {% else %}
+    {{ empty_state('No hay destinos activos', 'Añade o activa un sitio WordPress en Destinos para poder enviarle entradas.', show_icon=False) }}
+    <p><a href="{{ url_for('admin.destinations') }}" class="btn btn-outline btn-sm">Ir a Destinos</a></p>
+    {% endif %}
+</section>
+
+<section class="post-form__section card" aria-labelledby="sendHistoryTitle">
+    <h2 id="sendHistoryTitle" class="profile-section-title">Historial de envíos</h2>
+    {% if history %}
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Destino</th>
+                    <th scope="col">Resultado</th>
+                    <th scope="col">Entrada remota</th>
+                    <th scope="col">Detalle</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for send in history %}
+                <tr>
+                    <td class="admin-table__date">{{ send.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>{{ send.destination.name }}</td>
+                    <td>
+                        {% if send.ok %}
+                        <span class="badge badge-success">{{ 'Creada' if send.action == 'created' else 'Actualizada' }}</span>
+                        {% else %}
+                        <span class="badge badge-warning">Error</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if send.remote_url %}
+                        <a href="{{ send.remote_url }}" target="_blank" rel="noopener noreferrer">#{{ send.remote_id }}<span class="visually-hidden"> (se abre en otra pestaña)</span></a>
+                        {% elif send.remote_id %}#{{ send.remote_id }}{% else %}—{% endif %}
+                        {% if send.remote_status %}<br><span class="admin-table__subname">{{ send.remote_status }}</span>{% endif %}
+                    </td>
+                    <td class="send-history__message">{{ send.message }}{% if send.sent_by %} <span class="text-muted">({{ send.sent_by }})</span>{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">Esta entrada aún no se ha enviado a ningún destino.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

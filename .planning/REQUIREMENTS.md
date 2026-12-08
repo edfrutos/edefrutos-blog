@@ -40,10 +40,10 @@
 
 ### Envío revisado (SEND)
 
-- [ ] **SEND-01**: Desde una entrada revisada, "Enviar a…" un destino activo; la acción la lanza siempre un administrador.
-- [ ] **SEND-02**: WordPress: crea la entrada vía REST API con el HTML ya renderizado (mismo pipeline Markdown que el blog), título, extracto y etiquetas; las imágenes se suben a la biblioteca del destino o se envían con URL absoluta (decisión en la fase).
-- [ ] **SEND-03**: Registro de envíos por entrada y destino: fecha, estado (ok/error), ID y URL remota, mensaje de error. Reenviar actualiza la entrada remota en lugar de duplicarla.
-- [ ] **SEND-04**: Errores del destino (401, 403, 404, timeouts, 5xx) se muestran con un mensaje accionable y no bloquean el CMS.
+- [x] **SEND-01**: Desde una entrada revisada, "Enviar a…" un destino activo; la acción la lanza siempre un administrador.
+- [x] **SEND-02**: WordPress: crea la entrada vía REST API con el HTML ya renderizado (mismo pipeline Markdown que el blog), título, extracto y etiquetas; las imágenes se suben a la biblioteca del destino o se envían con URL absoluta (decisión en la fase).
+- [x] **SEND-03**: Registro de envíos por entrada y destino: fecha, estado (ok/error), ID y URL remota, mensaje de error. Reenviar actualiza la entrada remota en lugar de duplicarla.
+- [x] **SEND-04**: Errores del destino (401, 403, 404, timeouts, 5xx) se muestran con un mensaje accionable y no bloquean el CMS.
 
 ## Out of Scope
 
@@ -65,7 +65,7 @@
 | GEN-01, GEN-04, GEN-05 | Phase 44 | Complete |
 | GEN-02, GEN-03 | Phase 45 | Complete |
 | DEST-01, DEST-02, DEST-03, DEST-04 | Phase 46 | Complete |
-| SEND-01, SEND-02, SEND-03, SEND-04 | Phase 47 | Pending |
+| SEND-01, SEND-02, SEND-03, SEND-04 | Phase 47 | Complete |
 
 **Coverage:**
 - v2.2 requirements: 18 total
