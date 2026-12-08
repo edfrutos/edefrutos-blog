@@ -36,6 +36,10 @@
                    {% if request.endpoint in ['admin.export', 'admin.export_download'] %}class="active" aria-current="page"{% endif %}>Exportar</a>
             </li>
             <li>
+                <a href="{{ url_for('admin.destinations') }}"
+                   {% if request.endpoint in ['admin.destinations', 'admin.destination_new', 'admin.destination_edit'] %}class="active" aria-current="page"{% endif %}>Destinos</a>
+            </li>
+            <li>
                 <a href="{{ url_for('admin.users') }}"
                    {% if request.endpoint in ['admin.users', 'admin.user_edit'] %}class="active" aria-current="page"{% endif %}>
                     Usuarios

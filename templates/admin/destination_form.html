@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from 'macros/ui.html' import page_header %}
+
+{% set editing = destination is not none %}
+{% block title %}{{ 'Editar destino' if editing else 'Nuevo destino' }}{% endblock %}
+
+{% block content %}
+
+{% call page_header('Editar destino' if editing else 'Nuevo destino', destination.name if editing else 'Sitio WordPress con REST API y contraseñas de aplicación (WordPress 5.6 o posterior).') %}
+<a href="{{ url_for('admin.destinations') }}" class="btn btn-outline btn-sm">Volver a destinos</a>
+{% endcall %}
+
+{% if disabled_message %}
+<div class="flash warning" role="status">{{ disabled_message }}</div>
+{% endif %}
+
+<form method="POST" class="post-form destination-form" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="post-form__section card">
+        <h2 class="profile-section-title">Sitio</h2>
+
+        <div class="form-group">
+            <label for="name">Nombre *</label>
+            <input type="text" id="name" name="name" value="{{ form.get('name', '') }}"
+                   maxlength="100" required aria-describedby="name-hint">
+            <p class="form-hint" id="name-hint">Para reconocerlo en el CMS, por ejemplo «Blog de la empresa».</p>
+        </div>
+
+        <div class="form-group">
+            <label for="base_url">URL del sitio *</label>
+            <input type="url" id="base_url" name="base_url" value="{{ form.get('base_url', '') }}"
+                   maxlength="255" required placeholder="https://blog.ejemplo.com" aria-describedby="base_url-hint">
+            <p class="form-hint" id="base_url-hint">Dirección pública con https://. Si WordPress está en una carpeta, inclúyela (https://ejemplo.com/blog).</p>
+        </div>
+    </div>
+
+    <div class="post-form__section card">
+        <h2 class="profile-section-title">Credenciales</h2>
+
+        <div class="form-group">
+            <label for="username">Usuario de WordPress *</label>
+            <input type="text" id="username" name="username" value="{{ form.get('username', '') }}"
+                   maxlength="100" required autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <label for="{{ password_field }}">Contraseña de aplicación {{ '' if editing else '*' }}</label>
+            <input type="password" id="{{ password_field }}" name="{{ password_field }}" value=""
+                   maxlength="200" autocomplete="new-password" {{ '' if editing else 'required' }}
+                   aria-describedby="{{ password_field }}-hint">
+            <p class="form-hint" id="{{ password_field }}-hint">
+                {% if editing %}Hay una contraseña guardada (cifrada); no se muestra. Déjalo vacío para conservarla.
+                {% else %}Créala en WordPress: Usuarios → Perfil → Contraseñas de aplicación. No uses la contraseña de acceso.{% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="post-form__section card">
+        <h2 class="profile-section-title">Envío</h2>
+
+        <div class="form-group">
+            <label for="default_status">Estado de las entradas enviadas</label>
+            <select id="default_status" name="default_status">
+                {% for value, label in statuses.items() %}
+                <option value="{{ value }}" {{ 'selected' if form.get('default_status', 'draft') == value }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-check-list">
+            <label class="form-check">
+                <input type="checkbox" name="is_active" {{ 'checked' if form.get('is_active') == 'on' }}>
+                <span>
+                    <strong>Destino activo</strong>
+                    <span class="form-check__hint">Solo los destinos activos aparecen en «Enviar a…»</span>
+                </span>
+            </label>
+        </div>
+
+        <div class="auth-panel__grid">
+            <div class="form-group">
+                <label for="ai_provider">IA para este destino</label>
+                <select id="ai_provider" name="ai_provider">
+                    {% for value, label in ai_providers.items() %}
+                    <option value="{{ value }}" {{ 'selected' if form.get('ai_provider', '') == value }}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="ai_model">Modelo <span class="text-muted">(opcional)</span></label>
+                <input type="text" id="ai_model" name="ai_model" value="{{ form.get('ai_model', '') }}"
+                       maxlength="100" placeholder="Modelo global" aria-describedby="ai_model-hint">
+                <p class="form-hint" id="ai_model-hint">Vacío para usar el modelo configurado en el blog.</p>
+            </div>
+        </div>
+
+        <div class="admin-user-form-actions">
+            <a href="{{ url_for('admin.destinations') }}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-primary" {{ 'disabled' if disabled_message }}>
+                {{ 'Guardar cambios' if editing else 'Crear destino' }}
+            </button>
+        </div>
+    </div>
+</form>
+
+{% endblock %}

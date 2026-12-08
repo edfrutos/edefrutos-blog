@@ -16,6 +16,7 @@ from models import db
 from models.user import User
 from utils.ai import init_ai
 from utils.ai.fake import FakeProvider
+from utils.destinations.app import init_destinations
 
 pytestmark = pytest.mark.e2e
 
@@ -30,6 +31,10 @@ def e2e_app():
     application.config['WTF_CSRF_ENABLED'] = True
     application.config['AI_PROVIDER'] = 'fake'
     init_ai(application, allow_fake=True)
+    from cryptography.fernet import Fernet
+
+    application.config['DESTINATION_SECRET_KEY'] = Fernet.generate_key().decode()
+    init_destinations(application)
     yield application
 
 

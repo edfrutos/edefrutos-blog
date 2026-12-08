@@ -85,6 +85,10 @@ class Config:
     # Peticiones de IA por administrador y hora (borradores y asistente)
     AI_RATE_LIMIT_PER_HOUR = os.environ.get('AI_RATE_LIMIT_PER_HOUR')  # 20
 
+    # Destinos externos (WordPress). Sin clave Fernet válida, quedan desactivados.
+    DESTINATION_SECRET_KEY = os.environ.get('DESTINATION_SECRET_KEY')
+    DESTINATION_HTTP_TIMEOUT = os.environ.get('DESTINATION_HTTP_TIMEOUT')  # segundos (10)
+
 
 class DevelopmentConfig(Config):
     """Configuración de desarrollo"""
@@ -117,6 +121,8 @@ class TestingConfig(Config):
     # Ningún test llama a la IA real: los que la necesitan usan FakeProvider
     AI_PROVIDER = 'none'
     ANTHROPIC_API_KEY = None
+    # Los tests que usan destinos ponen su propia clave y un cliente HTTP simulado
+    DESTINATION_SECRET_KEY = None
 
 
 config_by_name = {

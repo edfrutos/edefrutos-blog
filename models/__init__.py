@@ -14,5 +14,6 @@ def init_db(app: Flask) -> SQLAlchemy:
     # Importar modelos (registro en metadata SQLAlchemy)
     from . import post  # pyright: ignore[reportUnusedImport]
     from . import user  # pyright: ignore[reportUnusedImport]
+    from . import destination  # pyright: ignore[reportUnusedImport]
     
     return db

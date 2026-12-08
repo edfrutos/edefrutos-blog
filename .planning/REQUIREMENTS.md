@@ -33,10 +33,10 @@
 
 ### Destinos externos (DEST)
 
-- [ ] **DEST-01**: Modelo `Destination` (migración Alembic): nombre, URL base del sitio (dominio o subdominio), tipo (`wordpress`), usuario, credencial, estado por defecto en el destino (`draft` | `publish`), activo/inactivo y proveedor/modelo de IA opcionales que sustituyen a los globales.
-- [ ] **DEST-02**: Credenciales cifradas en la base de datos con una clave de entorno (`DESTINATION_SECRET_KEY`); nunca se muestran de vuelta en el formulario, en logs ni en exportaciones.
-- [ ] **DEST-03**: CRUD de destinos en el admin con botón "Probar conexión" (autenticación contra el destino, sin crear contenido).
-- [ ] **DEST-04**: Solo URLs `https://` y hosts públicos: se rechazan `localhost`, IPs privadas y esquemas no HTTP (protección SSRF), con timeouts cortos en todas las peticiones salientes.
+- [x] **DEST-01**: Modelo `Destination` (migración Alembic): nombre, URL base del sitio (dominio o subdominio), tipo (`wordpress`), usuario, credencial, estado por defecto en el destino (`draft` | `publish`), activo/inactivo y proveedor/modelo de IA opcionales que sustituyen a los globales.
+- [x] **DEST-02**: Credenciales cifradas en la base de datos con una clave de entorno (`DESTINATION_SECRET_KEY`); nunca se muestran de vuelta en el formulario, en logs ni en exportaciones.
+- [x] **DEST-03**: CRUD de destinos en el admin con botón "Probar conexión" (autenticación contra el destino, sin crear contenido).
+- [x] **DEST-04**: Solo URLs `https://` y hosts públicos: se rechazan `localhost`, IPs privadas y esquemas no HTTP (protección SSRF), con timeouts cortos en todas las peticiones salientes.
 
 ### Envío revisado (SEND)
 
@@ -64,7 +64,7 @@
 | AI-01, AI-02, AI-03, AI-04, AI-05 | Phase 43 | Complete |
 | GEN-01, GEN-04, GEN-05 | Phase 44 | Complete |
 | GEN-02, GEN-03 | Phase 45 | Complete |
-| DEST-01, DEST-02, DEST-03, DEST-04 | Phase 46 | Pending |
+| DEST-01, DEST-02, DEST-03, DEST-04 | Phase 46 | Complete |
 | SEND-01, SEND-02, SEND-03, SEND-04 | Phase 47 | Pending |
 
 **Coverage:**

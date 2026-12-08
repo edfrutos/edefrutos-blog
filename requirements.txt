@@ -42,6 +42,9 @@ redis>=5.0.0
 anthropic>=2.17,<3
 pydantic>=2.7,<3
 
+# Destinos externos: cifrado de credenciales (Fernet con DESTINATION_SECRET_KEY)
+cryptography>=43
+
 # Procesamiento de imágenes (upload desde el editor)
 Pillow>=10.0.0
 

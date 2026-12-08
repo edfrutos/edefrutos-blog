@@ -23,6 +23,7 @@ from config.config import config_by_name
 from models import init_db, db
 from models.user import User
 from utils.ai import ai_status, get_ai_settings, init_ai
+from utils.destinations.app import destinations_status, get_cipher_status, init_destinations
 from utils.logging_config import get_request_id, setup_logging
 from utils.rate_limit import init_rate_limit_backend
 from utils.sentry_config import bind_sentry_request_context, capture_error, init_sentry
@@ -45,6 +46,7 @@ def create_app(config_name: str | None = None) -> Flask:
     init_ai(
         app, allow_fake=_admin_seed_allows_default_password(config_name)
     )
+    init_destinations(app)
     init_sentry(app)
     init_rate_limit_backend(app)
     RequestID(app)
@@ -225,6 +227,7 @@ def create_app(config_name: str | None = None) -> Flask:
             'database': db_status,
             'email': email_status,
             'ai': ai_status(ai_settings) if ai_settings else {'configured': False},
+            'destinations': destinations_status(get_cipher_status()),
             'version': app.config['APP_VERSION'],
             'timestamp': datetime.now().isoformat(),
         }), 200

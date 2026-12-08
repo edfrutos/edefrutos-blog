@@ -10,6 +10,10 @@ _sentry_enabled = False
 
 _NOISY_PATH_SUFFIXES = ('/health', '/health/email', '/metrics')
 
+# Campos de formulario que nunca deben llegar a Sentry (contraseñas y credenciales)
+_SECRET_FIELDS = frozenset({'password', 'password2', 'app_password', 'csrf_token'})
+_FILTERED = '[Filtered]'
+
 
 def is_sentry_enabled() -> bool:
     """Indica si Sentry se inicializó en este proceso."""
@@ -29,6 +33,11 @@ def _before_send(event: Any, hint: Any) -> Any:
         for suffix in _NOISY_PATH_SUFFIXES:
             if url.endswith(suffix):
                 return None
+    data = req.get('data')
+    if isinstance(data, dict):
+        form = cast(dict[str, Any], data)
+        for key in _SECRET_FIELDS.intersection(form):
+            form[key] = _FILTERED
     return cast(Any, event)
 
 

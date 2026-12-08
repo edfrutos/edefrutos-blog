@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from 'macros/ui.html' import page_header, empty_state %}
+
+{% block title %}Admin — Destinos{% endblock %}
+
+{% block content %}
+
+{% call page_header('Destinos', 'Sitios WordPress a los que podrás enviar entradas revisadas.') %}
+{% if disabled_message %}
+<span class="btn btn-primary btn-sm" aria-disabled="true">Nuevo destino<span class="visually-hidden"> (no disponible)</span></span>
+{% else %}
+<a href="{{ url_for('admin.destination_new') }}" class="btn btn-primary btn-sm">Nuevo destino</a>
+{% endif %}
+{% endcall %}
+
+{% if disabled_message %}
+<div class="flash warning" role="status">{{ disabled_message }}</div>
+{% endif %}
+
+{% if destinations %}
+<div class="card card--flush">
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">Destino</th>
+          <th scope="col">Usuario</th>
+          <th scope="col">Publica como</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Última prueba</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for destination in destinations %}
+        <tr>
+          <td>
+            <strong>{{ destination.name }}</strong>
+            <br><span class="admin-table__subname">{{ destination.base_url }}</span>
+          </td>
+          <td>{{ destination.username }}</td>
+          <td>{{ statuses.get(destination.default_status, destination.default_status) }}</td>
+          <td>
+            {% if destination.is_active %}
+            <span class="badge badge-success">Activo</span>
+            {% else %}
+            <span class="badge badge-deactivated">Inactivo</span>
+            {% endif %}
+          </td>
+          <td class="destination-check">
+            {% if destination.last_check_ok is none %}
+            <span class="text-muted">Sin probar</span>
+            {% else %}
+            <span class="badge {{ 'badge-success' if destination.last_check_ok else 'badge-warning' }}">
+              {{ 'Correcta' if destination.last_check_ok else 'Con error' }}
+            </span>
+            <span class="destination-check__detail">{{ destination.last_check_at.strftime('%d/%m/%Y %H:%M') }} — {{ destination.last_check_message }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="admin-table__actions">
+              <form method="POST" action="{{ url_for('admin.destination_test', destination_id=destination.id) }}" class="admin-table__inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline btn-sm" {{ 'disabled' if disabled_message }}>
+                  Probar conexión<span class="visually-hidden"> con {{ destination.name }}</span>
+                </button>
+              </form>
+              <a href="{{ url_for('admin.destination_edit', destination_id=destination.id) }}" class="btn btn-primary btn-sm">
+                Editar<span class="visually-hidden"> {{ destination.name }}</span>
+              </a>
+              <form method="POST" action="{{ url_for('admin.destination_delete', destination_id=destination.id) }}"
+                    class="admin-table__inline-form"
+                    onsubmit='return confirm({{ ("¿Eliminar el destino «" ~ destination.name ~ "»? No afecta al sitio WordPress.")|tojson }})'>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">
+                  Eliminar<span class="visually-hidden"> {{ destination.name }}</span>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+{{ empty_state('Sin destinos', 'Añade un sitio WordPress con un usuario y una contraseña de aplicación para poder enviarle entradas.') }}
+{% endif %}
+
+{% endblock %}

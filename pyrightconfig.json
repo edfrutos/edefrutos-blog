@@ -20,6 +20,7 @@
     "models",
     "config",
     "utils/ai",
+    "utils/destinations",
     "utils/image_helpers.py",
     "utils/logging_config.py",
     "utils/sentry_config.py",
@@ -37,6 +38,7 @@
     "views/api.py",
     "views/main.py",
     "views/admin.py",
+    "views/destinations.py",
     "views/auth.py"
   ],
   "typeCheckingMode": "strict",

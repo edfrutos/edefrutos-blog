@@ -116,3 +116,33 @@ def test_upgrade_keeps_werkzeug_info_logs(tmp_path):
     werkzeug_logger = logging.getLogger("werkzeug")
     assert werkzeug_logger.isEnabledFor(logging.INFO)
     assert not werkzeug_logger.disabled
+
+
+def _tables(db_file) -> set[str]:
+    conn = sqlite3.connect(db_file)
+    names = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+    conn.close()
+    return names
+
+
+def test_destinations_migration_up_and_down(tmp_path):
+    """h46destinations01 crea la tabla destinations y su downgrade la elimina (DEST-01)."""
+    from flask_migrate import downgrade
+
+    db_file = tmp_path / "destinations.db"
+    app = Flask(__name__)
+    app.config.from_object(DevelopmentConfig)
+    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_file.as_posix()}"
+    init_db(app)
+
+    with app.app_context():
+        upgrade()
+        assert "destinations" in _tables(db_file)
+        conn = sqlite3.connect(db_file)
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(destinations)").fetchall()}
+        conn.close()
+        assert {"credential_encrypted", "default_status", "ai_provider", "ai_model", "last_check_code"} <= columns
+        downgrade(revision="g44aiassist01")
+        assert "destinations" not in _tables(db_file)
+        upgrade()
+        assert "destinations" in _tables(db_file)

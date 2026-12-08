@@ -227,6 +227,9 @@ SITE_URL=https://blog.efjdefrutos.com
 # AI_PROVIDER=anthropic
 # AI_MODEL=claude-opus-5-5
 # AI_EFFORT=medium
+
+# Destinos externos (WordPress). Sin clave, quedan desactivados.
+# DESTINATION_SECRET_KEY=<generada abajo>
 ```
 
 **IA:** la clave vive solo en este `.env` (permisos `600`), nunca en el repositorio ni en
@@ -246,7 +249,15 @@ Genera las claves seguras directamente en el servidor:
 source .venv/bin/activate
 python3 -c "import secrets; print('SECRET_KEY=' + secrets.token_hex(32))"
 python3 -c "import secrets; print('JWT_SECRET_KEY=' + secrets.token_hex(32))"
+python3 -c "from cryptography.fernet import Fernet; print('DESTINATION_SECRET_KEY=' + Fernet.generate_key().decode())"
 ```
+
+**Destinos:** `DESTINATION_SECRET_KEY` cifra las contraseñas de aplicación de los sitios
+WordPress (Admin → Destinos). Guárdala con el resto de secretos: si se pierde o se cambia,
+las contraseñas guardadas dejan de poder leerse y hay que volver a introducirlas en cada
+destino. Las peticiones salientes solo van a `https://` en el puerto 443, a IPs públicas, sin
+seguir redirecciones y con un timeout de `DESTINATION_HTTP_TIMEOUT` segundos (10). `/health`
+muestra `destinations.configured`.
 
 Protege el fichero `.env` (solo lecible por root):
 

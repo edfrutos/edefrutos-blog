@@ -4,18 +4,18 @@ milestone: v2.2
 milestone_name: Contenido asistido por IA y envío a sitios externos
 status: in_progress
 last_updated: "2026-12-08T00:00:00Z"
-last_activity: 2026-12-08 — fase 45 completada (asistente en el editor)
+last_activity: 2026-12-08 — fase 46 completada (destinos externos)
 progress:
   total_phases: 0
-  completed_phases: 3
-  total_plans: 6
-  completed_plans: 6
+  completed_phases: 4
+  total_plans: 7
+  completed_plans: 7
   percent: 0
 ---
 
 # Project State
 
-**Last updated:** 2026-12-08 — fase 45 completada
+**Last updated:** 2026-12-08 — fase 46 completada
 
 ## Project Reference
 
@@ -28,14 +28,15 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 ## Current Position
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — definido 2026-12-06
-Next: Phase 46 — Destinos externos (después, 47 — Envío revisado)
+Next: Phase 47 — Envío revisado (último de v2.2)
 
 ```
-Progress: v2.2 [3/5 phases]
+Progress: v2.2 [4/5 phases]
 ```
 
 ## Accumulated Context
 
+- v2.2 fase 46: destinos WordPress (`models/destination.py`, `utils/destinations/`, `views/destinations.py` sobre `admin_bp`). Peticiones salientes solo por `get_http_client()` (`PinnedHttpClient`: https:443, IP pública fijada, sin redirecciones; tests con `FakeHttpClient`/`wordpress_site` vía `set_http_client`). Credencial Fernet con `DESTINATION_SECRET_KEY` (sin clave → desactivados); `WordPressClient` es la base para el envío de la fase 47
 - v2.2 fase 45: asistente del editor (`utils/ai/assist.py`; rutas `admin.post_ai_assist` SSE y `admin.post_ai_metadata` JSON; `static/js/admin-ai-assist.js` sobre `window.postEditor`). Las propuestas nunca se guardan en servidor; aceptar marca `ai_assisted=1` → `ai_assistance='assisted'` si era `None`. El límite `scope='ai'` es común a borradores y asistente
 - v2.2 fase 43: capa de IA en `utils/ai/` (contrato `AIProvider`, `AnthropicProvider` con SDK `anthropic` 2.x, `FakeProvider`, `get_ai_provider()`, estado en `/health`, evento `ai.call`). Salida estructurada con `output_config.format` + validación propia (no `parse()`). Tests sin red; humo real con `-m anthropic_live`
 - v2.1: hreflang self-referencing (macro `canonical_links()` en `templates/macros/seo.html`, usada por `blog.html`/`post_detail.html`/`contact.html`, coherente con `canonical`; desde 2026-12-05 cada `/blog?page=N` es canónica de sí misma) + `BreadcrumbList` JSON-LD (`utils/seo_helpers.py`: `breadcrumb_list_json_ld`/`blog_breadcrumb_json_ld`/`post_breadcrumb_json_ld`) en post detail y listado; 183 tests unitarios (+39 desde v2.0)
