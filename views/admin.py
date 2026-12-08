@@ -13,9 +13,13 @@ from flask import (
 from flask_login import login_required, current_user
 from flask.typing import ResponseReturnValue
 from models import db
-from models.post import AI_GENERATED, Post
+from models.post import AI_ASSISTED, AI_GENERATED, Post
 from models.user import User
-from utils.ai import AIDisabledError, AIError, NullProvider, get_ai_provider
+from utils.ai import AIDisabledError, AIError, NullProvider, TextRequest, get_ai_provider
+from utils.ai.assist import (
+    ASSIST_ACTIONS, build_assist_request, build_metadata_request, clean_assist_output, normalize_metadata,
+    parse_assist_form, parse_metadata_form,
+)
 from utils.ai.drafts import (
     LENGTHS, TONES, DraftOptions, build_draft_request, parse_draft_form, split_draft, sse_event,
 )
@@ -86,6 +90,21 @@ def _ai_user_key() -> str:
     return str(_current_admin().id)
 
 
+def _ai_assisted_in_form() -> bool:
+    """El editor marca ai_assisted=1 cuando el autor acepta una propuesta de la IA."""
+    return request.form.get('ai_assisted') == '1'
+
+
+def _render_post_form(post: Post | None) -> str:
+    """Formulario de entrada con el panel del asistente de IA."""
+    return render_template(
+        'admin/post_form.html',
+        post=post,
+        assist_actions=ASSIST_ACTIONS,
+        ai_disabled_message=_ai_disabled_message(),
+    )
+
+
 # ── Dashboard de posts ───────────────────────────────────────────────────────
 
 @admin_bp.route('/')
@@ -113,7 +132,7 @@ def post_new() -> ResponseReturnValue:
 
         if not title or not content:
             flash('El título y el contenido son obligatorios.', 'error')
-            return render_template('admin/post_form.html', post=None)
+            return _render_post_form(None)
 
         slug = Post.create_slug(title)
         post = Post(
@@ -123,6 +142,7 @@ def post_new() -> ResponseReturnValue:
             slug=slug,
             tags=tags or None,
             user_id=_current_admin().id,
+            ai_assistance=AI_ASSISTED if _ai_assisted_in_form() else None,
         )
         if action == 'publish':
             post.publish()
@@ -136,7 +156,7 @@ def post_new() -> ResponseReturnValue:
         flash(f'Post "{title}" {"publicado" if post.is_published else "guardado como borrador"}.', 'success')
         return redirect(url_for('admin.dashboard'))
 
-    return render_template('admin/post_form.html', post=None)
+    return _render_post_form(None)
 
 
 # ── Nueva entrada con IA (GEN-01) ────────────────────────────────────────────
@@ -245,6 +265,77 @@ def post_ai_stream() -> ResponseReturnValue:
     )
 
 
+# ── Asistente del editor (GEN-02, GEN-03) ────────────────────────────────────
+
+def _assist_events(text_request: TextRequest) -> Iterator[DraftEvent]:
+    """Propuesta en streaming: ('chunk', {text}) y al final ('done', {text}) o ('error', {message}).
+
+    No guarda nada: el autor decide en el navegador si acepta la propuesta.
+    """
+    parts: list[str] = []
+    try:
+        for chunk in get_ai_provider().stream_text(text_request):
+            parts.append(chunk)
+            yield 'chunk', {'text': chunk}
+        text = clean_assist_output(''.join(parts))
+    except AIError as exc:
+        yield 'error', {'message': exc.user_message}
+        return
+    except Exception:
+        logger.exception('ai_assist_failed', operation=text_request.operation_name)
+        yield 'error', {'message': 'La IA no ha podido completar la propuesta. Inténtalo de nuevo.'}
+        return
+    yield 'done', {'text': text}
+
+
+@admin_bp.route('/post/ai/assist', methods=['POST'])
+@admin_required
+@rate_limited(_ai_rate_limit, scope='ai', key_func=_ai_user_key)
+def post_ai_assist() -> ResponseReturnValue:
+    """Reescribe, resume o corrige un texto y devuelve la propuesta en streaming (SSE)."""
+    disabled = _ai_disabled_message()
+    if disabled:
+        return jsonify({'error': disabled}), 503
+    options = parse_assist_form(request.form)
+    if isinstance(options, list):
+        return jsonify({'errors': options}), 400
+
+    text_request = build_assist_request(options)
+
+    def events() -> Iterator[str]:
+        for name, data in _assist_events(text_request):
+            yield sse_event(name, data)
+
+    return Response(
+        stream_with_context(events()),
+        mimetype='text/event-stream',
+        headers={'X-Accel-Buffering': 'no', 'Cache-Control': 'no-cache'},
+    )
+
+
+@admin_bp.route('/post/ai/metadata', methods=['POST'])
+@admin_required
+@rate_limited(_ai_rate_limit, scope='ai', key_func=_ai_user_key)
+def post_ai_metadata() -> ResponseReturnValue:
+    """Propone título, meta description y etiquetas para el artículo (JSON)."""
+    disabled = _ai_disabled_message()
+    if disabled:
+        return jsonify({'error': disabled}), 503
+    data = parse_metadata_form(request.form)
+    if isinstance(data, list):
+        return jsonify({'errors': data}), 400
+    try:
+        structured = get_ai_provider().generate_structured(build_metadata_request(data))
+        suggestion = normalize_metadata(structured.value, data.title)
+    except AIError as exc:
+        return jsonify({'error': exc.user_message}), 502
+    return jsonify({
+        'title': suggestion.title,
+        'meta_description': suggestion.meta_description,
+        'tags': suggestion.tags_csv,
+    })
+
+
 @admin_bp.route('/post/<int:post_id>/edit', methods=['GET', 'POST'])
 @admin_required
 def post_edit(post_id: int) -> ResponseReturnValue:
@@ -259,13 +350,15 @@ def post_edit(post_id: int) -> ResponseReturnValue:
 
         if not title or not content:
             flash('El título y el contenido son obligatorios.', 'error')
-            return render_template('admin/post_form.html', post=post)
+            return _render_post_form(post)
 
         post.title = title
         post.content = content
         post.summary = summary or None
         post.tags = tags or None
         post.updated_at = datetime.now(timezone.utc)
+        if post.ai_assistance is None and _ai_assisted_in_form():
+            post.ai_assistance = AI_ASSISTED
 
         if action == 'publish' and not post.is_published:
             post.publish()
@@ -280,7 +373,7 @@ def post_edit(post_id: int) -> ResponseReturnValue:
         flash(f'Post "{title}" actualizado.', 'success')
         return redirect(url_for('admin.dashboard'))
 
-    return render_template('admin/post_form.html', post=post)
+    return _render_post_form(post)
 
 
 @admin_bp.route('/post/<int:post_id>/delete', methods=['POST'])
