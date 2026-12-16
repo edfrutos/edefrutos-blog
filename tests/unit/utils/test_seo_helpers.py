@@ -291,3 +291,8 @@ def test_post_breadcrumb_json_ld_fields(app, admin_user, db_session):
             'name': 'Breadcrumb Post',
             'item': 'https://test.example.com/post/breadcrumb-post',
         }
+
+
+def test_plain_text_from_markdown_strips_image_classes():
+    text = plain_text_from_markdown('![Foto](/static/uploads/a.jpg){.full}La línea de comandos')
+    assert text == 'La línea de comandos'

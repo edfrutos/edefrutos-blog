@@ -8,6 +8,7 @@ import pytest
 
 from utils.markdown_helpers import (
     extract_first_markdown_image_url,
+    render_post_markdown,
     resolve_public_media_url,
     rewrite_markdown_image_urls,
 )
@@ -118,3 +119,10 @@ def test_rewrite_markdown_image_urls_external_stays_img(app):
         assert '<img' in result
         assert 'https://cdn.example/x.jpg' in result
         assert '<picture>' not in result
+
+
+def test_render_post_markdown_img_attrs_without_stray_slash(app):
+    """El "/" de cierre que emite Markdown no debe quedar entre los atributos."""
+    with app.app_context():
+        html = render_post_markdown('![remota](https://cdn.example/x.jpg){.full}')
+        assert '<img alt="remota" class="full" src="https://cdn.example/x.jpg">' in html

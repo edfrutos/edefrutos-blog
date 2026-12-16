@@ -499,7 +499,8 @@ tr:hover td { background: var(--light); }
 .badge-warning { background: var(--warning-bg); color: var(--warning-text); }
 .badge-info    { background: var(--info-bg); color: var(--info-text); }
 
-.post-content { line-height: 1.8; max-width: var(--prose-max); }
+/* Mismo ancho que la cabecera del artículo y que la vista previa del editor */
+.post-content { line-height: 1.8; }
 .post-content h1, .post-content h2, .post-content h3 { margin: 1.4em 0 0.6em; color: var(--dark); }
 .post-content ul, .post-content ol { margin: 0.8em 0 0.8em 1.5em; }
 .post-content li { margin-bottom: 0.3em; }
@@ -622,6 +623,15 @@ footer a:focus-visible {
     flex: 1;
     min-width: 0;
 }
+/* Con AVIF/WebP la imagen va dentro de <picture>: el elemento flexible es el <picture> */
+.post-card-content > picture {
+    display: block;
+    flex: 0 0 40%;
+    max-width: 40%;
+}
+.post-card-content > picture .post-featured-image {
+    max-width: 100%;
+}
 .post-card-placeholder {
     flex: 0 0 40%;
     max-width: 40%;
@@ -694,6 +704,7 @@ footer a:focus-visible {
 
 pre { background: var(--code-block-bg); color: var(--code-block-text); padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 0.88em; }
 code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.88em; }
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
 
 .profile-menu { position: relative; }
 .profile-avatar {
@@ -1398,6 +1409,23 @@ code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-si
     line-height: 1.8;
 }
 
+/* easymde.min.css se carga después y pone fondo claro a los bloques de código */
+.EasyMDEContainer .editor-preview pre,
+.EasyMDEContainer .editor-preview-side pre {
+    background: var(--code-block-bg);
+    color: var(--code-block-text);
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.EasyMDEContainer .editor-preview pre code,
+.EasyMDEContainer .editor-preview-side pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+}
+
 .editor-preview img,
 .editor-preview-side img,
 .post-content img {
@@ -2000,6 +2028,7 @@ code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-si
     .page-wrapper { padding: 0 12px; margin-top: 20px; }
     .card { padding: 18px; }
     .post-card-content { flex-direction: column; }
+    .post-card-content > picture,
     .post-featured-image,
     .post-card-placeholder {
         width: 100%;

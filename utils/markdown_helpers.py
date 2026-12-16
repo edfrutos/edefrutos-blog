@@ -71,7 +71,7 @@ _IMG_TAG_RE = re.compile(
 
 def _img_attrs_from_tag_parts(prefix: str, suffix: str) -> str:
     """Atributos img excepto src, con espacio inicial para concatenar en markup."""
-    combined = f'{prefix} {suffix}'.strip()
+    combined = f'{prefix} {suffix}'.strip().removesuffix('/').strip()
     return f' {combined}' if combined else ''
 
 

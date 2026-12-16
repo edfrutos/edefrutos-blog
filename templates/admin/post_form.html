@@ -228,7 +228,11 @@ const easyMDE = new EasyMDE({
         "guide"
     ],
     previewRender: function(plainText) {
-        return this.parent.markdown(plainText);
+        // marked no entiende attr_list: aplica ![alt](url){.clase} como en el blog
+        return this.parent.markdown(plainText).replace(
+            /<img([^>]*?)\s*\/?>\{\.(left|right|center|full)\}/g,
+            '<img$1 class="$2">'
+        );
     },
     renderingConfig: {
         singleLineBreaks: false,
@@ -308,7 +312,15 @@ function uploadImage() {
         const formData = new FormData();
         formData.append('image', file);
 
-        easyMDE.codemirror.replaceSelection(IMG_PLACEHOLDER);
+        // La imagen va en su propio párrafo: pegada al texto, {.full} o {.center} no se ven bien
+        const cm = easyMDE.codemirror;
+        const from = cm.getCursor('from');
+        const to = cm.getCursor('to');
+        const before = cm.getLine(from.line).slice(0, from.ch);
+        const after = cm.getLine(to.line).slice(to.ch);
+        const pre = before.trim() ? '\n\n' : '';
+        const post = after.trim() ? '\n\n' : '';
+        cm.replaceSelection(pre + IMG_PLACEHOLDER + post);
 
         fetch(uploadUrl, {
             method: 'POST',

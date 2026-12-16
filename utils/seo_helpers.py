@@ -35,6 +35,7 @@ def plain_text_from_markdown(content: str) -> str:
     """Extrae texto legible aproximado del Markdown del post."""
     text = re.sub(r'```.*?```', ' ', content, flags=re.DOTALL)
     text = re.sub(r'!\[[^\]]*\]\([^)]+\)', ' ', text)
+    text = re.sub(r'\{:?\s*\.[\w-]+(?:\s+\.[\w-]+)*\s*\}', ' ', text)  # attr_list: {.full}
     text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', text)
     text = re.sub(r'[#*`>_~|]', '', text)
     return ' '.join(text.split())
