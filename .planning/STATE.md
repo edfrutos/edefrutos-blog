@@ -28,7 +28,7 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 ## Current Position
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — definido 2026-12-06
-Next: cerrar v2.2 (auditoría del milestone y archivo), tras probar IA y destinos contra servicios reales
+Next: pruebas reales con [v2.2-UAT.md](v2.2-UAT.md) (IA y destinos contra servicios reales); después, cerrar v2.2 (auditoría del milestone y archivo)
 
 ```
 Progress: v2.2 [6/6 phases]
