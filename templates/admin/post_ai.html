@@ -5,7 +5,7 @@
 
 {% block content %}
 
-{% call page_header('Nueva entrada con IA', 'La IA escribe un borrador en Markdown; se guarda sin publicar para que lo revises.') %}
+{% call page_header('Nueva entrada con IA', 'La IA escribe un borrador en Markdown a partir de tu prompt, una URL o un contexto; se guarda sin publicar para que lo revises.') %}
 <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">Volver</a>
 {% endcall %}
 
@@ -19,11 +19,34 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <div class="post-form__section card">
+        <p class="form-hint" id="aiSourcesHint">Rellena al menos uno: prompt, URL de referencia o contexto. Puedes combinarlos.</p>
+
         <div class="form-group">
-            <label for="topic">Tema *</label>
+            <label for="instructions">Prompt y directrices</label>
+            <textarea id="instructions" name="instructions" rows="5" maxlength="{{ instructions_max }}"
+                      aria-describedby="instructions-hint aiSourcesHint">{{ form.get('instructions', '') }}</textarea>
+            <p class="form-hint" id="instructions-hint">Qué quieres que escriba y cómo: enfoque, estructura, qué incluir o evitar. Manda sobre el material de referencia.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="source_url">URL de referencia <span class="text-muted">(opcional)</span></label>
+            <input type="url" id="source_url" name="source_url" value="{{ form.get('source_url', '') }}"
+                   maxlength="2000" placeholder="https://…" inputmode="url" aria-describedby="source-url-hint">
+            <p class="form-hint" id="source-url-hint">Se lee el texto principal de la página (solo https). La entrada la citará como fuente.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="context">Contexto <span class="text-muted">(opcional)</span></label>
+            <textarea id="context" name="context" rows="10" maxlength="{{ context_max }}"
+                      aria-describedby="context-hint">{{ form.get('context', '') }}</textarea>
+            <p class="form-hint" id="context-hint">Pega notas, un esquema, documentación o un texto de partida (hasta {{ '{:,}'.format(context_max).replace(',', '.') }} caracteres). La IA se basa en él sin inventar datos.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="topic">Tema <span class="text-muted">(opcional)</span></label>
             <input type="text" id="topic" name="topic" value="{{ form.get('topic', '') }}"
-                   maxlength="300" required aria-describedby="topic-hint">
-            <p class="form-hint" id="topic-hint">De qué trata la entrada, en una frase.</p>
+                   maxlength="300" aria-describedby="topic-hint">
+            <p class="form-hint" id="topic-hint">De qué trata la entrada, en una frase. Si no lo indicas, se deduce del resto.</p>
         </div>
 
         <div class="form-group">
@@ -49,11 +72,6 @@
             <input type="text" id="audience" name="audience" value="{{ form.get('audience', '') }}"
                    maxlength="200" aria-describedby="audience-hint">
             <p class="form-hint" id="audience-hint">Por ejemplo: «desarrolladores que empiezan con Docker».</p>
-        </div>
-
-        <div class="form-group">
-            <label for="instructions">Instrucciones adicionales <span class="text-muted">(opcional)</span></label>
-            <textarea id="instructions" name="instructions" rows="4" maxlength="2000">{{ form.get('instructions', '') }}</textarea>
         </div>
 
         <div class="export-form-actions">

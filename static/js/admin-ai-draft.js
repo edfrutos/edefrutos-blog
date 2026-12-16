@@ -116,7 +116,10 @@
             alertBox.textContent = '';
             preview.textContent = '';
             preview.hidden = false;
-            status.textContent = 'Generando el borrador… puede tardar un poco antes de empezar a escribir.';
+            var sourceUrl = String(body.get('source_url') || '').trim();
+            status.textContent = sourceUrl
+                ? 'Leyendo la URL de referencia y generando el borrador… puede tardar un poco.'
+                : 'Generando el borrador… puede tardar un poco antes de empezar a escribir.';
             setBusy(true);
 
             fetch(streamUrl, {

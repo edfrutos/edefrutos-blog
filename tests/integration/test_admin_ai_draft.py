@@ -18,6 +18,9 @@ from tests.conftest import ADMIN_PASSWORD, ADMIN_USERNAME
 from tests.integration.conftest import extract_csrf_token
 from utils.ai import AIRateLimitError, init_ai
 from utils.ai.fake import FakeProvider
+from utils.destinations.app import set_http_client
+from utils.destinations.fake import FakeHttpClient
+from utils.destinations.http import HttpRequestError, HttpResponse
 
 STREAM_URL = '/admin/post/ai/stream'
 FORM_URL = '/admin/post/ai'
@@ -155,7 +158,7 @@ def test_stream_invalid_form_returns_400_json(admin: FlaskClient) -> None:
     response = admin.post(STREAM_URL, data={'topic': '', 'tone': 'x'})
     assert response.status_code == 400
     errors = response.get_json()['errors']
-    assert any('obligatorio' in e for e in errors)
+    assert any('prompt' in e for e in errors)
 
 
 # ── Sin JavaScript ───────────────────────────────────────────────────────────
@@ -188,7 +191,7 @@ def test_form_post_error_flashes_and_keeps_values(ai_app: Flask, fake: FakeProvi
 def test_form_post_invalid_returns_400(admin: FlaskClient) -> None:
     response = admin.post(FORM_URL, data={'topic': ''})
     assert response.status_code == 400
-    assert 'El tema es obligatorio.' in response.get_data(as_text=True)
+    assert 'Escribe un prompt, una URL de referencia o un contexto' in response.get_data(as_text=True)
 
 
 def test_notice_disappears_after_publishing(ai_app: Flask, fake: FakeProvider, admin: FlaskClient) -> None:
@@ -270,3 +273,81 @@ def test_rate_limit_per_user_does_not_affect_contact() -> None:
         'name': 'Ana', 'email': 'ana@example.com', 'subject': 'Hola', 'message': 'Mensaje de prueba suficiente.',
     })
     assert contact.status_code != 429
+
+
+# ── Prompt, URL y contexto (GEN-06) ──────────────────────────────────────────
+
+SOURCE = 'https://docs.example.com/gunicorn'
+SOURCE_HTML = (
+    '<html><head><title>Docs</title></head><body><nav>Menú</nav><article><h1>Workers de Gunicorn</h1>'
+    '<p>' + 'Gunicorn admite workers síncronos y gthread con varios hilos. ' * 6 + '</p></article></body></html>'
+).encode()
+
+
+def _site(ai_app: Flask, response: HttpResponse | HttpRequestError | None = None) -> FakeHttpClient:
+    http = FakeHttpClient()
+    http.add('GET', SOURCE, response or HttpResponse(status=200, body=SOURCE_HTML,
+                                                     headers={'content-type': 'text/html; charset=utf-8'}))
+    set_http_client(ai_app, http)
+    return http
+
+
+def test_stream_with_url_uses_page_text(ai_app: Flask, fake: FakeProvider, admin: FlaskClient) -> None:
+    http = _site(ai_app)
+    fake.queue_text(['# Hilos en Gunicorn\n\nCuerpo.\n\n## Fuente\n' + SOURCE])
+
+    response = admin.post(STREAM_URL, data={'instructions': 'Explica los workers', 'source_url': SOURCE})
+
+    assert response.status_code == 200
+    assert [e for e, _ in _events(response.get_data(as_text=True))][-1] == 'done'
+    assert [r.url for r in http.requests] == [SOURCE]
+    [request] = fake.calls
+    assert f'<pagina_web url="{SOURCE}" titulo="Workers de Gunicorn">' in request.prompt
+    assert 'workers síncronos y gthread' in request.prompt and 'Menú' not in request.prompt
+    assert 'Explica los workers' in request.prompt
+    with ai_app.app_context():
+        post = db.session.query(Post).order_by(Post.id.desc()).first()
+        assert post is not None and post.title == 'Hilos en Gunicorn' and not post.is_published
+
+
+def test_stream_url_error_returns_400_without_calling_ai(ai_app: Flask, fake: FakeProvider, admin: FlaskClient) -> None:
+    _site(ai_app, HttpResponse(status=404, body=b'no'))
+    response = admin.post(STREAM_URL, data={'source_url': SOURCE})
+    assert response.status_code == 400
+    assert response.get_json()['errors'] == ['URL de referencia: la página no existe.']
+    assert fake.calls == []
+
+
+def test_stream_internal_url_rejected_without_request(ai_app: Flask, fake: FakeProvider, admin: FlaskClient) -> None:
+    http = _site(ai_app)
+    response = admin.post(STREAM_URL, data={'source_url': 'https://127.0.0.1/admin'})
+    assert response.status_code == 400
+    assert 'interna' in response.get_json()['errors'][0]
+    assert http.requests == [] and fake.calls == []
+
+
+def test_stream_with_context_only(ai_app: Flask, fake: FakeProvider, admin: FlaskClient) -> None:
+    fake.queue_text(['Cuerpo sin título.'])
+    response = admin.post(STREAM_URL, data={'context': 'Notas: usar --threads 4'})
+    assert [e for e, _ in _events(response.get_data(as_text=True))][-1] == 'done'
+    assert '<contexto_del_autor>\nNotas: usar --threads 4\n</contexto_del_autor>' in fake.calls[0].prompt
+    with ai_app.app_context():
+        post = db.session.query(Post).order_by(Post.id.desc()).first()
+        assert post is not None and post.title == 'Borrador'
+
+
+def test_form_post_url_error_keeps_values(ai_app: Flask, fake: FakeProvider, admin: FlaskClient) -> None:
+    _site(ai_app, HttpRequestError('timeout', 'El sitio no ha respondido a tiempo.'))
+    response = admin.post(FORM_URL, data={'source_url': SOURCE, 'context': 'Mis notas <b>', 'instructions': 'Hazlo breve'})
+    assert response.status_code == 400
+    html = response.get_data(as_text=True)
+    assert 'URL de referencia: El sitio no ha respondido a tiempo.' in html
+    assert f'value="{SOURCE}"' in html and 'Mis notas &lt;b&gt;</textarea>' in html and 'Hazlo breve</textarea>' in html
+    assert fake.calls == []
+
+
+def test_form_shows_prompt_url_and_context_fields(admin: FlaskClient) -> None:
+    html = admin.get(FORM_URL).get_data(as_text=True)
+    assert 'Prompt y directrices' in html and 'name="source_url"' in html and 'name="context"' in html
+    assert 'maxlength="50000"' in html and 'maxlength="5000"' in html
+    assert 'name="topic"' in html and 'id="topic" name="topic" value="" maxlength="300" required' not in html

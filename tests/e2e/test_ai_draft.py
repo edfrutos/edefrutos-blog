@@ -15,7 +15,8 @@ def _open_ai_form(page: Page) -> None:
     page.goto('/admin/')
     page.get_by_role('link', name='Nueva entrada con IA').click()
     expect(page).to_have_url(re.compile(r'/admin/post/ai$'))
-    page.get_by_label('Tema *').fill('Despliegue con Gunicorn y hilos')
+    page.get_by_label('Prompt y directrices').fill('Tutorial breve con un ejemplo de configuración')
+    page.get_by_label('Contexto').fill('Notas: gunicorn --workers 2 --threads 4')
 
 
 def test_ai_draft_generate_review_publish(logged_in_page: Page, fake_ai: FakeProvider) -> None:
@@ -27,6 +28,8 @@ def test_ai_draft_generate_review_publish(logged_in_page: Page, fake_ai: FakePro
 
     expect(logged_in_page).to_have_url(re.compile(r'/admin/post/\d+/edit'), timeout=15000)
     expect(logged_in_page.get_by_text('Borrador generado por IA')).to_be_visible()
+    prompt = fake_ai.calls[-1].prompt
+    assert 'Tutorial breve' in prompt and '<contexto_del_autor>\nNotas: gunicorn --workers 2 --threads 4' in prompt
     expect(logged_in_page.locator('#title')).to_have_value(title)
     expect(logged_in_page.locator('.CodeMirror')).to_contain_text('Párrafo generado por la IA.', timeout=15000)
 

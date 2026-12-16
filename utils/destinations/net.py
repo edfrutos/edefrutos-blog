@@ -21,6 +21,7 @@ Resolver = Callable[[str], list[str]]
 
 _BLOCKED_SUFFIXES = ('.localhost', '.local', '.internal', '.intranet', '.lan', '.home.arpa', '.localdomain')
 BASE_URL_MAX = 255
+PAGE_URL_MAX = 2000
 
 
 class UnsafeURLError(ValueError):
@@ -70,7 +71,14 @@ def validate_base_url(raw: str) -> str:
     if port not in (None, 443):
         raise UnsafeURLError('Solo se admite el puerto estándar de HTTPS (443).')
 
-    host = (parts.hostname or '').rstrip('.').lower()
+    _, netloc = _check_host(parts.hostname)
+    path = parts.path.rstrip('/')
+    return f'https://{netloc}{path}'
+
+
+def _check_host(hostname: str | None) -> tuple[str, str]:
+    """(host, netloc) normalizados; ``UnsafeURLError`` si el host es interno o no es un dominio."""
+    host = (hostname or '').rstrip('.').lower()
     if not host:
         raise UnsafeURLError('La URL no tiene un dominio válido.')
     literal = _ip(host)
@@ -81,10 +89,35 @@ def validate_base_url(raw: str) -> str:
         raise UnsafeURLError('La URL apunta a un nombre de red local.')
     elif '.' not in host:
         raise UnsafeURLError('Usa el dominio completo del sitio (por ejemplo, https://blog.ejemplo.com).')
-
-    path = parts.path.rstrip('/')
     netloc = f'[{host}]' if isinstance(literal, ipaddress.IPv6Address) else host
-    return f'https://{netloc}{path}'
+    return host, netloc
+
+
+def validate_page_url(raw: str, *, max_length: int = PAGE_URL_MAX) -> str:
+    """Normaliza la URL de una página pública (admite ``?query``; quita el ``#fragmento``).
+
+    Mismas reglas de host y puerto que ``validate_base_url``; la resolución DNS a IPs
+    públicas la hace el cliente HTTP en el momento de conectar.
+    """
+    url = raw.strip()
+    if not url:
+        raise UnsafeURLError('La URL es obligatoria.')
+    if len(url) > max_length:
+        raise UnsafeURLError(f'La URL no puede superar {max_length} caracteres.')
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        raise UnsafeURLError('La URL no es válida.') from None
+    if parts.scheme.lower() != 'https':
+        raise UnsafeURLError('Solo se admiten URLs https://.')
+    if parts.username is not None or parts.password is not None:
+        raise UnsafeURLError('No incluyas usuario ni contraseña en la URL.')
+    if port not in (None, 443):
+        raise UnsafeURLError('Solo se admite el puerto estándar de HTTPS (443).')
+    _, netloc = _check_host(parts.hostname)
+    query = f'?{parts.query}' if parts.query else ''
+    return f'https://{netloc}{parts.path or "/"}{query}'
 
 
 def system_resolver(host: str) -> list[str]:

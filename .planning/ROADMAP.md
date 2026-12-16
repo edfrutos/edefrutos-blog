@@ -31,6 +31,7 @@ Requisitos: [REQUIREMENTS.md](REQUIREMENTS.md)
 | 45 | Asistente en el editor | Reescribir/resumir/corregir y proponer título, meta y etiquetas | GEN-02, GEN-03 | Complete (2/2) |
 | 46 | Destinos externos | CRUD de sitios WordPress con credenciales cifradas y prueba de conexión | DEST-01..04 | Complete (1/1) |
 | 47 | Envío revisado | Enviar una entrada revisada a un destino, con registro y reenvío | SEND-01..04 | Complete (1/1) |
+| 48 | Borrador con contexto | Generar la entrada desde un prompt, una URL o un contexto pegado | GEN-06 | Complete (1/1) |
 
 Orden: 43 → 44 → 45 y 43 → 46 → 47 (46 no depende de la IA; 45 y 46 pueden ir en paralelo).
 
@@ -113,6 +114,19 @@ Orden: 43 → 44 → 45 y 43 → 46 → 47 (46 no depende de la IA; 45 y 46 pued
 1. El envío crea la entrada en el estado configurado del destino (borrador por defecto) y guarda ID y URL remotos.
 2. Reenviar actualiza la misma entrada remota.
 3. Tests con un servidor WordPress simulado (respuestas HTTP grabadas); ninguna petición real en CI.
+
+### Phase 48: Borrador con contexto
+
+**Goal:** Que la IA cree la entrada a partir del material del autor (prompt con directrices, URL de referencia o contexto pegado), siguiendo sus directrices.
+
+**Requirements:** GEN-06
+
+**Plans:** [48-01](phases/48-borrador-con-contexto/48-01-PLAN.md) — [investigación](phases/48-borrador-con-contexto/48-RESEARCH.md)
+
+**Success Criteria:**
+1. Basta con un prompt, una URL o un contexto, y se pueden combinar.
+2. La URL se lee con protección SSRF y su texto llega al prompt delimitado, como datos.
+3. Si la URL falla, mensaje claro y sin llamar a la IA.
 
 <details>
 <summary>✅ v2.1 SEO Semantic Enhancements (Phases 41-42) — SHIPPED 2026-08-14</summary>

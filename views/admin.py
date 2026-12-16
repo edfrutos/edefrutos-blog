@@ -4,6 +4,7 @@ from collections.abc import Iterator
 from datetime import datetime, timezone
 from functools import wraps
 from typing import TypeVar, Callable, Any, cast
+from urllib.parse import urlsplit
 
 import structlog
 from flask import (
@@ -21,8 +22,11 @@ from utils.ai.assist import (
     parse_assist_form, parse_metadata_form,
 )
 from utils.ai.drafts import (
-    LENGTHS, TONES, DraftOptions, build_draft_request, parse_draft_form, split_draft, sse_event,
+    CONTEXT_MAX, DRAFT_FORM_FIELDS, INSTRUCTIONS_MAX, LENGTHS, TONES, DraftOptions,
+    build_draft_request, parse_draft_form, split_draft, sse_event,
 )
+from utils.ai.sources import SourceError, SourcePage, fetch_source_page
+from utils.destinations.app import get_http_client
 from utils.rate_limit import rate_limited
 from utils.image_helpers import optimize_image_variants_for_upload
 from utils.og_image import sync_post_og_image, write_og_companion_from_jpeg_bytes
@@ -164,7 +168,19 @@ def post_new() -> ResponseReturnValue:
 DraftEvent = tuple[str, dict[str, object]]
 
 
-def _draft_events(options: DraftOptions, user_id: int) -> Iterator[DraftEvent]:
+def _fetch_source(options: DraftOptions) -> SourcePage | None:
+    """Descarga la URL de referencia, si la hay; lanza ``SourceError`` con el motivo."""
+    if not options.source_url:
+        return None
+    page = fetch_source_page(get_http_client(), options.source_url)
+    logger.info('ai_draft_source_fetched', host=urlsplit(page.url).hostname,
+                chars=len(page.text), truncated=page.truncated)
+    return page
+
+
+def _draft_events(
+    options: DraftOptions, user_id: int, source: SourcePage | None = None
+) -> Iterator[DraftEvent]:
     """Genera el borrador y lo guarda solo si la IA terminó sin error.
 
     Emite ('chunk', {text}), y al final ('done', {post_id, edit_url}) o
@@ -172,10 +188,11 @@ def _draft_events(options: DraftOptions, user_id: int) -> Iterator[DraftEvent]:
     """
     parts: list[str] = []
     try:
-        for chunk in get_ai_provider().stream_text(build_draft_request(options)):
+        for chunk in get_ai_provider().stream_text(build_draft_request(options, source)):
             parts.append(chunk)
             yield 'chunk', {'text': chunk}
-        title, content = split_draft(''.join(parts), options.topic)
+        fallback = options.topic or (source.title if source else '') or options.fallback_title
+        title, content = split_draft(''.join(parts), fallback)
         post = Post(
             title=title,
             content=content,
@@ -208,6 +225,8 @@ def _render_post_ai(form: dict[str, str] | None = None, status: int = 200) -> Re
         form=form or {},
         tones=TONES,
         lengths=LENGTHS,
+        instructions_max=INSTRUCTIONS_MAX,
+        context_max=CONTEXT_MAX,
         ai_disabled_message=_ai_disabled_message(),
     ), status
 
@@ -220,7 +239,7 @@ def post_ai() -> ResponseReturnValue:
     if request.method == 'GET':
         return _render_post_ai()
 
-    form = {key: request.form.get(key, '') for key in ('topic', 'tone', 'length', 'audience', 'instructions')}
+    form = {key: request.form.get(key, '') for key in DRAFT_FORM_FIELDS}
     disabled = _ai_disabled_message()
     if disabled:
         flash(disabled, 'error')
@@ -230,8 +249,13 @@ def post_ai() -> ResponseReturnValue:
         for error in options:
             flash(error, 'error')
         return _render_post_ai(form, 400)
+    try:
+        source = _fetch_source(options)
+    except SourceError as exc:
+        flash(exc.message, 'error')
+        return _render_post_ai(form, 400)
 
-    for name, data in _draft_events(options, _current_admin().id):
+    for name, data in _draft_events(options, _current_admin().id, source):
         if name == 'done':
             return redirect(str(data['edit_url']))
         if name == 'error':
@@ -251,11 +275,15 @@ def post_ai_stream() -> ResponseReturnValue:
     options = parse_draft_form(request.form)
     if isinstance(options, list):
         return jsonify({'errors': options}), 400
+    try:
+        source = _fetch_source(options)
+    except SourceError as exc:
+        return jsonify({'errors': [exc.message]}), 400
 
     user_id = _current_admin().id
 
     def events() -> Iterator[str]:
-        for name, data in _draft_events(options, user_id):
+        for name, data in _draft_events(options, user_id, source):
             yield sse_event(name, data)
 
     return Response(

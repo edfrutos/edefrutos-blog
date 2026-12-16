@@ -4,18 +4,18 @@ milestone: v2.2
 milestone_name: Contenido asistido por IA y envío a sitios externos
 status: phases_complete
 last_updated: "2026-12-08T00:00:00Z"
-last_activity: 2026-12-08 — fase 47 completada (envío revisado); v2.2 con todas sus fases
+last_activity: 2026-12-15 — fase 48 completada (borrador con contexto: prompt, URL o texto pegado)
 progress:
   total_phases: 0
-  completed_phases: 5
-  total_plans: 8
-  completed_plans: 8
+  completed_phases: 6
+  total_plans: 9
+  completed_plans: 9
   percent: 0
 ---
 
 # Project State
 
-**Last updated:** 2026-12-08 — fase 47 completada
+**Last updated:** 2026-12-15 — fase 48 completada
 
 ## Project Reference
 
@@ -31,11 +31,12 @@ Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — def
 Next: cerrar v2.2 (auditoría del milestone y archivo), tras probar IA y destinos contra servicios reales
 
 ```
-Progress: v2.2 [5/5 phases]
+Progress: v2.2 [6/6 phases]
 ```
 
 ## Accumulated Context
 
+- v2.2 fase 48: borrador con contexto (`utils/ai/sources.py`, `validate_page_url`). En el sandbox, el proxy sustituye cualquier clave de `api.anthropic.com`: arrancar el servidor con `api.anthropic.com` en `NO_PROXY`
 - v2.2 fase 47: envío a WordPress (`views/sends.py`, `utils/destinations/payload.py`, `WordPressClient.send_post`, `models/post_send.py`). HTML con `render_post_markdown()` (también lo usa el filtro Jinja) y URLs absolutas; reenvío por `last_remote_id` (último envío correcto) sin enviar `status`
 - v2.2 fase 46: destinos WordPress (`models/destination.py`, `utils/destinations/`, `views/destinations.py` sobre `admin_bp`). Peticiones salientes solo por `get_http_client()` (`PinnedHttpClient`: https:443, IP pública fijada, sin redirecciones; tests con `FakeHttpClient`/`wordpress_site` vía `set_http_client`). Credencial Fernet con `DESTINATION_SECRET_KEY` (sin clave → desactivados); `WordPressClient` es la base para el envío de la fase 47
 - v2.2 fase 45: asistente del editor (`utils/ai/assist.py`; rutas `admin.post_ai_assist` SSE y `admin.post_ai_metadata` JSON; `static/js/admin-ai-assist.js` sobre `window.postEditor`). Las propuestas nunca se guardan en servidor; aceptar marca `ai_assisted=1` → `ai_assistance='assisted'` si era `None`. El límite `scope='ai'` es común a borradores y asistente
