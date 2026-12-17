@@ -5,16 +5,19 @@ from flask import current_app
 
 from alembic import context
 
+from utils.logging_config import LOGGING_CONFIGURED
+
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
 
 # Interpret the config file for Python logging.
-# This line sets up loggers basically.
-# disable_existing_loggers=False: create_app() ejecuta upgrade() al arrancar y,
-# sin esto, fileConfig desactiva los loggers de la app ya creados (p. ej. 'app'),
-# silenciando todos sus avisos durante el resto del proceso.
-fileConfig(config.config_file_name, disable_existing_loggers=False)
+# create_app() configura los logs (setup_logging) y después ejecuta upgrade():
+# aplicar aquí alembic.ini dejaría la raíz en WARN y se perderían todos los
+# eventos INFO de la app (ai.call, envíos…). Solo se usa cuando nadie los configuró.
+# disable_existing_loggers=False: no desactivar loggers ya creados (p. ej. 'app').
+if not current_app.extensions.get(LOGGING_CONFIGURED):
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 logger = logging.getLogger('alembic.env')
 
 

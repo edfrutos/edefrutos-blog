@@ -66,6 +66,7 @@ Progress: v2.2 [6/6 phases]
 | 2026-12-06 | [e2e-cache-playwright](quick/20261206-e2e-cache-playwright/) | Caché de Playwright por versión, `--only-shell` y apt solo cuando hace falta |
 | 2026-12-06 | [breadcrumb-namedtuple](quick/20261206-breadcrumb-namedtuple/) | `Breadcrumb(NamedTuple)` en `utils/seo_helpers.py` |
 | 2026-12-06 | [template-globals-sin-wrappers](quick/20261206-template-globals-sin-wrappers/) | Template globals registrados con `add_template_global`, sin wrappers `_template_*` |
+| 2026-12-17 | [logs-info-tras-migraciones](quick/20261217-logs-info-tras-migraciones/) | Las migraciones del arranque ya no dejan la raíz en WARN: vuelven `ai.call` y el resto de eventos INFO |
 
 ## Session Continuity
 

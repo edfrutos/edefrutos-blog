@@ -118,6 +118,29 @@ def test_upgrade_keeps_werkzeug_info_logs(tmp_path):
     assert not werkzeug_logger.disabled
 
 
+def test_upgrade_after_setup_logging_keeps_info_events(tmp_path, capsys):
+    """create_app() configura los logs y luego migra: los INFO (ai.call…) siguen saliendo."""
+    import logging
+
+    import structlog
+
+    from utils.logging_config import setup_logging
+
+    app = Flask(__name__)
+    app.config.from_object(DevelopmentConfig)
+    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{(tmp_path / 'info.db').as_posix()}"
+    setup_logging(app)
+    init_db(app)
+    with app.app_context():
+        upgrade()
+
+    structlog.get_logger("ai").info("ai.call", outcome="ok")
+
+    assert "ai.call" in capsys.readouterr().out
+    assert logging.getLogger("werkzeug").isEnabledFor(logging.INFO)
+    assert not logging.getLogger("sqlalchemy.engine").isEnabledFor(logging.INFO)
+
+
 def _tables(db_file) -> set[str]:
     conn = sqlite3.connect(db_file)
     names = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
