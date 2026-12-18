@@ -67,6 +67,7 @@ Progress: v2.2 [6/6 phases]
 | 2026-12-06 | [breadcrumb-namedtuple](quick/20261206-breadcrumb-namedtuple/) | `Breadcrumb(NamedTuple)` en `utils/seo_helpers.py` |
 | 2026-12-06 | [template-globals-sin-wrappers](quick/20261206-template-globals-sin-wrappers/) | Template globals registrados con `add_template_global`, sin wrappers `_template_*` |
 | 2026-12-17 | [logs-info-tras-migraciones](quick/20261217-logs-info-tras-migraciones/) | Las migraciones del arranque ya no dejan la raíz en WARN: vuelven `ai.call` y el resto de eventos INFO |
+| 2026-12-18 | [429-borrador-sin-js](quick/20261218-429-borrador-sin-js/) | Sin JS, superar el límite de IA vuelve al formulario con lo escrito y el mensaje del límite de IA (antes, la página 429 del contacto) |
 
 ## Session Continuity
 

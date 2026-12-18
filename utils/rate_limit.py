@@ -62,13 +62,16 @@ def rate_limited(
     *,
     scope: str | None = None,
     key_func: Callable[[], str] | None = None,
+    on_limit: Callable[[], Any] | None = None,
 ) -> Callable[[F], F]:
     """Limita peticiones POST; exceder el máximo devuelve HTTP 429.
 
     Sin ``scope`` la clave es la IP (comportamiento histórico de /contacto).
     Con ``scope`` la clave es ``'<scope>:<key_func()>'`` (por defecto la IP), de modo
     que cada límite lleva su propio contador. ``max_calls`` puede ser una función,
-    evaluada en cada petición (p. ej. para leer ``app.config``).
+    evaluada en cada petición (p. ej. para leer ``app.config``). ``on_limit``, si se da,
+    construye la respuesta al superar el límite (debe devolver estado 429); sin él,
+    ``abort(429)`` y la página genérica.
     """
 
     def decorator(func: F) -> F:
@@ -83,6 +86,8 @@ def rate_limited(
             limit = max_calls() if callable(max_calls) else max_calls
             now = time.time()
             if not _backend.check_and_record(key, limit, period, now):
+                if on_limit is not None:
+                    return on_limit()
                 abort(429)
 
             return func(*args, **kwargs)
