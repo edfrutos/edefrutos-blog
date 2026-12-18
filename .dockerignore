@@ -47,3 +47,18 @@ README.md
 .venv
 instance/
 .env
+
+# Entornos y datos locales que no deben viajar en la imagen
+.venv*/
+static/uploads/
+.planning/
+.claude/
+.github/
+capturas/
+tests/
+typings/
+.mypy_cache/
+.opencode/
+.codegraph/
+.visual-verification/
+.ruff_cache/

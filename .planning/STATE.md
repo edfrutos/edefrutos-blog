@@ -69,6 +69,7 @@ Progress: v2.2 [6/6 phases]
 | 2026-12-17 | [logs-info-tras-migraciones](quick/20261217-logs-info-tras-migraciones/) | Las migraciones del arranque ya no dejan la raíz en WARN: vuelven `ai.call` y el resto de eventos INFO |
 | 2026-12-18 | [429-borrador-sin-js](quick/20261218-429-borrador-sin-js/) | Sin JS, superar el límite de IA vuelve al formulario con lo escrito y el mensaje del límite de IA (antes, la página 429 del contacto) |
 | 2026-12-18 | [dockerfile-expose-5000](quick/20261218-dockerfile-expose-5000/) | `EXPOSE 5000` (el puerto de Gunicorn), para que Plesk proponga el mapeo correcto |
+| 2026-12-18 | [arranque-gunicorn-bd-vacia](quick/20261218-arranque-gunicorn-bd-vacia/) | Con la BD vacía los 2 workers creaban el admin a la vez y Gunicorn se apagaba: `--preload`, siembra tolerante y `.dockerignore` sin venv ni cachés |
 
 ## Session Continuity
 
