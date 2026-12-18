@@ -37,8 +37,8 @@ RUN mkdir -p /app/instance && chown appuser:appgroup /app/instance
 # Cambiar al usuario no-root
 USER appuser
 
-# Exponer el puerto
-EXPOSE 5003
+# Exponer el puerto de Gunicorn (el mismo que usan --bind y HEALTHCHECK)
+EXPOSE 5000
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
