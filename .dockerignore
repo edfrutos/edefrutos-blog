@@ -43,10 +43,12 @@ README.md
 *.md
 
 # Other
-.env.example
 .venv
 instance/
-.env
+# Cualquier fichero de entorno (.env, .env.production, .env.local…): los
+# secretos se pasan al contenedor como variables, nunca dentro de la imagen.
+.env*
+**/.env*
 
 # Entornos y datos locales que no deben viajar en la imagen
 .venv*/
