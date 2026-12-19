@@ -71,6 +71,7 @@ Progress: v2.2 [6/6 phases]
 | 2026-12-18 | [dockerfile-expose-5000](quick/20261218-dockerfile-expose-5000/) | `EXPOSE 5000` (el puerto de Gunicorn), para que Plesk proponga el mapeo correcto |
 | 2026-12-18 | [arranque-gunicorn-bd-vacia](quick/20261218-arranque-gunicorn-bd-vacia/) | Con la BD vacía los 2 workers creaban el admin a la vez y Gunicorn se apagaba: `--preload`, siembra tolerante y `.dockerignore` sin venv ni cachés |
 | 2026-12-19 | [dockerignore-env-secretos](quick/20261219-dockerignore-env-secretos/) | `.env.production` viajaba en la imagen publicada en Docker Hub: `.dockerignore` excluye ahora `.env*` |
+| 2026-12-19 | [correo-smtps-465](quick/20261219-correo-smtps-465/) | `MAIL_USE_SSL` configurable para enviar por SMTPS (465) desde el buzón admin@efjdev.com del Plesk |
 
 ## Session Continuity
 

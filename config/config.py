@@ -20,13 +20,17 @@ class Config:
     JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY') or 'jwt-secret-string'
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
 
-    # Flask-Mail — Gmail con App Password
+    # Flask-Mail — por defecto Gmail con App Password (587 + STARTTLS).
+    # Para SMTPS en el 465 (p. ej. el Postfix de Plesk): MAIL_USE_SSL=true y
+    # MAIL_USE_TLS=false.
     MAIL_SERVER = os.environ.get('MAIL_SERVER', 'smtp.gmail.com')
     MAIL_PORT = int(os.environ.get('MAIL_PORT') or 587)
     MAIL_USE_TLS = os.environ.get(
         'MAIL_USE_TLS', 'true'
     ).lower() in ['true', 'on', '1']
-    MAIL_USE_SSL = False
+    MAIL_USE_SSL = os.environ.get(
+        'MAIL_USE_SSL', 'false'
+    ).lower() in ['true', 'on', '1']
     MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
     _mail_password = os.environ.get('MAIL_PASSWORD')
     MAIL_PASSWORD = (
