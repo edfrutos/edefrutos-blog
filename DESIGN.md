@@ -192,6 +192,15 @@ Flat-by-default con sombras suaves en hover.
 
 - `<button>` con ARIA menu; teclado ArrowUp/Down/Escape/Tab.
 
+### Logo
+
+Plumilla de acero y latón que escribe, con la almohadilla de Markdown calada: escribir en Markdown
+y publicar. Es la única pieza con acabado realista; el resto de la interfaz sigue siendo plana.
+
+- `static/images/logo.svg`: desde 32 px (cabecera, documentación). Original de los PNG y de `og-default.jpg`.
+- `static/images/favicon.svg` y `favicon.ico`: versión simplificada, sin almohadilla, para 16–48 px.
+- Sin texto incrustado: el nombre del blog es editable y va siempre como texto al lado.
+
 ## Do's and Don'ts
 
 ### Do

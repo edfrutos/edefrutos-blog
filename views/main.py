@@ -1,6 +1,6 @@
 from typing import Any, cast
 
-from flask import Blueprint, flash, current_app, render_template, request, redirect, url_for, Response
+from flask import Blueprint, flash, current_app, jsonify, render_template, request, redirect, url_for, Response
 from flask.typing import ResponseReturnValue
 
 from forms.contact import ContactForm
@@ -8,6 +8,7 @@ from models.post import Post
 from utils.mail import enqueue_contact_email_to_admin
 from utils.rate_limit import rate_limited
 from utils.robots import render_robots_txt
+from utils.seo_helpers import site_meta_description, site_meta_title
 from utils.sitemap import collect_sitemap_urls, render_sitemap_xml
 
 main_bp = Blueprint('main', __name__)
@@ -94,3 +95,40 @@ def robots() -> ResponseReturnValue:
     """Directivas robots.txt para crawlers."""
     body = render_robots_txt()
     return Response(body, mimetype='text/plain')
+
+
+# ── Icono y app instalable ───────────────────────────────────────────────────
+
+@main_bp.route('/favicon.ico')
+def favicon() -> ResponseReturnValue:
+    """Icono en la raíz, donde lo buscan los navegadores aunque la página no lo enlace."""
+    return current_app.send_static_file('images/favicon.ico')
+
+
+@main_bp.route('/site.webmanifest')
+def web_manifest() -> ResponseReturnValue:
+    """Manifiesto para instalar el blog como app, con el nombre guardado en los ajustes."""
+    version = cast(dict[str, Any], current_app.config).get('ASSET_VERSION')
+
+    def icon(filename: str, size: str, purpose: str) -> dict[str, str]:
+        src = url_for('static', filename=f'images/{filename}', v=version)
+        return {'src': src, 'sizes': size, 'type': 'image/png', 'purpose': purpose}
+
+    response = jsonify({
+        'name': site_meta_title(),
+        'short_name': site_meta_title(),
+        'description': site_meta_description(),
+        'lang': 'es-ES',
+        'start_url': url_for('main.blog'),
+        'scope': url_for('main.index'),
+        'display': 'standalone',
+        'background_color': '#f6f7f9',
+        'theme_color': '#1a2332',
+        'icons': [
+            icon('icon-192.png', '192x192', 'any'),
+            icon('icon-512.png', '512x512', 'any'),
+            icon('icon-maskable-512.png', '512x512', 'maskable'),
+        ],
+    })
+    response.mimetype = 'application/manifest+json'
+    return response

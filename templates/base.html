@@ -7,6 +7,11 @@
     {% block canonical %}{% endblock %}
     {% block meta %}{% endblock %}
     {% block structured_data %}{% endblock %}
+    <link rel="icon" href="{{ url_for('main.favicon') }}" sizes="48x48">
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg', v=config.ASSET_VERSION) }}" type="image/svg+xml" sizes="any">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/apple-touch-icon.png', v=config.ASSET_VERSION) }}">
+    <link rel="manifest" href="{{ url_for('main.web_manifest') }}">
+    <meta name="theme-color" content="#1a2332">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=config.ASSET_VERSION) }}">
 </head>
 <body>
@@ -14,7 +19,7 @@
 <a class="skip-link" href="#main-content">Saltar al contenido</a>
 
 <nav aria-label="Principal">
-    <a href="{{ url_for('main.blog') }}" class="brand"><span class="brand-mark" aria-hidden="true"></span>{{ site_meta_title() }}</a>
+    <a href="{{ url_for('main.blog') }}" class="brand"><img class="brand-mark" src="{{ url_for('static', filename='images/logo.svg', v=config.ASSET_VERSION) }}" alt="" width="32" height="32">{{ site_meta_title() }}</a>
     <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu">Menú</button>
     <ul class="nav-links" id="navMenu">
         <li>
