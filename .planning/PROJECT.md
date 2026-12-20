@@ -8,10 +8,10 @@ Blog personal con CMS integrado: entradas en Markdown, panel de administración,
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
-## Current State (post-v2.1, actualizado 2026-12-06)
+## Current State (post-v2.2, actualizado 2026-12-20)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
-- **Tests:** 206 pytest por defecto (176 unit + 30 integración); opt-in 4 `e2e`, 3 `postgresql`, 4 `benchmark` — ver `.planning/codebase/TESTING.md`
+- **Tests:** 569 pytest por defecto; opt-in 12 `e2e`, `postgresql`, `benchmark`, `anthropic_live` — ver `.planning/codebase/TESTING.md`
 - **CI:** `tests.yml` y `type-check.yml` en PR y push a `main`; `e2e.yml` en PR; `postgresql.yml` y `benchmarks.yml` manuales; todos admiten `workflow_dispatch`
 - **DB:** Alembic baseline `f20baseline001`; `_init_database()` usa `upgrade()` en dev/prod; SQLite default en tests
 - **PostgreSQL:** Integración opt-in vía `TEST_DATABASE_URL`; DEPLOY apéndices PG + migración SQLite→PG
@@ -24,21 +24,20 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **SEO hreflang:** `<link rel="alternate" hreflang="es-ES"|"x-default">` self-referencing en `/blog`, `/post/<slug>`, `/contacto`
 - **UI:** Admin, auth y público unificados bajo DESIGN.md — monolito `app.css`, macros Jinja, sin inline styles en scope v2.0; `admin-export.js` externo; audit WCAG 2.2 AA (fase 40)
 - **Benchmarks:** Baseline en `.planning/intel/WEBP-ROUTE-BENCHMARKS.md`
+- **IA (v2.2):** borradores y asistente en el editor (`utils/ai/`, Anthropic, desactivable)
+- **Destinos (v2.2):** envío revisado a sitios WordPress (`utils/destinations/`)
+- **Producción:** `https://blog.efjdev.com`, pila Docker en Plesk; `ProxyFix` y 1 worker con 8 hilos
 - **Docker:** imagen `edefrutos/edefrutos-blog` (amd64 + arm64) con `FLASK_ENV=production`, `/app/instance` escribible; `run_flask.sh` la arranca en local en modo development con volumen
 
-## Current Milestone: v2.2 Contenido asistido por IA y envío a sitios externos
+## Current Milestone
 
-**Goal:** Crear o mejorar entradas con IA (proveedor configurable, Anthropic por defecto), revisarlas y enviarlas a sitios WordPress externos configurados por dominio o subdominio. Siempre con revisión humana; sin IA ni destinos configurados, el blog funciona igual.
-
-**Target features:**
-- Capa `AIProvider` desactivable, con `AnthropicProvider` y `FakeProvider` para tests
-- Borradores generados en streaming y asistente en el editor (reescribir, resumir, metadatos)
-- Destinos WordPress con credenciales cifradas y protección SSRF
-- Envío revisado con registro y reenvío idempotente
-
-Detalle: `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md` (fases 43-47).
+Ninguno definido. Último: v2.2 (IA y envío a WordPress), archivado el 2026-12-20 — [milestones/v2.2-ROADMAP.md](milestones/v2.2-ROADMAP.md).
 
 ## Requirements
+
+### Validated (v2.2)
+
+- ✓ AI-01–05, GEN-01–06, DEST-01–04, SEND-01–04 — IA y envío a WordPress (fases 43–48)
 
 ### Validated (v2.0)
 
@@ -110,7 +109,7 @@ Detalle: `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md` (fases 43-47).
 
 **Testing:** `pytest.ini` excluye `e2e`, `postgresql`, `benchmark` por defecto.
 
-**Planning:** Milestones v1.0–v2.1 archivados en `.planning/milestones/`. Activo: v2.2 (fases 43-47).
+**Planning:** Milestones v1.0–v2.2 archivados en `.planning/milestones/`. Ninguno activo.
 
 ## Constraints
 
@@ -144,9 +143,9 @@ Detalle: `.planning/REQUIREMENTS.md`, `.planning/ROADMAP.md` (fases 43-47).
 | hreflang self-referencing reducido (v2.1) | Sitio monolingüe — alternates reales inventarían URLs inexistentes | ✓ Good |
 | Sin nivel "Blog" en breadcrumbs (v2.1) | `Inicio` y el listado son la misma URL en este sitio; nivel duplicado sería ruido | ✓ Good |
 | Milestone v2.1 definido/ejecutado a mano (v2.1) | Plugin `/gsd-new-milestone` no disponible en este entorno; se siguió la convención `.planning/` manualmente | ✓ Good |
-| IA con revisión humana obligatoria (v2.2) | La IA propone; publicar o enviar fuera es siempre decisión de un admin | — Pending |
-| Proveedor de IA tras interfaz, Anthropic por defecto (v2.2) | Proveedor configurable sin acoplar vistas a un SDK; tests sin coste con `FakeProvider` | — Pending |
-| Destinos externos WordPress, no multisitio (v2.2) | El trabajo se remite a sitios existentes en su dominio/subdominio | — Pending |
+| IA con revisión humana obligatoria (v2.2) | La IA propone; publicar o enviar fuera es siempre decisión de un admin | ✓ Good |
+| Proveedor de IA tras interfaz, Anthropic por defecto (v2.2) | Proveedor configurable sin acoplar vistas a un SDK; tests sin coste con `FakeProvider` | ✓ Good |
+| Destinos externos WordPress, no multisitio (v2.2) | El trabajo se remite a sitios existentes en su dominio/subdominio | ✓ Good |
 
 ## Evolution
 

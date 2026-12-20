@@ -32,7 +32,8 @@ class Destination(db.Model):
     default_status: Mapped[str] = mapped_column(String(20), nullable=False, default='draft')
     is_active: Mapped[bool] = mapped_column(nullable=False, default=True)
 
-    # Sustituyen a AI_PROVIDER / AI_MODEL para este destino (None = configuración global)
+    # Sin uso: la IA siempre usa la configuración global (retiradas del formulario en v2.2).
+    # Se conservan para no borrar columnas en una migración.
     ai_provider: Mapped[Optional[str]] = mapped_column(String(20), nullable=True, default=None)
     ai_model: Mapped[Optional[str]] = mapped_column(String(100), nullable=True, default=None)
 
@@ -64,8 +65,6 @@ class Destination(db.Model):
         credential_encrypted: str,
         default_status: str = 'draft',
         is_active: bool = True,
-        ai_provider: str | None = None,
-        ai_model: str | None = None,
     ) -> None:
         super().__init__()
         self.name = name
@@ -75,8 +74,6 @@ class Destination(db.Model):
         self.credential_encrypted = credential_encrypted
         self.default_status = default_status
         self.is_active = is_active
-        self.ai_provider = ai_provider
-        self.ai_model = ai_model
 
     def __repr__(self) -> str:
         # Sin credencial (ni cifrada) para que no acabe en logs ni trazas

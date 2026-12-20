@@ -17,6 +17,8 @@ from flask_log_request_id import RequestID
 from flask_mail import Mail
 from flask_wtf.csrf import CSRFProtect
 from markupsafe import Markup
+from sqlalchemy.exc import IntegrityError
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config.config import config_by_name
 from models import init_db, db
@@ -40,6 +42,11 @@ def create_app(config_name: str | None = None) -> Flask:
     app.config['ADMIN_SEED_ALLOW_DEFAULT_PASSWORD'] = (
         _admin_seed_allows_default_password(config_name)
     )
+
+    proxy_hops = cast(int, app.config['TRUSTED_PROXY_HOPS'])
+    if proxy_hops > 0:
+        # IP real del visitante (límite de /contacto) y esquema https tras el proxy inverso
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=proxy_hops, x_proto=proxy_hops, x_host=0)
 
     setup_logging(app)
     init_ai(
@@ -154,6 +161,10 @@ def create_app(config_name: str | None = None) -> Flask:
     with app.app_context():
         _init_database(app)
         _seed_admin(app)
+        if not app.testing:
+            # Con gunicorn --preload esto corre en el maestro: que los workers no
+            # hereden sus conexiones abiertas (cada uno abre las suyas).
+            db.engine.dispose()
 
     # Manejadores de error
     @app.errorhandler(403)
@@ -303,6 +314,10 @@ def _admin_seed_allows_default_password(config_name: str | None) -> bool:
     return env_name in ('development', 'testing')
 
 
+def _admin_exists() -> bool:
+    return User.query.filter_by(username='admin').first() is not None
+
+
 def _seed_admin(app: Flask) -> None:
     """Crea el usuario admin por defecto si no existe (aprobado y activo).
 
@@ -313,7 +328,7 @@ def _seed_admin(app: Flask) -> None:
     definida, no crea el admin (avisa en el log sin exponer ninguna
     contraseña; el admin se crea con create_admin.py).
     """
-    if User.query.filter_by(username='admin').first():
+    if _admin_exists():
         return
 
     seed_password = os.environ.get('ADMIN_SEED_PASSWORD')
@@ -342,7 +357,13 @@ def _seed_admin(app: Flask) -> None:
         is_active=True,
     )
     db.session.add(admin)
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError:
+        # Otro proceso (otro worker de Gunicorn sin --preload) lo creó entre la
+        # comprobación y el commit: el admin ya existe, que es lo que se quería.
+        db.session.rollback()
+        logger.info('admin_seed_concurrent', message='El admin ya lo había creado otro proceso.')
 
 
 # Punto de entrada

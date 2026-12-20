@@ -1,13 +1,10 @@
 # ══════════════════════════════════════════════════════════════════════════════
 # VARIABLES DE ENTORNO Y SECRETOS
 # ══════════════════════════════════════════════════════════════════════════════
-.env
-.env.local
-.env.development
-.env.production
-.env.staging
-.env.test
+# Cualquier fichero de entorno o con secretos (.env, .env.production, .env.plesk-stack.yml…)
+.env*
 # .env.example NO se ignora — es la plantilla pública del proyecto
+!.env.example
 
 *.pem
 *.key

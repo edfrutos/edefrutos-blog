@@ -231,9 +231,18 @@ def _render_post_ai(form: dict[str, str] | None = None, status: int = 200) -> Re
     ), status
 
 
+AI_RATE_LIMIT_MESSAGE = 'Has alcanzado el límite de peticiones de IA por hora. Inténtalo más tarde.'
+
+
+def _post_ai_rate_limited() -> ResponseReturnValue:
+    """Límite de IA superado sin JavaScript: el formulario vuelve con lo escrito y el motivo."""
+    flash(AI_RATE_LIMIT_MESSAGE, 'error')
+    return _render_post_ai({key: request.form.get(key, '') for key in DRAFT_FORM_FIELDS}, 429)
+
+
 @admin_bp.route('/post/ai', methods=['GET', 'POST'])
 @admin_required
-@rate_limited(_ai_rate_limit, scope='ai', key_func=_ai_user_key)
+@rate_limited(_ai_rate_limit, scope='ai', key_func=_ai_user_key, on_limit=_post_ai_rate_limited)
 def post_ai() -> ResponseReturnValue:
     """Formulario y envío sin JavaScript: genera entero, guarda y redirige."""
     if request.method == 'GET':

@@ -31,7 +31,7 @@ Cubre: estructura de directorios, virtualenv, Gunicorn como servicio systemd, Ng
 
 **Monitorización de errores (opcional):** configura `SENTRY_DSN` en `.env` para enviar excepciones a [Sentry](https://sentry.io). Crea un proyecto Flask en Sentry, copia el DSN y opcionalmente `SENTRY_ENVIRONMENT=production`. Los eventos incluyen el tag `request_id` (mismo valor que el header `X-Request-ID` y los logs structlog). Sin `SENTRY_DSN` la integración no se activa y no hay overhead.
 
-**Rate limiting compartido (opcional):** configura `REDIS_URL` en `.env` para que el límite del formulario de contacto (3 POST/h por IP) se comparta entre todos los workers Gunicorn. Sin `REDIS_URL` el límite es in-memory por proceso — válido en desarrollo, pero en producción con varios workers el límite efectivo se multiplica por el número de procesos.
+**Rate limiting compartido (opcional):** configura `REDIS_URL` en `.env` para que el límite del formulario de contacto (3 POST/h por IP) se comparta entre todos los workers Gunicorn. Sin `REDIS_URL` el límite es in-memory por proceso — exacto con el worker único que usa la imagen; con varios workers el límite efectivo se multiplica por el número de procesos.
 
 ---
 
@@ -721,7 +721,7 @@ docker run -d -p 5003:5000 \
 | Característica | Valor |
 |---|---|
 | Base | `python:3.11-alpine` |
-| Servidor WSGI | Gunicorn (2 workers, timeout 120s) |
+| Servidor WSGI | Gunicorn (1 worker, 8 hilos, timeout 120s) |
 | Puerto interno | 5000 |
 | Puerto externo por defecto | 5003 |
 | Usuario | `appuser` (no-root, UID 1001) |

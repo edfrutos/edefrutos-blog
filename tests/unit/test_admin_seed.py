@@ -98,3 +98,15 @@ def test_seed_admin_not_allowed_respects_env_var(app, no_admin, monkeypatch):
     assert admin is not None
     assert admin.check_password('my-custom-secure-password')
     assert not admin.check_password('admin123')
+
+
+def test_seed_admin_tolerates_concurrent_creation(app, no_admin, monkeypatch):
+    """Dos workers sin --preload: el segundo no ve el admin y su INSERT choca con el primero."""
+    monkeypatch.setitem(app.config, 'ADMIN_SEED_ALLOW_DEFAULT_PASSWORD', True)
+    monkeypatch.delenv('ADMIN_SEED_PASSWORD', raising=False)
+    _seed_admin(app)
+    monkeypatch.setattr('app._admin_exists', lambda: False)
+
+    _seed_admin(app)  # no debe lanzar IntegrityError
+
+    assert User.query.filter_by(username='admin').count() == 1

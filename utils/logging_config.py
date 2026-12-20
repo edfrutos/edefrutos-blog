@@ -6,6 +6,8 @@ from typing import Any, cast
 import structlog
 from flask import Flask, current_app, g, has_request_context
 
+LOGGING_CONFIGURED = 'app_logging'
+
 
 class SafeRequestIDLogFilter(logging.Filter):
     """Inyecta request_id en log records; compatible con Flask 3.x."""
@@ -81,7 +83,12 @@ def setup_logging(app: Flask) -> structlog.stdlib.BoundLogger:
     root_logger.addHandler(handler)
     root_logger.setLevel(log_level)
 
-    if not use_json:
-        logging.getLogger('werkzeug').setLevel(logging.WARNING)
+    # "Running on http://..." y el log de peticiones de flask run; sin SQL en el log.
+    logging.getLogger('werkzeug').setLevel(logging.INFO)
+    logging.getLogger('sqlalchemy.engine').setLevel(logging.WARNING)
+
+    # migrations/env.py no aplica alembic.ini si la app ya configuró los logs:
+    # create_app() migra después de llamar aquí y fileConfig dejaría la raíz en WARN.
+    app.extensions[LOGGING_CONFIGURED] = True
 
     return structlog.get_logger()

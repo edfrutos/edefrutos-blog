@@ -78,23 +78,6 @@
             </label>
         </div>
 
-        <div class="auth-panel__grid">
-            <div class="form-group">
-                <label for="ai_provider">IA para este destino</label>
-                <select id="ai_provider" name="ai_provider">
-                    {% for value, label in ai_providers.items() %}
-                    <option value="{{ value }}" {{ 'selected' if form.get('ai_provider', '') == value }}>{{ label }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="ai_model">Modelo <span class="text-muted">(opcional)</span></label>
-                <input type="text" id="ai_model" name="ai_model" value="{{ form.get('ai_model', '') }}"
-                       maxlength="100" placeholder="Modelo global" aria-describedby="ai_model-hint">
-                <p class="form-hint" id="ai_model-hint">Vacío para usar el modelo configurado en el blog.</p>
-            </div>
-        </div>
-
         <div class="admin-user-form-actions">
             <a href="{{ url_for('admin.destinations') }}" class="btn btn-outline">Cancelar</a>
             <button type="submit" class="btn btn-primary" {{ 'disabled' if disabled_message }}>

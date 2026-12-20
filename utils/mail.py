@@ -9,6 +9,7 @@ import structlog
 from flask import Flask, current_app, render_template, url_for
 from flask_mail import Mail, Message
 from models.user import User
+from utils.url_helpers import absolute_url
 
 logger = structlog.get_logger(__name__)
 
@@ -116,6 +117,7 @@ def mail_config_status(*, smtp_probe: bool = False) -> dict[str, Any]:
         'server': cfg.get('MAIL_SERVER'),
         'port': cfg.get('MAIL_PORT'),
         'use_tls': cfg.get('MAIL_USE_TLS'),
+        'use_ssl': cfg.get('MAIL_USE_SSL', False),
     }
 
     if not configured:
@@ -139,14 +141,20 @@ def mail_config_status(*, smtp_probe: bool = False) -> dict[str, Any]:
         smtp_pass = password
         server = str(cfg.get('MAIL_SERVER', 'smtp.gmail.com'))
         port = int(cfg.get('MAIL_PORT') or 587)
+        use_ssl = bool(cfg.get('MAIL_USE_SSL', False))
         use_tls = bool(cfg.get('MAIL_USE_TLS', True))
+        context = ssl.create_default_context()
         try:
-            if use_tls:
-                with smtplib.SMTP(server, port, timeout=10) as smtp:
-                    smtp.starttls(context=ssl.create_default_context())
+            # Mismo orden que Flask-Mail: SSL implícito manda sobre STARTTLS.
+            if use_ssl:
+                with smtplib.SMTP_SSL(
+                    server, port, timeout=10, context=context
+                ) as smtp:
                     smtp.login(smtp_user, smtp_pass)
             else:
-                with smtplib.SMTP_SSL(server, port, timeout=10) as smtp:
+                with smtplib.SMTP(server, port, timeout=10) as smtp:
+                    if use_tls:
+                        smtp.starttls(context=context)
                     smtp.login(smtp_user, smtp_pass)
             result['smtp'] = 'ok'
         except Exception as e:
@@ -167,7 +175,7 @@ def send_approval_pending_email(user: User) -> None:
     if not admins:
         return
 
-    admin_url = url_for('admin.users', _external=True)
+    admin_url = absolute_url(url_for('admin.users'))
     html = render_template(
         'email/approval_pending.html',
         user=user,
@@ -184,7 +192,7 @@ def send_approval_pending_email(user: User) -> None:
 
 def send_approved_email(user: User) -> None:
     """Notifica al usuario que su cuenta ha sido aprobada."""
-    login_url = url_for('auth.login', _external=True)
+    login_url = absolute_url(url_for('auth.login'))
     html = render_template(
         'email/approved.html',
         user=user,
@@ -220,7 +228,7 @@ def send_reset_email(user: User) -> None:
     token = user.generate_reset_token()
     db.session.commit()
 
-    reset_url = url_for('auth.reset_password', token=token, _external=True)
+    reset_url = absolute_url(url_for('auth.reset_password', token=token))
     html = render_template(
         'email/reset_password.html',
         user=user,

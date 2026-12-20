@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: Contenido asistido por IA y envío a sitios externos
-status: phases_complete
-last_updated: "2026-12-08T00:00:00Z"
-last_activity: 2026-12-15 — fase 48 completada (borrador con contexto: prompt, URL o texto pegado)
+status: milestone_complete
+last_updated: "2026-12-20T00:00:00Z"
+last_activity: 2026-12-20 — v2.2 desplegado en producción
 progress:
   total_phases: 0
   completed_phases: 6
@@ -15,7 +15,7 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-12-15 — fase 48 completada
+**Last updated:** 2026-12-20 — v2.2 desplegado en producción
 
 ## Project Reference
 
@@ -23,15 +23,16 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** v2.2 — Contenido asistido por IA y envío a sitios externos (fases 43-47, definidas 2026-12-06; tooling GSD no disponible, seguimiento manual)
+**Current focus:** ninguno; siguiente milestone sin definir
 
 ## Current Position
 
-Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — definido 2026-12-06
-Next: pruebas reales con [v2.2-UAT.md](v2.2-UAT.md) (IA y destinos contra servicios reales); después, cerrar v2.2 (auditoría del milestone y archivo)
+Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — archivado 2026-12-20 ([archivo](milestones/v2.2-ROADMAP.md))
+Producción: `5a96a65` (2.2.0) desplegada el 2026-12-20; `/admin` redirige a https y `/contacto` da 429 al cuarto envío, también con un `X-Forwarded-For` falso. Clave de Anthropic filtrada: borrada (confirmado por el usuario)
+Next: enviar un mensaje de `/contacto` desde una segunda conexión (confirma el límite por visitante); fusionar la rama en `main`; después, definir el siguiente milestone
 
 ```
-Progress: v2.2 [6/6 phases]
+Progress: v2.2 [6/6 phases] ✅ archivado
 ```
 
 ## Accumulated Context
@@ -66,11 +67,18 @@ Progress: v2.2 [6/6 phases]
 | 2026-12-06 | [e2e-cache-playwright](quick/20261206-e2e-cache-playwright/) | Caché de Playwright por versión, `--only-shell` y apt solo cuando hace falta |
 | 2026-12-06 | [breadcrumb-namedtuple](quick/20261206-breadcrumb-namedtuple/) | `Breadcrumb(NamedTuple)` en `utils/seo_helpers.py` |
 | 2026-12-06 | [template-globals-sin-wrappers](quick/20261206-template-globals-sin-wrappers/) | Template globals registrados con `add_template_global`, sin wrappers `_template_*` |
+| 2026-12-17 | [logs-info-tras-migraciones](quick/20261217-logs-info-tras-migraciones/) | Las migraciones del arranque ya no dejan la raíz en WARN: vuelven `ai.call` y el resto de eventos INFO |
+| 2026-12-18 | [429-borrador-sin-js](quick/20261218-429-borrador-sin-js/) | Sin JS, superar el límite de IA vuelve al formulario con lo escrito y el mensaje del límite de IA (antes, la página 429 del contacto) |
+| 2026-12-18 | [dockerfile-expose-5000](quick/20261218-dockerfile-expose-5000/) | `EXPOSE 5000` (el puerto de Gunicorn), para que Plesk proponga el mapeo correcto |
+| 2026-12-18 | [arranque-gunicorn-bd-vacia](quick/20261218-arranque-gunicorn-bd-vacia/) | Con la BD vacía los 2 workers creaban el admin a la vez y Gunicorn se apagaba: `--preload`, siembra tolerante y `.dockerignore` sin venv ni cachés |
+| 2026-12-19 | [dockerignore-env-secretos](quick/20261219-dockerignore-env-secretos/) | `.env.production` viajaba en la imagen publicada en Docker Hub: `.dockerignore` excluye ahora `.env*` |
+| 2026-12-19 | [correo-smtps-465](quick/20261219-correo-smtps-465/) | `MAIL_USE_SSL` configurable para enviar por SMTPS (465) desde el buzón admin@efjdev.com del Plesk |
+| 2026-12-20 | [cierre-huecos-v22](quick/20261220-cierre-huecos-v22/) | IP real tras el proxy, enlaces de correo con `SITE_URL`, 1 worker con 8 hilos, sin IA por destino y versión 2.2.0 |
 
 ## Session Continuity
 
 **Resume command:** definir siguiente milestone manualmente en `.planning/` (plugin GSD no disponible en este entorno)
-**Previous milestone:** `.planning/milestones/v2.1-ROADMAP.md`
+**Previous milestone:** `.planning/milestones/v2.2-ROADMAP.md`
 
 ---
 *v2.1 shipped — no tag (repo local, no commiteado todavía)*

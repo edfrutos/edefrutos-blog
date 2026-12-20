@@ -275,6 +275,21 @@ def test_rate_limit_per_user_does_not_affect_contact() -> None:
     assert contact.status_code != 429
 
 
+def test_rate_limit_without_js_keeps_form_and_explains_ai_limit() -> None:
+    application = _make_app(AI_RATE_LIMIT_PER_HOUR='1')
+    client = application.test_client()
+    _login(client)
+    assert client.post(FORM_URL, data=FORM).status_code == 302
+
+    response = client.post(FORM_URL, data={**FORM, 'topic': 'Tema que no se pierde'})
+
+    assert response.status_code == 429
+    html = response.get_data(as_text=True)
+    assert 'límite de peticiones de IA por hora' in html
+    assert 'demasiados mensajes' not in html
+    assert 'Tema que no se pierde' in html
+
+
 # ── Prompt, URL y contexto (GEN-06) ──────────────────────────────────────────
 
 SOURCE = 'https://docs.example.com/gunicorn'

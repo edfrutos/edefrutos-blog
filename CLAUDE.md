@@ -50,7 +50,7 @@ Blog personal con CMS integrado donde las entradas se escriben en Markdown y se 
 ## Key Dependencies
 - Flask 2.3.3+ - Application framework
 - Flask-SQLAlchemy 3.1.1+ - Database layer
-- Gunicorn 21.2.0 - Production server (binding to 0.0.0.0:5000 with 2 workers)
+- Gunicorn 21.2.0 - Production server (binding to 0.0.0.0:5000 with 1 gthread worker, 8 threads)
 - Markdown 3.5.1+ - Markdown rendering with extensions (fenced_code, tables, nl2br, attr_list)
 - Pillow 10.0.0+ - Image processing for uploads
 - structlog 24.1.0+ - Structured logging
@@ -74,7 +74,7 @@ Blog personal con CMS integrado donde las entradas se escriben en Markdown y se 
 - SQLite (default database for development)
 - Optional: Docker for containerized development
 - Docker container deployment (Alpine Linux base)
-- Gunicorn WSGI server with 2 workers
+- Gunicorn WSGI server with 1 gthread worker, 8 threads
 - Health check endpoint at `/health` (30s interval)
 - PostgreSQL or SQLite for database
 - Port 5003 exposed (configurable via PORT env var)
