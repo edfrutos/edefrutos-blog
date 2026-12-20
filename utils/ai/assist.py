@@ -7,7 +7,7 @@ navegador y el autor decide si las acepta.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -198,17 +198,23 @@ def _normalize_tag(tag: str) -> str:
     return cleaned[:TAG_MAX_LENGTH].strip()
 
 
-def normalize_metadata(value: PostMetadata, current_title: str = '') -> MetadataSuggestion:
-    """Aplica las reglas del blog: título ≤ 200, meta ≤ 160 y etiquetas limpias."""
-    title = ' '.join(value.title.split()).strip('"«» ')[:TITLE_MAX].strip() or current_title
-    meta = truncate_meta_description(value.meta_description.strip().strip('"«»'))
+def normalize_tags(raw_tags: Sequence[str]) -> list[str]:
+    """Etiquetas en minúsculas, sin comas ni repetidas, hasta ``TAGS_MAX``."""
     tags: list[str] = []
-    for raw in value.tags:
+    for raw in raw_tags:
         tag = _normalize_tag(raw)
         if tag and tag not in tags:
             tags.append(tag)
         if len(tags) == TAGS_MAX:
             break
+    return tags
+
+
+def normalize_metadata(value: PostMetadata, current_title: str = '') -> MetadataSuggestion:
+    """Aplica las reglas del blog: título ≤ 200, meta ≤ 160 y etiquetas limpias."""
+    title = ' '.join(value.title.split()).strip('"«» ')[:TITLE_MAX].strip() or current_title
+    meta = truncate_meta_description(value.meta_description.strip().strip('"«»'))
+    tags = normalize_tags(value.tags)
     if not title and not meta and not tags:
         raise AIInvalidOutputError()
     return MetadataSuggestion(title=title, meta_description=meta, tags=tags)

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}EdeFrutos Blog{% endblock %}</title>
+    <title>{% block title %}{{ site_meta_title() }}{% endblock %}</title>
     {% block canonical %}{% endblock %}
     {% block meta %}{% endblock %}
     {% block structured_data %}{% endblock %}
@@ -14,7 +14,7 @@
 <a class="skip-link" href="#main-content">Saltar al contenido</a>
 
 <nav aria-label="Principal">
-    <a href="{{ url_for('main.blog') }}" class="brand"><span class="brand-mark" aria-hidden="true"></span>EdeFrutos Blog</a>
+    <a href="{{ url_for('main.blog') }}" class="brand"><span class="brand-mark" aria-hidden="true"></span>{{ site_meta_title() }}</a>
     <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu">Menú</button>
     <ul class="nav-links" id="navMenu">
         <li>

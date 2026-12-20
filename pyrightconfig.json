@@ -28,6 +28,7 @@
     "utils/rate_limit.py",
     "utils/url_safe.py",
     "utils/url_helpers.py",
+    "utils/site_settings.py",
     "utils/seo_helpers.py",
     "utils/sitemap.py",
     "utils/robots.py",
@@ -40,6 +41,7 @@
     "views/admin.py",
     "views/destinations.py",
     "views/sends.py",
+    "views/blog_ai.py",
     "views/auth.py"
   ],
   "typeCheckingMode": "strict",

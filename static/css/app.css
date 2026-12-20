@@ -425,6 +425,7 @@ label {
 }
 
 input[type="text"],
+input[type="number"],
 input[type="email"],
 input[type="password"],
 textarea,
@@ -1792,6 +1793,44 @@ pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
 .ai-draft__preview:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
+}
+
+/* Portada: presentación del blog */
+.blog-intro {
+    max-width: 68ch;
+    margin-bottom: var(--space-lg);
+    line-height: 1.6;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* Admin: crear blog con IA */
+.blog-plan__heading {
+    font-size: 1.25rem;
+    margin: 0 0 var(--space-sm);
+}
+
+.blog-plan__heading + .form-hint {
+    margin-bottom: var(--space-md);
+}
+
+#blogIdentityStatus,
+#blogEntriesStatus {
+    margin-top: var(--space-sm);
+}
+
+.blog-plan__entry {
+    min-width: 0;
+    margin: var(--space-md) 0;
+}
+
+.blog-plan__entry .form-check {
+    margin-bottom: var(--space-md);
+}
+
+.blog-plan__entry-status {
+    margin: 0;
+    color: var(--text-muted);
 }
 
 /* Admin AI assist (editor) */

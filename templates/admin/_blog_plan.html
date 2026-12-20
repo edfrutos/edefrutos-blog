@@ -1,0 +1,58 @@
+{# Propuesta editable de blog. Se pinta en el servidor y la inserta static/js/admin-ai-blog.js. #}
+<form id="blogIdentityForm" class="post-form">
+    <section class="post-form__section card" aria-labelledby="blogIdentityTitle">
+        <h2 id="blogIdentityTitle" class="blog-plan__heading" tabindex="-1">Textos del blog</h2>
+        <p class="form-hint">El blog se llama ahora «{{ current_name }}». Estos textos no cambian nada hasta que los guardes; al guardarlos se ven en la web pública en el acto.</p>
+        <div class="form-group">
+            <label for="plan-name">Nombre</label>
+            <input type="text" id="plan-name" name="name" value="{{ plan.name }}" maxlength="{{ name_max }}">
+        </div>
+        <div class="form-group">
+            <label for="plan-description">Descripción</label>
+            <input type="text" id="plan-description" name="description" value="{{ plan.description }}" maxlength="{{ description_max }}">
+        </div>
+        <div class="form-group">
+            <label for="plan-intro">Presentación</label>
+            <textarea id="plan-intro" name="intro" rows="5" maxlength="{{ intro_max }}">{{ plan.intro }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-outline" id="blogIdentitySave">Guardar textos en el blog</button>
+        <p id="blogIdentityStatus" class="form-hint" role="status"></p>
+    </section>
+</form>
+
+<form id="blogEntriesForm" class="post-form">
+    <h2 class="blog-plan__heading">Entradas propuestas</h2>
+    <p class="form-hint">Edita lo que quieras y desmarca las que no te interesen. Se guardan como borrador, sin publicar.</p>
+    {% for entry in plan.entries %}
+    <fieldset class="post-form__section card blog-plan__entry" data-entry>
+        <legend class="visually-hidden">Entrada {{ loop.index }}</legend>
+        <label class="form-check">
+            <input type="checkbox" name="selected" checked>
+            <span>Generar la entrada {{ loop.index }}</span>
+        </label>
+        <div class="form-group">
+            <label for="entry-title-{{ loop.index }}">Título</label>
+            <input type="text" id="entry-title-{{ loop.index }}" name="title" value="{{ entry.title }}" maxlength="200">
+        </div>
+        <div class="form-group">
+            <label for="entry-brief-{{ loop.index }}">Enfoque</label>
+            <textarea id="entry-brief-{{ loop.index }}" name="brief" rows="3" maxlength="{{ brief_max }}">{{ entry.brief }}</textarea>
+        </div>
+        <div class="form-group">
+            <label for="entry-summary-{{ loop.index }}">Resumen</label>
+            <input type="text" id="entry-summary-{{ loop.index }}" name="summary" value="{{ entry.summary }}" maxlength="160">
+        </div>
+        <div class="form-group">
+            <label for="entry-tags-{{ loop.index }}">Etiquetas</label>
+            <input type="text" id="entry-tags-{{ loop.index }}" name="tags" value="{{ tags_to_csv(entry.tags) }}" maxlength="200">
+        </div>
+        <p class="blog-plan__entry-status" data-entry-status></p>
+    </fieldset>
+    {% endfor %}
+    <div class="export-form-actions">
+        <button type="submit" class="btn btn-primary" id="blogEntriesSubmit">Generar borradores</button>
+        <button type="button" class="btn btn-outline" id="blogEntriesCancel" hidden>Detener</button>
+    </div>
+    <p id="blogEntriesStatus" class="ai-draft__status" role="status"></p>
+    <div id="blogEntriesAlert" class="flash error" role="alert" hidden></div>
+</form>

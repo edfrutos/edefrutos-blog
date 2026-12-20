@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from 'macros/ui.html' import page_header %}
+
+{% block title %}Crear blog con IA{% endblock %}
+
+{% block content %}
+
+{% call page_header('Crear blog con IA', 'Describe el blog: la IA propone el nombre, los textos y las entradas. Tú revisas, eliges y publicas.') %}
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">Volver</a>
+{% endcall %}
+
+{% if ai_disabled_message %}
+<div class="flash warning" role="status">{{ ai_disabled_message }}</div>
+{% endif %}
+<noscript><div class="flash warning">Esta pantalla necesita JavaScript. Sin él puedes usar «Nueva entrada con IA».</div></noscript>
+
+<form method="POST" id="blogPlanForm" class="post-form"
+      data-plan-url="{{ url_for('admin.blog_ai_plan') }}"
+      data-entry-url="{{ url_for('admin.blog_ai_entry') }}"
+      data-settings-url="{{ url_for('admin.blog_settings') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="post-form__section card">
+        <div class="form-group">
+            <label for="prompt">¿Qué blog quieres crear?</label>
+            <textarea id="prompt" name="prompt" rows="6" maxlength="{{ prompt_max }}" required
+                      aria-describedby="prompt-hint"></textarea>
+            <p class="form-hint" id="prompt-hint">Tema, enfoque, qué incluir o evitar y, si ya lo tienes, el nombre. Por ejemplo: «Un blog sobre huertos urbanos para quien empieza, con guías por estación y trucos para balcones pequeños».</p>
+        </div>
+        <div class="form-group">
+            <label for="count">Número de entradas</label>
+            <input type="number" id="count" name="count" value="{{ entries_default }}"
+                   min="{{ entries_min }}" max="{{ entries_max }}" required aria-describedby="count-hint">
+            <p class="form-hint" id="count-hint">De {{ entries_min }} a {{ entries_max }}. La propuesta y cada entrada generada cuentan como una petición de IA (límite: {{ ai_limit }} por hora).</p>
+        </div>
+        <div class="form-group">
+            <label for="tone">Tono</label>
+            <select id="tone" name="tone">
+                {% for value, label in tones.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="length">Extensión de cada entrada</label>
+            <select id="length" name="length">
+                {% for value, label in lengths.items() %}<option value="{{ value }}" {{ 'selected' if value == 'media' }}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="audience">Público <span class="text-muted">(opcional)</span></label>
+            <input type="text" id="audience" name="audience" maxlength="200">
+        </div>
+        <div class="export-form-actions">
+            <button type="submit" class="btn btn-primary" id="blogPlanSubmit" disabled
+                    {{ 'data-ai-disabled' if ai_disabled_message }}>Proponer blog</button>
+            <button type="button" class="btn btn-outline" id="blogPlanCancel" hidden>Cancelar</button>
+        </div>
+    </div>
+</form>
+
+<p id="blogPlanStatus" class="ai-draft__status ai-draft__output" role="status"></p>
+<div id="blogPlanAlert" class="flash error" role="alert" hidden></div>
+<div id="blogPlan"></div>
+
+<script src="{{ url_for('static', filename='js/admin-ai-blog.js', v=config.ASSET_VERSION) }}" defer></script>
+
+{% endblock %}

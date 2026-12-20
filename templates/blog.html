@@ -4,7 +4,7 @@
 {% from 'macros/images.html' import responsive_image %}
 {% from 'macros/ui.html' import empty_state %}
 
-{% block title %}Blog{% endblock %}
+{% block title %}{{ site_meta_title() }}{% endblock %}
 
 {% block canonical %}{{ canonical_links(blog_canonical_url(posts.page)) }}{% endblock %}
 
@@ -39,6 +39,11 @@
     <a href="{{ url_for('admin.post_new') }}" class="btn btn-primary btn-sm">+ Nuevo post</a>
     {% endif %}
 </div>
+
+{% set intro = site_intro() if posts.page == 1 else '' %}
+{% if intro %}
+<p class="blog-intro">{{ intro }}</p>
+{% endif %}
 
 {% if posts.items %}
     {% for post in posts.items %}

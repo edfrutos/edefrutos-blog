@@ -189,3 +189,29 @@ def test_post_sends_migration_up_and_down(tmp_path):
         assert "destinations" in _tables(db_file)
         upgrade()
         assert "post_sends" in _tables(db_file)
+
+
+def test_site_settings_migration_upgrade_and_downgrade(tmp_path):
+    """j49sitesettings01 crea site_settings sin filas y su downgrade la elimina."""
+    from flask_migrate import downgrade
+
+    db_file = tmp_path / "settings.db"
+    app = Flask(__name__)
+    app.config.from_object(DevelopmentConfig)
+    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_file.as_posix()}"
+    init_db(app)
+
+    def tables() -> set[str]:
+        conn = sqlite3.connect(db_file)
+        names = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        conn.close()
+        return names
+
+    with app.app_context():
+        upgrade()
+        assert "site_settings" in tables()
+        assert db.session.execute(db.text("SELECT COUNT(*) FROM site_settings")).scalar() == 0
+        db.session.remove()
+        downgrade(revision="i47postsends01")
+        assert "site_settings" not in tables()
+        assert "post_sends" in tables()
