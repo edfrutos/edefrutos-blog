@@ -12,7 +12,7 @@ date: 2026-12-19
   certificado con `ssl.create_default_context()`. Antes, `MAIL_USE_TLS=false`
   implicaba SMTPS; ahora lo decide `MAIL_USE_SSL`.
 - `.env.example`: ejemplo para buzón propio en el 465.
-- Tests: `tests/unit/test_mail_ssl.py` (9 casos). Suite completa: 564 passed.
+- Tests: `tests/unit/test_mail_ssl.py` (7 casos). Suite completa: 564 passed.
 
 ## Comprobado en el servidor
 `mail.efjdev.com:465` responde Postfix con AUTH PLAIN/LOGIN y certificado

@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: Contenido asistido por IA y envío a sitios externos
-status: phases_complete
-last_updated: "2026-12-08T00:00:00Z"
-last_activity: 2026-12-15 — fase 48 completada (borrador con contexto: prompt, URL o texto pegado)
+status: milestone_complete
+last_updated: "2026-12-20T00:00:00Z"
+last_activity: 2026-12-20 — v2.2 archivado
 progress:
   total_phases: 0
   completed_phases: 6
@@ -15,7 +15,7 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-12-15 — fase 48 completada
+**Last updated:** 2026-12-20 — v2.2 archivado
 
 ## Project Reference
 
@@ -23,15 +23,15 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 
 **Core value:** Código que inspire confianza — type-safe, predecible, fácil de extender
 
-**Current focus:** v2.2 — Contenido asistido por IA y envío a sitios externos (fases 43-47, definidas 2026-12-06; tooling GSD no disponible, seguimiento manual)
+**Current focus:** ninguno; siguiente milestone sin definir
 
 ## Current Position
 
-Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — definido 2026-12-06
-Next: resolver los huecos de [v2.2-MILESTONE-AUDIT.md](v2.2-MILESTONE-AUDIT.md) (`gaps_found`: DEST-01 parcial; proxy y límites en producción) y archivar v2.2. UAT [v2.2-UAT.md](v2.2-UAT.md) cerrado el 2026-12-19 (`passed`; sin comprobar los tokens contra la consola de Anthropic)
+Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — archivado 2026-12-20 ([archivo](milestones/v2.2-ROADMAP.md))
+Next: desplegar la imagen del commit `5a96a65` y comprobar en producción el límite de `/contacto` por visitante; después, definir el siguiente milestone
 
 ```
-Progress: v2.2 [6/6 phases]
+Progress: v2.2 [6/6 phases] ✅ archivado
 ```
 
 ## Accumulated Context
@@ -72,11 +72,12 @@ Progress: v2.2 [6/6 phases]
 | 2026-12-18 | [arranque-gunicorn-bd-vacia](quick/20261218-arranque-gunicorn-bd-vacia/) | Con la BD vacía los 2 workers creaban el admin a la vez y Gunicorn se apagaba: `--preload`, siembra tolerante y `.dockerignore` sin venv ni cachés |
 | 2026-12-19 | [dockerignore-env-secretos](quick/20261219-dockerignore-env-secretos/) | `.env.production` viajaba en la imagen publicada en Docker Hub: `.dockerignore` excluye ahora `.env*` |
 | 2026-12-19 | [correo-smtps-465](quick/20261219-correo-smtps-465/) | `MAIL_USE_SSL` configurable para enviar por SMTPS (465) desde el buzón admin@efjdev.com del Plesk |
+| 2026-12-20 | [cierre-huecos-v22](quick/20261220-cierre-huecos-v22/) | IP real tras el proxy, enlaces de correo con `SITE_URL`, 1 worker con 8 hilos, sin IA por destino y versión 2.2.0 |
 
 ## Session Continuity
 
 **Resume command:** definir siguiente milestone manualmente en `.planning/` (plugin GSD no disponible en este entorno)
-**Previous milestone:** `.planning/milestones/v2.1-ROADMAP.md`
+**Previous milestone:** `.planning/milestones/v2.2-ROADMAP.md`
 
 ---
 *v2.1 shipped — no tag (repo local, no commiteado todavía)*

@@ -1,5 +1,28 @@
 # Milestones
 
+## v2.2 Contenido asistido por IA y envío a sitios externos (Shipped: 2026-12-20)
+
+**Phases:** 6 (43–48) | **Plans:** 9 | **Requirements:** 19 (AI-01..05, GEN-01..06, DEST-01..04, SEND-01..04)
+
+**Goal:** Crear o mejorar entradas con IA, revisarlas y enviarlas a sitios WordPress externos. La IA nunca publica sola; sin IA ni destinos, el blog funciona igual.
+
+**Key accomplishments:**
+
+- Capa `utils/ai/` desactivable: `AnthropicProvider` y `FakeProvider` (fase 43)
+- Borradores en streaming, también desde una URL o un texto pegado (fases 44 y 48)
+- Asistente en el editor con propuestas para aceptar o descartar (fase 45)
+- Destinos WordPress con credenciales cifradas y protección SSRF; envío con registro y reenvío (fases 46 y 47)
+- Puesta en producción en `blog.efjdev.com` (Docker en Plesk), con correo por SMTPS
+
+**Stats:** 569 tests + 12 E2E; Pyright 0 errores; timeline 2026-12-06 → 2026-12-20
+
+**Archives:**
+
+- [Roadmap](milestones/v2.2-ROADMAP.md) · [Requirements](milestones/v2.2-REQUIREMENTS.md) · [Auditoría](milestones/v2.2-MILESTONE-AUDIT.md) · [UAT](milestones/v2.2-UAT.md)
+- Phase artifacts en [milestones/v2.2-phases/](milestones/v2.2-phases/)
+
+---
+
 ## v2.1 SEO Semantic Enhancements (Shipped: 2026-08-14)
 
 **Phases:** 2 (41–42) | **Plans:** 2 | **Requirements:** SEO-08, SEO-09
