@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from 'macros/ui.html' import page_header %}
+
+{% block title %}Ajustes del blog{% endblock %}
+
+{% block content %}
+
+{% call page_header('Ajustes del blog', 'Nombre y textos que ven los visitantes y los buscadores.') %}
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">Volver</a>
+{% endcall %}
+
+<form method="POST" action="{{ url_for('admin.blog_settings') }}" class="post-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="post-form__section card">
+        <div class="form-group">
+            <label for="name">Nombre del blog</label>
+            <input type="text" id="name" name="name" value="{{ identity.name }}" maxlength="{{ name_max }}"
+                   placeholder="{{ current_name }}" aria-describedby="name-hint">
+            <p class="form-hint" id="name-hint">Aparece en la cabecera, en el título de la portada y al compartir enlaces. Vacío: nombre por defecto.</p>
+        </div>
+        <div class="form-group">
+            <label for="description">Descripción</label>
+            <input type="text" id="description" name="description" value="{{ identity.description }}"
+                   maxlength="{{ description_max }}" placeholder="{{ current_description }}" aria-describedby="description-hint">
+            <p class="form-hint" id="description-hint">Una frase para buscadores y redes (hasta {{ description_max }} caracteres). Vacía: descripción por defecto.</p>
+        </div>
+        <div class="form-group">
+            <label for="intro">Presentación</label>
+            <textarea id="intro" name="intro" rows="5" maxlength="{{ intro_max }}" aria-describedby="intro-hint">{{ identity.intro }}</textarea>
+            <p class="form-hint" id="intro-hint">Texto al principio de la portada. Vacía: no se muestra nada.</p>
+        </div>
+        <button type="submit" class="btn btn-primary">Guardar ajustes</button>
+    </div>
+</form>
+
+{% endblock %}

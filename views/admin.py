@@ -57,7 +57,7 @@ def _cfg_set_str(key: str, default: set[str]) -> set[str]:
     return default
 
 
-def _current_admin() -> User:
+def current_admin() -> User:
     return cast(User, current_user)
 
 
@@ -66,13 +66,13 @@ def admin_required(func: F) -> F:
     @wraps(func)
     @login_required
     def wrapper(*args: Any, **kwargs: Any) -> Any:
-        if not _current_admin().is_admin:
+        if not current_admin().is_admin:
             abort(403)
         return func(*args, **kwargs)
     return cast(F, wrapper)
 
 
-def _ai_disabled_message() -> str | None:
+def ai_disabled_message() -> str | None:
     """Motivo legible si la IA está desactivada; None si está disponible."""
     provider = get_ai_provider()
     if isinstance(provider, NullProvider):
@@ -80,7 +80,7 @@ def _ai_disabled_message() -> str | None:
     return None
 
 
-def _ai_rate_limit() -> int:
+def ai_rate_limit() -> int:
     """Peticiones de IA por administrador y hora (AI_RATE_LIMIT_PER_HOUR, 20 por defecto)."""
     raw = _app_cfg().get('AI_RATE_LIMIT_PER_HOUR')
     try:
@@ -90,8 +90,8 @@ def _ai_rate_limit() -> int:
     return value if value > 0 else 20
 
 
-def _ai_user_key() -> str:
-    return str(_current_admin().id)
+def ai_user_key() -> str:
+    return str(current_admin().id)
 
 
 def _ai_assisted_in_form() -> bool:
@@ -105,7 +105,7 @@ def _render_post_form(post: Post | None) -> str:
         'admin/post_form.html',
         post=post,
         assist_actions=ASSIST_ACTIONS,
-        ai_disabled_message=_ai_disabled_message(),
+        ai_disabled_message=ai_disabled_message(),
     )
 
 
@@ -121,7 +121,7 @@ def dashboard() -> ResponseReturnValue:
                            posts=posts,
                            published=published,
                            pending_users=pending_users,
-                           ai_disabled_message=_ai_disabled_message())
+                           ai_disabled_message=ai_disabled_message())
 
 
 @admin_bp.route('/post/new', methods=['GET', 'POST'])
@@ -145,7 +145,7 @@ def post_new() -> ResponseReturnValue:
             summary=summary or None,
             slug=slug,
             tags=tags or None,
-            user_id=_current_admin().id,
+            user_id=current_admin().id,
             ai_assistance=AI_ASSISTED if _ai_assisted_in_form() else None,
         )
         if action == 'publish':
@@ -178,26 +178,35 @@ def _fetch_source(options: DraftOptions) -> SourcePage | None:
     return page
 
 
-def _draft_events(
-    options: DraftOptions, user_id: int, source: SourcePage | None = None
+def generate_draft_events(
+    text_request: TextRequest,
+    user_id: int,
+    *,
+    fallback_title: str,
+    title: str | None = None,
+    summary: str | None = None,
+    tags: str | None = None,
 ) -> Iterator[DraftEvent]:
-    """Genera el borrador y lo guarda solo si la IA terminó sin error.
+    """Genera un borrador y lo guarda solo si la IA terminó sin error; nunca lo publica.
 
     Emite ('chunk', {text}), y al final ('done', {post_id, edit_url}) o
     ('error', {message}). Si el consumidor abandona (GeneratorExit), no se guarda nada.
+    ``title``, si se da, manda sobre el que escriba la IA.
     """
     parts: list[str] = []
     try:
-        for chunk in get_ai_provider().stream_text(build_draft_request(options, source)):
+        for chunk in get_ai_provider().stream_text(text_request):
             parts.append(chunk)
             yield 'chunk', {'text': chunk}
-        fallback = options.topic or (source.title if source else '') or options.fallback_title
-        title, content = split_draft(''.join(parts), fallback)
+        ai_title, content = split_draft(''.join(parts), fallback_title)
+        final_title = title or ai_title
         post = Post(
-            title=title,
+            title=final_title,
             content=content,
-            slug=Post.create_slug(title),
+            slug=Post.create_slug(final_title),
             user_id=user_id,
+            summary=summary or None,
+            tags=tags or None,
             ai_assistance=AI_GENERATED,
         )
         db.session.add(post)
@@ -219,6 +228,16 @@ def _draft_events(
     yield 'done', {'post_id': post.id, 'edit_url': url_for('admin.post_edit', post_id=post.id)}
 
 
+def _draft_events(
+    options: DraftOptions, user_id: int, source: SourcePage | None = None
+) -> Iterator[DraftEvent]:
+    """Borrador de «Nueva entrada con IA»."""
+    fallback = options.topic or (source.title if source else '') or options.fallback_title
+    return generate_draft_events(
+        build_draft_request(options, source), user_id, fallback_title=fallback
+    )
+
+
 def _render_post_ai(form: dict[str, str] | None = None, status: int = 200) -> ResponseReturnValue:
     return render_template(
         'admin/post_ai.html',
@@ -227,7 +246,7 @@ def _render_post_ai(form: dict[str, str] | None = None, status: int = 200) -> Re
         lengths=LENGTHS,
         instructions_max=INSTRUCTIONS_MAX,
         context_max=CONTEXT_MAX,
-        ai_disabled_message=_ai_disabled_message(),
+        ai_disabled_message=ai_disabled_message(),
     ), status
 
 
@@ -242,14 +261,14 @@ def _post_ai_rate_limited() -> ResponseReturnValue:
 
 @admin_bp.route('/post/ai', methods=['GET', 'POST'])
 @admin_required
-@rate_limited(_ai_rate_limit, scope='ai', key_func=_ai_user_key, on_limit=_post_ai_rate_limited)
+@rate_limited(ai_rate_limit, scope='ai', key_func=ai_user_key, on_limit=_post_ai_rate_limited)
 def post_ai() -> ResponseReturnValue:
     """Formulario y envío sin JavaScript: genera entero, guarda y redirige."""
     if request.method == 'GET':
         return _render_post_ai()
 
     form = {key: request.form.get(key, '') for key in DRAFT_FORM_FIELDS}
-    disabled = _ai_disabled_message()
+    disabled = ai_disabled_message()
     if disabled:
         flash(disabled, 'error')
         return _render_post_ai(form, 503)
@@ -264,7 +283,7 @@ def post_ai() -> ResponseReturnValue:
         flash(exc.message, 'error')
         return _render_post_ai(form, 400)
 
-    for name, data in _draft_events(options, _current_admin().id, source):
+    for name, data in _draft_events(options, current_admin().id, source):
         if name == 'done':
             return redirect(str(data['edit_url']))
         if name == 'error':
@@ -275,10 +294,10 @@ def post_ai() -> ResponseReturnValue:
 
 @admin_bp.route('/post/ai/stream', methods=['POST'])
 @admin_required
-@rate_limited(_ai_rate_limit, scope='ai', key_func=_ai_user_key)
+@rate_limited(ai_rate_limit, scope='ai', key_func=ai_user_key)
 def post_ai_stream() -> ResponseReturnValue:
     """Genera el borrador en streaming (Server-Sent Events)."""
-    disabled = _ai_disabled_message()
+    disabled = ai_disabled_message()
     if disabled:
         return jsonify({'error': disabled}), 503
     options = parse_draft_form(request.form)
@@ -289,7 +308,7 @@ def post_ai_stream() -> ResponseReturnValue:
     except SourceError as exc:
         return jsonify({'errors': [exc.message]}), 400
 
-    user_id = _current_admin().id
+    user_id = current_admin().id
 
     def events() -> Iterator[str]:
         for name, data in _draft_events(options, user_id, source):
@@ -327,10 +346,10 @@ def _assist_events(text_request: TextRequest) -> Iterator[DraftEvent]:
 
 @admin_bp.route('/post/ai/assist', methods=['POST'])
 @admin_required
-@rate_limited(_ai_rate_limit, scope='ai', key_func=_ai_user_key)
+@rate_limited(ai_rate_limit, scope='ai', key_func=ai_user_key)
 def post_ai_assist() -> ResponseReturnValue:
     """Reescribe, resume o corrige un texto y devuelve la propuesta en streaming (SSE)."""
-    disabled = _ai_disabled_message()
+    disabled = ai_disabled_message()
     if disabled:
         return jsonify({'error': disabled}), 503
     options = parse_assist_form(request.form)
@@ -352,10 +371,10 @@ def post_ai_assist() -> ResponseReturnValue:
 
 @admin_bp.route('/post/ai/metadata', methods=['POST'])
 @admin_required
-@rate_limited(_ai_rate_limit, scope='ai', key_func=_ai_user_key)
+@rate_limited(ai_rate_limit, scope='ai', key_func=ai_user_key)
 def post_ai_metadata() -> ResponseReturnValue:
     """Propone título, meta description y etiquetas para el artículo (JSON)."""
-    disabled = _ai_disabled_message()
+    disabled = ai_disabled_message()
     if disabled:
         return jsonify({'error': disabled}), 503
     data = parse_metadata_form(request.form)
@@ -502,7 +521,7 @@ def user_edit(user_id: int) -> ResponseReturnValue:
                 errors.append('Las contraseñas no coinciden.')
 
         # Evitar que el admin se quite a sí mismo el rol de admin
-        if user.id == _current_admin().id and not is_admin:
+        if user.id == current_admin().id and not is_admin:
             errors.append('No puedes quitarte el rol de administrador a ti mismo.')
 
         if errors:
@@ -550,7 +569,7 @@ def _queue_user_notification(send: Callable[[User], None], user: User, event: st
 @admin_required
 def user_approve(user_id: int) -> ResponseReturnValue:
     user = User.query.get_or_404(user_id)
-    if user.id == _current_admin().id:
+    if user.id == current_admin().id:
         flash('No puedes modificar tu propia cuenta desde aquí.', 'warning')
         return redirect(url_for('admin.users'))
 
@@ -575,7 +594,7 @@ def user_approve(user_id: int) -> ResponseReturnValue:
 @admin_required
 def user_reject(user_id: int) -> ResponseReturnValue:
     user = User.query.get_or_404(user_id)
-    if user.id == _current_admin().id:
+    if user.id == current_admin().id:
         flash('No puedes modificar tu propia cuenta desde aquí.', 'warning')
         return redirect(url_for('admin.users'))
 
@@ -595,7 +614,7 @@ def user_reject(user_id: int) -> ResponseReturnValue:
 @admin_required
 def user_toggle_admin(user_id: int) -> ResponseReturnValue:
     user = User.query.get_or_404(user_id)
-    if user.id == _current_admin().id:
+    if user.id == current_admin().id:
         flash('No puedes cambiar tu propio rol de administrador.', 'warning')
         return redirect(url_for('admin.users'))
 
@@ -610,7 +629,7 @@ def user_toggle_admin(user_id: int) -> ResponseReturnValue:
 @admin_required
 def user_delete(user_id: int) -> ResponseReturnValue:
     user = User.query.get_or_404(user_id)
-    if user.id == _current_admin().id:
+    if user.id == current_admin().id:
         flash('No puedes eliminar tu propia cuenta.', 'warning')
         return redirect(url_for('admin.users'))
 

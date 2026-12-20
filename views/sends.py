@@ -22,7 +22,7 @@ from utils.destinations.crypto import CredentialError
 from utils.destinations.forms import DEFAULT_STATUSES
 from utils.destinations.payload import build_post_payload
 from utils.destinations.wordpress import SendResult, WordPressClient
-from views.admin import _current_admin, admin_bp, admin_required  # pyright: ignore[reportPrivateUsage]
+from views.admin import admin_bp, admin_required, current_admin
 
 logger = structlog.get_logger(__name__)
 
@@ -74,7 +74,7 @@ def _record(post: Post, destination: Destination, result: SendResult) -> PostSen
         remote_id=result.remote_id,
         remote_url=result.remote_url,
         remote_status=result.remote_status,
-        sent_by=_current_admin().username,
+        sent_by=current_admin().username,
     )
     db.session.add(send)
     db.session.commit()

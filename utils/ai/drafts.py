@@ -29,7 +29,7 @@ LENGTHS: dict[Length, str] = {
     'larga': 'Larga (≈ 1500 palabras)',
 }
 _LENGTH_WORDS: dict[Length, int] = {'corta': 400, 'media': 800, 'larga': 1500}
-_TONE_PROMPT: dict[Tone, str] = {
+TONE_PROMPT: dict[Tone, str] = {
     'neutro': 'neutro e informativo',
     'cercano': 'cercano, en segunda persona, sin perder rigor',
     'tecnico': 'técnico y preciso, para lectores con experiencia',
@@ -45,8 +45,7 @@ TITLE_MAX = 200  # Post.title es String(200)
 FALLBACK_TITLE = 'Borrador'
 DRAFT_FORM_FIELDS = ('topic', 'instructions', 'source_url', 'context', 'tone', 'length', 'audience')
 
-DRAFT_SYSTEM = (
-    'Eres el editor de un blog técnico personal escrito en español de España. '
+_DRAFT_RULES = (
     'Escribes artículos claros y bien estructurados en Markdown.\n\n'
     'Responde solo con el artículo, sin preámbulos ni comentarios sobre lo que vas a hacer '
     'o has hecho. La primera línea es el título como encabezado de nivel 1 ("# Título"); '
@@ -54,6 +53,14 @@ DRAFT_SYSTEM = (
     'ayuden. No inventes enlaces, cifras, citas ni datos concretos que el lector no pueda '
     'verificar: si algo depende de una versión o de un dato, dilo en términos generales. '
     'El texto es un borrador que una persona revisará antes de publicarlo.'
+)
+DRAFT_SYSTEM = (
+    'Eres el editor de un blog técnico personal escrito en español de España. ' + _DRAFT_RULES
+)
+# Entradas de un blog propuesto por la IA: el tema lo fija el autor, no tiene por qué ser técnico
+BLOG_ENTRY_SYSTEM = (
+    'Eres el redactor del blog que se describe en el mensaje, escrito en español de España. '
+    + _DRAFT_RULES
 )
 
 # Solo se añade cuando hay material de referencia (contexto pegado o página web)
@@ -159,7 +166,7 @@ def build_draft_request(options: DraftOptions, source: SourcePage | None = None)
     if not options.topic and not options.instructions:
         parts.append('Escribe un artículo a partir del material de referencia.')
     parts += [
-        f'Tono: {_TONE_PROMPT[options.tone]}.',
+        f'Tono: {TONE_PROMPT[options.tone]}.',
         f'Extensión orientativa: unas {_LENGTH_WORDS[options.length]} palabras.',
     ]
     if options.audience:

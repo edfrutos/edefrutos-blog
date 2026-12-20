@@ -10,6 +10,7 @@ from flask import current_app, url_for
 
 from utils.image_helpers import public_url_to_uploads_relative
 from utils.og_image import og_url_for_jpeg
+from utils.site_settings import get_site_identity
 from utils.url_helpers import absolute_url
 
 if TYPE_CHECKING:
@@ -56,13 +57,19 @@ def default_og_image_url() -> str:
 
 
 def site_meta_title() -> str:
-    """Título del sitio para meta OG/Twitter en home y listado."""
+    """Nombre del blog: el guardado en los ajustes o el valor por defecto."""
+    saved = get_site_identity().name
+    if saved:
+        return saved
     cfg = cast(dict[str, Any], current_app.config)
     return str(cfg.get('SITE_META_TITLE', SITE_META_TITLE))
 
 
 def site_meta_description() -> str:
-    """Descripción del sitio para meta OG/Twitter en home y listado."""
+    """Descripción del blog: la guardada en los ajustes o el valor por defecto."""
+    saved = get_site_identity().description
+    if saved:
+        return truncate_meta_description(saved)
     cfg = cast(dict[str, Any], current_app.config)
     raw = str(cfg.get('SITE_META_DESCRIPTION', SITE_META_DESCRIPTION))
     return truncate_meta_description(raw)

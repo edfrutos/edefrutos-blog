@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — archivado 2026-12-20 ([archivo](milestones/v2.2-ROADMAP.md))
 Producción: `5a96a65` (2.2.0) desplegada el 2026-12-20; `/admin` redirige a https y `/contacto` da 429 al cuarto envío, también con un `X-Forwarded-For` falso. Clave de Anthropic filtrada: borrada (confirmado por el usuario)
-Next: enviar un mensaje de `/contacto` desde una segunda conexión (confirma el límite por visitante); fusionar la rama en `main`; después, definir el siguiente milestone
+Next: enviar un mensaje de `/contacto` desde una segunda conexión (confirma el límite por visitante); probar «Crear blog con IA» con la API real, fusionar y desplegar 2.3.0
 
 ```
 Progress: v2.2 [6/6 phases] ✅ archivado
@@ -74,6 +74,7 @@ Progress: v2.2 [6/6 phases] ✅ archivado
 | 2026-12-19 | [dockerignore-env-secretos](quick/20261219-dockerignore-env-secretos/) | `.env.production` viajaba en la imagen publicada en Docker Hub: `.dockerignore` excluye ahora `.env*` |
 | 2026-12-19 | [correo-smtps-465](quick/20261219-correo-smtps-465/) | `MAIL_USE_SSL` configurable para enviar por SMTPS (465) desde el buzón admin@efjdev.com del Plesk |
 | 2026-12-20 | [cierre-huecos-v22](quick/20261220-cierre-huecos-v22/) | IP real tras el proxy, enlaces de correo con `SITE_URL`, 1 worker con 8 hilos, sin IA por destino y versión 2.2.0 |
+| 2026-12-20 | [blog-completo-ia](quick/20261220-blog-completo-ia/) | «Crear blog con IA»: de un prompt, textos del blog y entradas revisables, siempre como borrador; «Ajustes del blog»; versión 2.3.0 |
 
 ## Session Continuity
 

@@ -307,6 +307,18 @@ flask db upgrade   # solo migraciones futuras
 
 > Si el schema difiere del baseline, genera una migración incremental con `flask db migrate -m "descripción"` antes de `upgrade`.
 
+### Volver de 2.3.0 a 2.2.0
+
+2.3.0 añade la tabla `site_settings`. La 2.2.0 no conoce esa migración y **no arranca** con la base
+de datos ya actualizada. Deshazla con el contenedor 2.3.0 todavía en marcha y cambia de imagen justo
+después (si la 2.3.0 se reinicia, la vuelve a aplicar):
+
+```bash
+flask --app app db downgrade i47postsends01
+```
+
+Se pierden el nombre, la descripción y la presentación guardados en «Ajustes del blog»; las entradas no.
+
 Cambia la contraseña del admin por defecto:
 
 ```bash

@@ -114,6 +114,8 @@ def create_app(config_name: str | None = None) -> Flask:
         site_meta_title,
     )
 
+    from utils.site_settings import site_intro
+
     # Funciones de utils/ disponibles en las plantillas con su mismo nombre.
     for template_helper in (
         webp_url_for_jpeg,
@@ -125,6 +127,7 @@ def create_app(config_name: str | None = None) -> Flask:
         site_listing_json_ld,
         site_meta_title,
         site_meta_description,
+        site_intro,
         site_listing_og_url,
         default_og_image_url,
         blog_canonical_url,
