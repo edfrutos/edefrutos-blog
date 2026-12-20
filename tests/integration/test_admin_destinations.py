@@ -24,7 +24,7 @@ SECRET = 'Zq9x Kp2m Lw7n Rt4v Yb8c Hd3f'
 BASE = 'https://blog.example.com'
 FORM = {
     'name': 'Blog empresa', 'base_url': 'https://blog.example.com/', 'username': 'editora',
-    'app_password': SECRET, 'default_status': 'draft', 'is_active': 'on', 'ai_provider': '', 'ai_model': '',
+    'app_password': SECRET, 'default_status': 'draft', 'is_active': 'on',
 }
 
 

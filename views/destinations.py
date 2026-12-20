@@ -17,7 +17,6 @@ from models.destination import Destination
 from utils.destinations.app import get_cipher_status, get_http_client
 from utils.destinations.crypto import CredentialCipher, CredentialError
 from utils.destinations.forms import (
-    AI_PROVIDER_OVERRIDES,
     APP_PASSWORD_FIELD,
     DEFAULT_STATUSES,
     DestinationData,
@@ -28,7 +27,7 @@ from views.admin import admin_bp, admin_required
 
 logger = structlog.get_logger(__name__)
 
-_FORM_FIELDS = ('name', 'base_url', 'username', 'default_status', 'ai_provider', 'ai_model')
+_FORM_FIELDS = ('name', 'base_url', 'username', 'default_status')
 
 
 def _get_destination(destination_id: int) -> Destination:
@@ -49,8 +48,6 @@ def _form_values(destination: Destination | None) -> dict[str, str]:
         'username': destination.username,
         'default_status': destination.default_status,
         'is_active': 'on' if destination.is_active else '',
-        'ai_provider': destination.ai_provider or '',
-        'ai_model': destination.ai_model or '',
     }
 
 
@@ -60,7 +57,6 @@ def _render_form(destination: Destination | None, status: int = 200) -> Response
         destination=destination,
         form=_form_values(destination),
         statuses=DEFAULT_STATUSES,
-        ai_providers=AI_PROVIDER_OVERRIDES,
         password_field=APP_PASSWORD_FIELD,
         disabled_message=get_cipher_status().disabled_message,
     ), status
@@ -77,8 +73,6 @@ def _apply(destination: Destination, data: DestinationData, cipher: CredentialCi
     destination.username = data.username
     destination.default_status = data.default_status
     destination.is_active = data.is_active
-    destination.ai_provider = data.ai_provider
-    destination.ai_model = data.ai_model
     if data.app_password is not None:
         destination.credential_encrypted = cipher.encrypt(data.app_password)
 

@@ -18,6 +18,7 @@ from flask_mail import Mail
 from flask_wtf.csrf import CSRFProtect
 from markupsafe import Markup
 from sqlalchemy.exc import IntegrityError
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config.config import config_by_name
 from models import init_db, db
@@ -41,6 +42,11 @@ def create_app(config_name: str | None = None) -> Flask:
     app.config['ADMIN_SEED_ALLOW_DEFAULT_PASSWORD'] = (
         _admin_seed_allows_default_password(config_name)
     )
+
+    proxy_hops = cast(int, app.config['TRUSTED_PROXY_HOPS'])
+    if proxy_hops > 0:
+        # IP real del visitante (límite de /contacto) y esquema https tras el proxy inverso
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=proxy_hops, x_proto=proxy_hops, x_host=0)
 
     setup_logging(app)
     init_ai(

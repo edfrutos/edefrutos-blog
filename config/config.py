@@ -45,12 +45,15 @@ class Config:
 
     # Application settings
     APP_NAME = 'edefrutos-blog'
-    APP_VERSION = '2.0.0'
+    APP_VERSION = '2.2.0'
     ASSET_VERSION = os.environ.get('ASSET_VERSION', '5')
     # URL pública del sitio (sin barra final) — meta OG/Twitter y crawlers
     SITE_URL = os.environ.get(
         'SITE_URL', 'http://localhost:5003'
     ).strip().rstrip('/')
+    # Proxies inversos de confianza delante de la app (Nginx de Plesk = 1): de ellos se
+    # acepta X-Forwarded-For/Proto. Con 0 se ignoran, porque las podría falsear el cliente.
+    TRUSTED_PROXY_HOPS = int(os.environ.get('TRUSTED_PROXY_HOPS') or 0)
     DEFAULT_OG_IMAGE = 'images/og-default.jpg'
     DEFAULT_PORT = 5003
 
@@ -107,6 +110,7 @@ class ProductionConfig(Config):
     DEBUG = False
     TESTING = False
     LOG_LEVEL = 'INFO'
+    TRUSTED_PROXY_HOPS = int(os.environ.get('TRUSTED_PROXY_HOPS') or 1)
 
     # Seguridad adicional para producción
     SESSION_COOKIE_SECURE = True
@@ -122,6 +126,7 @@ class TestingConfig(Config):
     WTF_CSRF_ENABLED = False
     ADMIN_EMAIL = 'contact-admin@localhost'
     SITE_URL = 'https://test.example.com'
+    TRUSTED_PROXY_HOPS = 0
     # Ningún test llama a la IA real: los que la necesitan usan FakeProvider
     AI_PROVIDER = 'none'
     ANTHROPIC_API_KEY = None

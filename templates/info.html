@@ -19,7 +19,7 @@
     <div class="card">
         <h3 style="color: var(--success);">🌶️ Flask</h3>
         <p><strong>Versión:</strong> <span class="text-success">{{ flask_version }}</span></p>
-        <p><strong>Aplicación:</strong> {{ app_version or '2.0.0' }}</p>
+        <p><strong>Aplicación:</strong> {{ app_version }}</p>
         <p><strong>Entorno:</strong> 
             <span class="{% if environment == 'production' %}text-success{% else %}text-warning{% endif %}">
                 {{ environment|title }}
@@ -31,7 +31,7 @@
         <h3 style="color: var(--warning);">🐳 Docker</h3>
         <p><strong>Base:</strong> Python 3.11 Alpine Linux</p>
         <p><strong>Puerto:</strong> 5003 (por defecto)</p>
-        <p><strong>Servidor:</strong> Gunicorn (2 workers)</p>
+        <p><strong>Servidor:</strong> Gunicorn (1 worker, 8 hilos)</p>
         <p><strong>Usuario:</strong> appuser (no-root)</p>
     </div>
     
@@ -57,7 +57,7 @@
         <div>
             <h4>🚀 Rendimiento</h4>
             <ul>
-                <li>✅ Gunicorn con múltiples workers</li>
+                <li>✅ Gunicorn con varios hilos</li>
                 <li>✅ Cacheo optimizado</li>
                 <li>✅ Compresión de respuestas</li>
                 <li>✅ Health checks automáticos</li>

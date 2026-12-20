@@ -341,9 +341,9 @@ Group=www-data
 WorkingDirectory=/var/www/vhosts/blog.efjdefrutos.com/flask-blog
 EnvironmentFile=/var/www/vhosts/blog.efjdefrutos.com/flask-blog/.env
 ExecStart=/var/www/vhosts/blog.efjdefrutos.com/flask-blog/.venv/bin/gunicorn \
-    --workers 2 \
+    --workers 1 \
     --worker-class gthread \
-    --threads 4 \
+    --threads 8 \
     --bind 127.0.0.1:5000 \
     --timeout 120 \
     --access-logfile /var/log/flask-blog/access.log \
@@ -436,7 +436,7 @@ location / {
 No hace falta desactivar `proxy_buffering`: Flask envía `X-Accel-Buffering: no` en esa
 respuesta y Nginx la reenvía sin almacenarla. `proxy_read_timeout` cuenta el silencio
 entre dos envíos, y el modelo puede pensar un rato antes de escribir la primera palabra;
-por eso se sube a 300 s. Gunicorn usa `--worker-class gthread --threads 4` (§8): con
+por eso se sube a 300 s. Gunicorn usa `--worker-class gthread --threads 8` (§8): con
 `sync`, cada generación bloquearía un worker entero y `--timeout` la cortaría.
 
 ### Verificar que Nginx redirige correctamente

@@ -9,6 +9,7 @@ import structlog
 from flask import Flask, current_app, render_template, url_for
 from flask_mail import Mail, Message
 from models.user import User
+from utils.url_helpers import absolute_url
 
 logger = structlog.get_logger(__name__)
 
@@ -174,7 +175,7 @@ def send_approval_pending_email(user: User) -> None:
     if not admins:
         return
 
-    admin_url = url_for('admin.users', _external=True)
+    admin_url = absolute_url(url_for('admin.users'))
     html = render_template(
         'email/approval_pending.html',
         user=user,
@@ -191,7 +192,7 @@ def send_approval_pending_email(user: User) -> None:
 
 def send_approved_email(user: User) -> None:
     """Notifica al usuario que su cuenta ha sido aprobada."""
-    login_url = url_for('auth.login', _external=True)
+    login_url = absolute_url(url_for('auth.login'))
     html = render_template(
         'email/approved.html',
         user=user,
@@ -227,7 +228,7 @@ def send_reset_email(user: User) -> None:
     token = user.generate_reset_token()
     db.session.commit()
 
-    reset_url = url_for('auth.reset_password', token=token, _external=True)
+    reset_url = absolute_url(url_for('auth.reset_password', token=token))
     html = render_template(
         'email/reset_password.html',
         user=user,

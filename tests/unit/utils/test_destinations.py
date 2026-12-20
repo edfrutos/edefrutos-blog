@@ -188,7 +188,6 @@ def test_load_cipher_valid_key() -> None:
 FORM = {
     'name': 'Blog empresa', 'base_url': 'https://Blog.Example.com/', 'username': 'editora',
     'app_password': SECRET, 'default_status': 'draft', 'is_active': 'on',
-    'ai_provider': '', 'ai_model': '',
 }
 
 
@@ -209,18 +208,11 @@ def test_parse_destination_form_edit_keeps_saved_password() -> None:
 def test_parse_destination_form_errors() -> None:
     errors = parse_destination_form({
         'name': '', 'base_url': 'http://10.0.0.1', 'username': '', 'app_password': '',
-        'default_status': 'future', 'ai_provider': 'openai', 'ai_model': 'modelo raro;',
+        'default_status': 'future',
     }, has_saved_password=False)
     assert isinstance(errors, list)
-    assert len(errors) == 7
+    assert len(errors) == 5
     assert 'Solo se admiten URLs https://' in errors[1]
-
-
-def test_parse_destination_form_ai_override() -> None:
-    data = parse_destination_form({**FORM, 'ai_provider': 'anthropic', 'ai_model': 'claude-sonnet-5-5'},
-                                  has_saved_password=False)
-    assert isinstance(data, DestinationData)
-    assert (data.ai_provider, data.ai_model) == ('anthropic', 'claude-sonnet-5-5')
 
 
 # ── WordPressClient.check_connection ─────────────────────────────────────────
