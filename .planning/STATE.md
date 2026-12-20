@@ -4,7 +4,7 @@ milestone: v2.2
 milestone_name: Contenido asistido por IA y envío a sitios externos
 status: milestone_complete
 last_updated: "2026-12-20T00:00:00Z"
-last_activity: 2026-12-20 — v2.2 archivado
+last_activity: 2026-12-20 — v2.2 desplegado en producción
 progress:
   total_phases: 0
   completed_phases: 6
@@ -15,7 +15,7 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-12-20 — v2.2 archivado
+**Last updated:** 2026-12-20 — v2.2 desplegado en producción
 
 ## Project Reference
 
@@ -28,7 +28,8 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 ## Current Position
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — archivado 2026-12-20 ([archivo](milestones/v2.2-ROADMAP.md))
-Next: desplegar la imagen del commit `5a96a65` y comprobar en producción el límite de `/contacto` por visitante; después, definir el siguiente milestone
+Producción: `5a96a65` (2.2.0) desplegada el 2026-12-20; `/admin` redirige a https y `/contacto` da 429 al cuarto envío, también con un `X-Forwarded-For` falso. Clave de Anthropic filtrada: borrada (confirmado por el usuario)
+Next: enviar un mensaje de `/contacto` desde una segunda conexión (confirma el límite por visitante); fusionar la rama en `main`; después, definir el siguiente milestone
 
 ```
 Progress: v2.2 [6/6 phases] ✅ archivado
