@@ -33,14 +33,11 @@
         </div>
       </div>
 
-      <div class="form-group auth-panel__row">
+      <div class="form-group">
         <label class="auth-panel__remember">
           <input type="checkbox" name="remember">
           Mantener sesión
         </label>
-        <a href="{{ url_for('auth.forgot_password') }}" class="auth-panel__link">
-          ¿Olvidaste tu contraseña?
-        </a>
       </div>
 
       <div class="auth-panel__submit">
@@ -48,10 +45,10 @@
       </div>
     </form>
 
-    <p class="text-center text-muted mt-2">
-      ¿No tienes cuenta?
-      <a href="{{ url_for('auth.register') }}" class="auth-panel__link">Solicitar acceso</a>
-    </p>
+    <div class="auth-panel__alternatives">
+      <a href="{{ url_for('auth.forgot_password') }}" class="btn btn-outline">¿Olvidaste tu contraseña?</a>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-outline">Crear cuenta nueva</a>
+    </div>
   </div>
 </div>
 

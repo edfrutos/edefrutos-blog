@@ -88,11 +88,11 @@ class User(UserMixin, db.Model):
 
     # ── Reset de contraseña ─────────────────────────────────────────────────
 
-    def generate_reset_token(self) -> str:
-        """Genera un token seguro de recuperación válido 1 hora."""
+    def generate_reset_token(self, hours: int = 1) -> str:
+        """Genera un token seguro para fijar contraseña, válido `hours` horas (1 por defecto)."""
         token = secrets.token_urlsafe(32)
         self.reset_token = token
-        self.reset_token_expires = datetime.now(timezone.utc) + timedelta(hours=1)
+        self.reset_token_expires = datetime.now(timezone.utc) + timedelta(hours=hours)
         return token
 
     def verify_reset_token(self, token: str) -> bool:

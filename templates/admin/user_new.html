@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from 'macros/ui.html' import page_header %}
+
+{% block title %}Nuevo usuario{% endblock %}
+
+{% block content %}
+
+{% call page_header('Nuevo usuario', 'La cuenta queda aprobada y activa al crearla') %}
+<a href="{{ url_for('admin.users') }}" class="btn btn-outline btn-sm">Volver a usuarios</a>
+{% endcall %}
+
+<div class="admin-user-form admin-user-form--single card">
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <h2 class="profile-section-title">Datos de la cuenta</h2>
+
+        <div class="form-group">
+            <label for="username">Nombre de usuario *</label>
+            <input type="text" id="username" name="username" value="{{ form_data.get('username', '') }}"
+                   required minlength="3" autocomplete="off" autofocus>
+        </div>
+
+        <div class="auth-panel__grid">
+            <div class="form-group">
+                <label for="first_name">Nombre</label>
+                <input type="text" id="first_name" name="first_name" value="{{ form_data.get('first_name', '') }}">
+            </div>
+            <div class="form-group">
+                <label for="last_name">Apellidos</label>
+                <input type="text" id="last_name" name="last_name" value="{{ form_data.get('last_name', '') }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" value="{{ form_data.get('email', '') }}"
+                   required autocomplete="off">
+        </div>
+
+        <div class="form-check-list">
+            <label class="form-check">
+                <input type="checkbox" name="is_admin" {{ 'checked' if form_data.get('is_admin') }}>
+                <span>
+                    <strong>Administrador</strong>
+                    <span class="form-check__hint">Acceso total al panel de administración</span>
+                </span>
+            </label>
+        </div>
+
+        <h2 class="profile-section-title profile-section-title--spaced">
+            Contraseña <span class="auth-panel__hint">(opcional)</span>
+        </h2>
+        <p class="text-muted">
+            Si la dejas vacía, le enviamos un email para que elija la suya (el enlace dura 72 horas).
+        </p>
+
+        <div class="auth-panel__grid">
+            <div class="form-group">
+                <label for="password">Contraseña inicial</label>
+                <input type="password" id="password" name="password"
+                       placeholder="Mínimo 8 caracteres" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+                <label for="password2">Confirmar contraseña</label>
+                <input type="password" id="password2" name="password2"
+                       placeholder="Repite la contraseña" autocomplete="new-password">
+            </div>
+        </div>
+
+        <div class="admin-user-form-actions">
+            <a href="{{ url_for('admin.users') }}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Crear usuario</button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
