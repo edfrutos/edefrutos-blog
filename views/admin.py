@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 import structlog
 from flask import (
     Blueprint, Response, render_template, redirect, url_for, request, flash, abort, jsonify,
-    current_app, stream_with_context,
+    current_app, make_response, stream_with_context,
 )
 from flask_login import login_required, current_user
 from flask.typing import ResponseReturnValue
@@ -158,6 +158,8 @@ def post_new() -> ResponseReturnValue:
             sync_post_og_image(post)
         except Exception as e:
             logger.warning('og_sync_failed', error=str(e), post_id=post.id)
+        if action == 'preview':
+            return redirect(url_for('admin.post_preview', post_id=post.id))
         flash(f'Post "{title}" {"publicado" if post.is_published else "guardado como borrador"}.', 'success')
         return redirect(url_for('admin.dashboard'))
 
@@ -427,10 +429,23 @@ def post_edit(post_id: int) -> ResponseReturnValue:
             sync_post_og_image(post)
         except Exception as e:
             logger.warning('og_sync_failed', error=str(e), post_id=post.id)
+        if action == 'preview':
+            return redirect(url_for('admin.post_preview', post_id=post.id))
         flash(f'Post "{title}" actualizado.', 'success')
         return redirect(url_for('admin.dashboard'))
 
     return _render_post_form(post)
+
+
+@admin_bp.route('/post/<int:post_id>/preview')
+@admin_required
+def post_preview(post_id: int) -> ResponseReturnValue:
+    """La entrada tal como se verá publicada, también si es un borrador. Solo admins; no suma visitas."""
+    post = Post.query.get_or_404(post_id)
+    response = make_response(render_template('post_detail.html', post=post, preview=True))
+    response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 
 @admin_bp.route('/post/<int:post_id>/delete', methods=['POST'])

@@ -4,9 +4,12 @@
 
 {% block title %}{{ post.title }}{% endblock %}
 
-{% block canonical %}{{ canonical_links(absolute_url(url_for('main.post_detail', slug=post.slug))) }}{% endblock %}
+{% block canonical %}{% if not preview %}{{ canonical_links(absolute_url(url_for('main.post_detail', slug=post.slug))) }}{% endif %}{% endblock %}
 
 {% block meta %}
+{% if preview %}
+<meta name="robots" content="noindex, nofollow">
+{% else %}
 {% set meta_description = post_meta_description(post) %}
 {% set social_image = post_social_image_url(post) %}
 {% set canonical_url = absolute_url(url_for('main.post_detail', slug=post.slug)) %}
@@ -19,14 +22,31 @@
 <meta name="twitter:title" content="{{ post.title }}">
 <meta name="twitter:description" content="{{ meta_description }}">
 <meta name="twitter:image" content="{{ social_image }}">
+{% endif %}
 {% endblock %}
 
 {% block structured_data %}
+{% if not preview %}
 <script type="application/ld+json">{{ post_blogposting_json_ld(post) | tojson }}</script>
 <script type="application/ld+json">{{ post_breadcrumb_json_ld(post) | tojson }}</script>
+{% endif %}
 {% endblock %}
 
 {% block content %}
+
+{% if preview %}
+<div class="preview-banner" role="status">
+    <p>
+        <strong>{{ 'Vista previa' if post.is_published else 'Borrador: no publicado' }}</strong>
+        {% if post.is_published %}
+        Es la versión guardada, la misma que ven los lectores.
+        {% else %}
+        Así se verá cuando lo publiques. Solo los administradores pueden ver esta página.
+        {% endif %}
+    </p>
+    <a href="{{ url_for('admin.post_edit', post_id=post.id) }}" class="btn btn-primary btn-sm">Seguir editando</a>
+</div>
+{% endif %}
 
 <article>
     <header class="article-header">
@@ -48,12 +68,14 @@
         <div class="article-meta">
             <span>Por <strong>{{ post.author.full_name if post.author else 'Autor' }}</strong></span>
             <span aria-hidden="true">·</span>
-            <time datetime="{{ post.published_at.isoformat() if post.published_at else '' }}">
-                {{ post.published_at.strftime('%d de %B de %Y') if post.published_at else '' }}
-            </time>
+            {% if post.published_at %}
+            <time datetime="{{ post.published_at.isoformat() }}">{{ post.published_at.strftime('%d de %B de %Y') }}</time>
+            {% else %}
+            <span>Sin publicar</span>
+            {% endif %}
             <span aria-hidden="true">·</span>
             <span>{{ post.view_count }} vista{{ 's' if post.view_count != 1 else '' }}</span>
-            {% if current_user.is_authenticated and current_user.is_admin %}
+            {% if current_user.is_authenticated and current_user.is_admin and not preview %}
             <span aria-hidden="true">·</span>
             <a href="{{ url_for('admin.post_edit', post_id=post.id) }}" class="btn btn-outline btn-sm">Editar</a>
             {% endif %}
