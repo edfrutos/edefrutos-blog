@@ -41,6 +41,9 @@
             {% if post.is_published %}
             <a href="{{ url_for('main.post_detail', slug=post.slug) }}"
                class="btn btn-outline btn-sm" target="_blank">Ver</a>
+            {% else %}
+            <a href="{{ url_for('admin.post_preview', post_id=post.id) }}"
+               class="btn btn-outline btn-sm" target="_blank">Vista previa<span class="visually-hidden"> de «{{ post.title }}»</span></a>
             {% endif %}
             <a href="{{ url_for('admin.post_edit', post_id=post.id) }}"
                class="btn btn-primary btn-sm">Editar</a>

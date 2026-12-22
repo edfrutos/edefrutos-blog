@@ -28,8 +28,8 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 ## Current Position
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — archivado 2026-12-20 ([archivo](milestones/v2.2-ROADMAP.md))
-Producción: `a9aa31a` (2.4.0) desplegada el 2026-12-21. Comprobado antes con `5a96a65` (2.2.0) desplegada el 2026-12-20; `/admin` redirige a https y `/contacto` da 429 al cuarto envío, también con un `X-Forwarded-For` falso. Clave de Anthropic filtrada: borrada (confirmado por el usuario)
-Next: fusionar y desplegar 2.5.0 (cuentas de usuario); probar «Crear blog con IA» en producción
+Producción: `02c51b8` (2.5.0) desplegada el 2026-12-22. Comprobado antes con `5a96a65` (2.2.0) desplegada el 2026-12-20; `/admin` redirige a https y `/contacto` da 429 al cuarto envío, también con un `X-Forwarded-For` falso. Clave de Anthropic filtrada: borrada (confirmado por el usuario)
+Next: fusionar y desplegar 2.6.0 (vista previa); probar «Crear blog con IA», «Salir» y «Nuevo usuario» en producción
 
 ```
 Progress: v2.2 [6/6 phases] ✅ archivado
@@ -77,6 +77,7 @@ Progress: v2.2 [6/6 phases] ✅ archivado
 | 2026-12-20 | [blog-completo-ia](quick/20261220-blog-completo-ia/) | «Crear blog con IA»: de un prompt, textos del blog y entradas revisables, siempre como borrador; «Ajustes del blog»; versión 2.3.0 |
 | 2026-12-20 | [logo-favicon](quick/20261220-logo-favicon/) | Logo y favicon (plumilla con `#` calada), app instalable e imagen social por defecto; versión 2.4.0 |
 | 2026-12-22 | [cuentas-usuarios](quick/20261222-cuentas-usuarios/) | Botón «Salir», alta de usuarios desde el panel (con invitación por email) y recuperación/registro visibles en el acceso; versión 2.5.0 |
+| 2026-12-22 | [vista-previa-borradores](quick/20261222-vista-previa-borradores/) | Vista previa de borradores con el diseño publicado y botón «Guardar y ver vista previa»; versión 2.6.0 |
 
 ## Session Continuity
 

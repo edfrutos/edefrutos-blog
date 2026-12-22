@@ -2108,3 +2108,23 @@ pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
 }
 
 .admin-user-form--single { max-width: 720px; }
+
+/* Vista previa de una entrada: aviso arriba para no confundirla con la publicada */
+.preview-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-md);
+    margin-bottom: var(--space-lg);
+    padding: var(--space-md) var(--space-lg);
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+    border-left-color: var(--warning);
+    border-left-width: 4px;
+    border-radius: var(--radius-sm);
+    color: var(--warning-text);
+}
+
+.preview-banner p { margin: 0; flex: 1 1 22rem; }
+.preview-banner strong { margin-right: 0.35em; }
