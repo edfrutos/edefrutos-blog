@@ -11,6 +11,7 @@
 {% endif %}
 
 {% call page_header('Usuarios', subtitle, 'admin-page-header__subtitle--alert' if pending_count > 0 else '') %}
+<a href="{{ url_for('admin.user_new') }}" class="btn btn-primary btn-sm">Nuevo usuario</a>
 <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm">Volver al panel</a>
 {% endcall %}
 

@@ -28,8 +28,8 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 ## Current Position
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — archivado 2026-12-20 ([archivo](milestones/v2.2-ROADMAP.md))
-Producción: `693ada9` (2.3.0) desplegada el 2026-12-20. Comprobado antes con `5a96a65` (2.2.0) desplegada el 2026-12-20; `/admin` redirige a https y `/contacto` da 429 al cuarto envío, también con un `X-Forwarded-For` falso. Clave de Anthropic filtrada: borrada (confirmado por el usuario)
-Next: probar «Crear blog con IA» en producción; fusionar y desplegar 2.4.0 (logo y favicon)
+Producción: `a9aa31a` (2.4.0) desplegada el 2026-12-21. Comprobado antes con `5a96a65` (2.2.0) desplegada el 2026-12-20; `/admin` redirige a https y `/contacto` da 429 al cuarto envío, también con un `X-Forwarded-For` falso. Clave de Anthropic filtrada: borrada (confirmado por el usuario)
+Next: fusionar y desplegar 2.5.0 (cuentas de usuario); probar «Crear blog con IA» en producción
 
 ```
 Progress: v2.2 [6/6 phases] ✅ archivado
@@ -76,6 +76,7 @@ Progress: v2.2 [6/6 phases] ✅ archivado
 | 2026-12-20 | [cierre-huecos-v22](quick/20261220-cierre-huecos-v22/) | IP real tras el proxy, enlaces de correo con `SITE_URL`, 1 worker con 8 hilos, sin IA por destino y versión 2.2.0 |
 | 2026-12-20 | [blog-completo-ia](quick/20261220-blog-completo-ia/) | «Crear blog con IA»: de un prompt, textos del blog y entradas revisables, siempre como borrador; «Ajustes del blog»; versión 2.3.0 |
 | 2026-12-20 | [logo-favicon](quick/20261220-logo-favicon/) | Logo y favicon (plumilla con `#` calada), app instalable e imagen social por defecto; versión 2.4.0 |
+| 2026-12-22 | [cuentas-usuarios](quick/20261222-cuentas-usuarios/) | Botón «Salir», alta de usuarios desde el panel (con invitación por email) y recuperación/registro visibles en el acceso; versión 2.5.0 |
 
 ## Session Continuity
 

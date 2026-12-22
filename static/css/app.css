@@ -2087,3 +2087,24 @@ pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
         transform: none;
     }
 }
+
+/* Acceso: recuperar contraseña y crear cuenta, a la vista bajo «Entrar» */
+.auth-panel__alternatives {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-sm);
+    margin-top: var(--space-lg);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--border);
+}
+
+.auth-panel__alternatives .btn {
+    justify-content: center;
+    text-align: center;
+}
+
+@media (max-width: 479px) {
+    .auth-panel__alternatives { grid-template-columns: 1fr; }
+}
+
+.admin-user-form--single { max-width: 720px; }

@@ -1,4 +1,5 @@
 import os
+import secrets
 import uuid
 from collections.abc import Iterator
 from datetime import datetime, timezone
@@ -479,6 +480,80 @@ def users() -> ResponseReturnValue:
                            users=all_users,
                            filter_status=filter_status,
                            pending_count=pending_count)
+
+
+@admin_bp.route('/users/new', methods=['GET', 'POST'])
+@admin_required
+def user_new() -> ResponseReturnValue:
+    """Alta de un usuario por el admin: queda aprobado y activo desde el principio."""
+    if request.method == 'GET':
+        return render_template('admin/user_new.html', form_data={})
+
+    username   = request.form.get('username', '').strip()
+    first_name = request.form.get('first_name', '').strip()
+    last_name  = request.form.get('last_name', '').strip()
+    email      = request.form.get('email', '').strip().lower()
+    is_admin   = request.form.get('is_admin') == 'on'
+    password   = request.form.get('password', '')
+    password2  = request.form.get('password2', '')
+    invite     = not (password or password2)
+
+    from utils.mail import mail_config_status, send_invite_email
+
+    errors: list[str] = []
+    if not username or len(username) < 3:
+        errors.append('El nombre de usuario debe tener al menos 3 caracteres.')
+    if not email or '@' not in email:
+        errors.append('Introduce un email válido.')
+    if User.query.filter_by(username=username).first():
+        errors.append('Ese nombre de usuario ya está en uso.')
+    if User.query.filter_by(email=email).first():
+        errors.append('Ese email ya está registrado.')
+    if invite and not mail_config_status()['configured']:
+        errors.append(
+            'El correo no está configurado, así que no se puede enviar el enlace para elegir '
+            'contraseña. Escribe una contraseña inicial.'
+        )
+    if not invite:
+        if len(password) < 8:
+            errors.append('La contraseña debe tener al menos 8 caracteres.')
+        if password != password2:
+            errors.append('Las contraseñas no coinciden.')
+
+    if errors:
+        for e in errors:
+            flash(e, 'error')
+        return render_template('admin/user_new.html', form_data=request.form)
+
+    user = User.create_user(
+        username=username,
+        email=email,
+        # Con invitación, una contraseña aleatoria que nadie conoce hasta que el usuario elige la suya
+        password=password if not invite else secrets.token_urlsafe(32),
+        first_name=first_name or None,
+        last_name=last_name or None,
+        is_admin=is_admin,
+        is_approved=True,
+        is_active=True,
+    )
+    db.session.add(user)
+    db.session.commit()
+    logger.info('user_created_by_admin', user_id=user.id, admin_id=current_admin().id, invite=invite)
+
+    if not invite:
+        flash(f'Usuario "{user.username}" creado. Ya puede entrar con la contraseña que le has puesto.', 'success')
+    elif _queue_user_notification(send_invite_email, user, 'invite_email_failed'):
+        flash(
+            f'Usuario "{user.username}" creado. Le estamos enviando un email para que elija su contraseña.',
+            'success',
+        )
+    else:
+        flash(
+            f'Usuario "{user.username}" creado, pero no se ha podido enviar el email. '
+            'Ponle una contraseña desde «Editar» y díselo por otro medio.',
+            'warning',
+        )
+    return redirect(url_for('admin.users'))
 
 
 @admin_bp.route('/users/<int:user_id>/edit', methods=['GET', 'POST'])

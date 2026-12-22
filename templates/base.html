@@ -46,7 +46,7 @@
             </li>
             <li>
                 <a href="{{ url_for('admin.users') }}"
-                   {% if request.endpoint in ['admin.users', 'admin.user_edit'] %}class="active" aria-current="page"{% endif %}>
+                   {% if request.endpoint in ['admin.users', 'admin.user_edit', 'admin.user_new'] %}class="active" aria-current="page"{% endif %}>
                     Usuarios
                     {%- if pending_users_count is defined and pending_users_count > 0 %}
                     <span class="nav-badge" aria-label="{{ pending_users_count }} usuario{{ 's' if pending_users_count != 1 else '' }} pendiente{{ 's' if pending_users_count != 1 else '' }} de aprobación">{{ pending_users_count }}</span>
@@ -77,6 +77,9 @@
                     <hr>
                     <a href="{{ url_for('auth.logout') }}" class="danger">Cerrar sesión</a>
                 </div>
+            </li>
+            <li>
+                <a href="{{ url_for('auth.logout') }}" class="btn-nav">Salir</a>
             </li>
         {% else %}
             <li>

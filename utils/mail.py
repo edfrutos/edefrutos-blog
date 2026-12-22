@@ -247,6 +247,32 @@ def send_reset_email(user: User) -> None:
     )
 
 
+INVITE_HOURS = 72
+
+
+def send_invite_email(user: User) -> None:
+    """Encola el aviso de cuenta creada por un admin, con enlace para elegir contraseña."""
+    from models import db
+
+    token = user.generate_reset_token(hours=INVITE_HOURS)
+    db.session.commit()
+
+    invite_url = absolute_url(url_for('auth.reset_password', token=token))
+    html = render_template('email/invite.html', user=user, invite_url=invite_url, hours=INVITE_HOURS)
+    _enqueue_simple_email(
+        subject='[Blog] Te han creado una cuenta',
+        recipients=[user.email],
+        html=html,
+        text=(
+            f'Hola {user.full_name},\n\n'
+            f'Un administrador te ha creado una cuenta con el usuario «{user.username}».\n'
+            f'Elige tu contraseña en: {invite_url}\n\n'
+            f'Este enlace expira en {INVITE_HOURS} horas.'
+        ),
+        context='user_invite',
+    )
+
+
 # ── Email de contacto público ─────────────────────────────────────────────────
 
 def enqueue_contact_email_to_admin(
