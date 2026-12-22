@@ -219,10 +219,14 @@ def _elapsed_ms(start: float) -> int:
     return int((time.monotonic() - start) * 1000)
 
 
-def _check_stop(stop_reason: str | None, details: BetaRefusalStopDetails | None) -> None:
-    """Lanza el error propio si el modelo rechazó o la respuesta quedó cortada."""
+def _check_stop(stop_reason: str | None, details: object | None) -> None:
+    """Lanza el error propio si el modelo rechazó o la respuesta quedó cortada.
+
+    ``details`` es ``message.stop_details``: desde anthropic 2.25 puede ser de varios tipos
+    (uno por motivo de parada); solo el de rechazo trae categoría.
+    """
     if stop_reason == 'refusal':
-        category = details.category if details is not None else None
+        category = details.category if isinstance(details, BetaRefusalStopDetails) else None
         raise AIRefusalError(str(category) if category is not None else None)
     if stop_reason in TRUNCATION_STOP_REASONS:
         raise AITruncatedError()
