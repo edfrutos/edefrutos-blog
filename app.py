@@ -142,6 +142,11 @@ def create_app(config_name: str | None = None) -> Flask:
 
         return Markup(render_post_markdown(text))
 
+    from utils.date_helpers import long_date, month_year, short_date
+
+    for date_filter in (long_date, short_date, month_year):
+        app.add_template_filter(date_filter)
+
     # Blueprints
     from views.main import main_bp
     from views.api import api_bp

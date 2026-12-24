@@ -274,3 +274,36 @@ def test_links_to_send_page(admin: FlaskClient, ids: tuple[int, int]) -> None:
     post_id, _ = ids
     assert f'href="/admin/post/{post_id}/send"' in admin.get('/admin/').get_data(as_text=True)
     assert f'href="/admin/post/{post_id}/send"' in admin.get(f'/admin/post/{post_id}/edit').get_data(as_text=True)
+
+
+# ── Imagen destacada ─────────────────────────────────────────────────────────
+
+def test_external_featured_image_is_warned_in_history(
+    send_app: Flask, admin: FlaskClient, ids: tuple[int, int]
+) -> None:
+    post_id, destination_id = ids
+    set_http_client(send_app, _wordpress())
+    with send_app.app_context():
+        post = db.session.get(Post, post_id)
+        assert post is not None
+        post.featured_image_url = 'https://cdn.example.com/a.jpg'
+        db.session.commit()
+    assert 'asígnala a mano' in admin.get(f'/admin/post/{post_id}/send').get_data(as_text=True)
+    _send(admin, post_id, destination_id)
+    [send] = _sends(send_app, post_id)
+    assert send.ok and 'La imagen destacada está en otro sitio web' in send.message
+
+
+def test_local_featured_image_is_uploaded(send_app: Flask, admin: FlaskClient, ids: tuple[int, int]) -> None:
+    post_id, destination_id = ids
+    http = _wordpress()
+    set_http_client(send_app, http)
+    with send_app.app_context():
+        post = db.session.get(Post, post_id)
+        assert post is not None
+        post.featured_image_url = '/static/images/apple-touch-icon.png'
+        assert post.featured_image_url, 'la imagen de prueba debe existir en static/'
+        db.session.commit()
+    _send(admin, post_id, destination_id)
+    upload = next(r for r in http.requests if r.method == 'POST' and '/wp/v2/media?' in r.url)
+    assert upload.headers['Content-Type'] == 'image/png'

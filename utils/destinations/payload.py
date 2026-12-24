@@ -1,8 +1,8 @@
 """Contenido que se envía a un destino a partir de una entrada del blog (SEND-02).
 
 El HTML sale del mismo pipeline que el blog (``render_post_markdown``). Las imágenes y
-enlaces internos se envían con URL absoluta al blog (no se suben a la biblioteca de
-medios del destino; ver 47-RESEARCH).
+enlaces internos del texto se envían con URL absoluta al blog; a la biblioteca de medios
+del destino solo se sube la imagen destacada (``featured_image.py``).
 """
 
 from __future__ import annotations

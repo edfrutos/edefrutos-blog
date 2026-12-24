@@ -66,7 +66,7 @@
                         {% endfor %}
                     </div>
                     <span class="text-muted post-card__meta-secondary">
-                        {{ post.published_at.strftime('%d %b %Y') if post.published_at else '' }}
+                        {{ post.published_at | short_date }}
                         · {{ post.view_count }} vista{{ 's' if post.view_count != 1 else '' }}
                     </span>
                 </div>
