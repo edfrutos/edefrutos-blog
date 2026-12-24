@@ -217,13 +217,14 @@ class WordPressClient:
 
     def send_post(
         self, payload: PostPayload, *, status: str, remote_id: int | None,
-        featured_image: FeaturedImage | None = None,
+        featured_image: FeaturedImage | None = None, omit_repeated_image: bool = False,
     ) -> SendResult:
         """Crea la entrada remota o, si ya se envió (``remote_id``), la actualiza.
 
         Al actualizar no se envía ``status``: no se despublica ni publica algo que el
         autor haya cambiado a mano en el destino. Si la entrada remota ya no existe, se
         crea de nuevo y se avisa. Sin ``featured_image`` no se toca la que tenga el destino.
+        ``omit_repeated_image`` quita del texto la imagen destacada, solo si ha quedado asignada.
         """
         try:
             warnings: list[str] = []
@@ -238,6 +239,8 @@ class WordPressClient:
                 media_id = self._resolve_media(featured_image, warnings)
                 if media_id is not None:
                     data['featured_media'] = media_id
+                    if omit_repeated_image and payload.content_without_featured is not None:
+                        data['content'] = payload.content_without_featured
             if remote_id is not None:
                 response = self._post_json(f'/wp-json/wp/v2/posts/{remote_id}', data)
                 if response.status in (404, 410):

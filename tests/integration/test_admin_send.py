@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Generator
 
 import pytest
@@ -19,6 +20,7 @@ from tests.conftest import ADMIN_PASSWORD, ADMIN_USERNAME
 from tests.integration.conftest import extract_csrf_token
 from utils.destinations.app import get_cipher_status, init_destinations, set_http_client
 from utils.destinations.fake import FakeHttpClient
+from utils.destinations.featured_image import load_featured_image
 from utils.destinations.http import HttpRequestError
 
 BASE = 'https://wp.example.com'
@@ -307,3 +309,35 @@ def test_local_featured_image_is_uploaded(send_app: Flask, admin: FlaskClient, i
     _send(admin, post_id, destination_id)
     upload = next(r for r in http.requests if r.method == 'POST' and '/wp/v2/media?' in r.url)
     assert upload.headers['Content-Type'] == 'image/png'
+
+
+@pytest.mark.parametrize('omit', [True, False])
+def test_repeated_featured_image_checkbox(
+    send_app: Flask, admin: FlaskClient, ids: tuple[int, int], omit: bool
+) -> None:
+    post_id, destination_id = ids
+    page_url = f'/admin/post/{post_id}/send'
+    assert 'omit_repeated_image' not in admin.get(page_url).get_data(as_text=True)  # sin imagen no se ofrece
+    with send_app.app_context():
+        post = db.session.get(Post, post_id)
+        assert post is not None
+        post.content = '![Icono](/static/images/apple-touch-icon.png)\n\nTexto.'
+        db.session.commit()
+    assert 'name="omit_repeated_image" checked' in admin.get(page_url).get_data(as_text=True)
+
+    http = _wordpress()
+    with send_app.app_context():
+        post = db.session.get(Post, post_id)
+        assert post is not None
+        image = load_featured_image(post)
+        assert image is not None
+    http.add_json('GET', f'{BASE}/wp-json/wp/v2/media?slug={image.slug}', [{'id': 77, 'slug': image.slug}])
+    set_http_client(send_app, http)
+    _send(admin, post_id, destination_id, **({'omit_repeated_image': 'on'} if omit else {}))
+
+    create = next(r for r in http.requests if r.method == 'POST' and r.url == POSTS)
+    assert create.body is not None
+    body = json.loads(create.body)
+    assert body['featured_media'] == 77
+    assert ('<img' in body['content']) is not omit
+    assert '<p>Texto.</p>' in body['content']

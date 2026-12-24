@@ -124,6 +124,7 @@ def post_send_submit(post_id: int) -> ResponseReturnValue:
         status=destination.default_status,
         remote_id=last_remote_id(post.id, destination.id),
         featured_image=featured_image,
+        omit_repeated_image=request.form.get('omit_repeated_image') == 'on',
     )
     if result.ok and image_warning:
         result.warnings.append(image_warning)
