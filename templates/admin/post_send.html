@@ -59,6 +59,19 @@
             {% endfor %}
         </fieldset>
 
+        {% if payload.content_without_featured is not none and post.featured_image_url.startswith('/') %}
+        <label class="form-check send-form__confirm">
+            <input type="checkbox" name="omit_repeated_image" checked>
+            <span>
+                <strong>No repetir la imagen destacada en el texto</strong>
+                <span class="form-check__hint">
+                    La primera imagen del texto es también la destacada, y muchos temas de WordPress ya la muestran
+                    junto al título. Desmárcalo si el tema de este sitio no la muestra. Tu blog no cambia.
+                </span>
+            </span>
+        </label>
+        {% endif %}
+
         <label class="form-check send-form__confirm">
             <input type="checkbox" name="reviewed" required>
             <span><strong>He revisado la entrada y quiero enviarla</strong></span>

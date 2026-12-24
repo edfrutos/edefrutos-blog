@@ -14,7 +14,7 @@ from models.post import Post
 from utils.destinations.fake import FakeHttpClient
 from utils.destinations.featured_image import FeaturedImage, FeaturedImageError, load_featured_image
 from utils.destinations.http import HttpRequestError
-from utils.destinations.payload import PostPayload
+from utils.destinations.payload import PostPayload, remove_featured_image
 from utils.destinations.wordpress import SendResult, WordPressClient
 
 BASE = 'https://wp.example.com'
@@ -135,3 +135,46 @@ def test_upload_failure_only_warns() -> None:
     http.add('POST', UPLOAD, HttpRequestError('timeout', 'El sitio no ha respondido a tiempo.'))
     result = _send(http)
     assert result.ok and 'no ha respondido' in result.warnings[0]
+
+
+# ── No repetir la destacada en el texto ──────────────────────────────────────
+
+URL = '/static/a.jpg'
+
+
+@pytest.mark.parametrize(('html', 'expected'), [
+    (f'<p><img alt="x" src="{URL}"></p>\n<p>Hola</p>', '<p>Hola</p>'),
+    (f'<p><picture><source srcset="/static/a.avif"><img src="{URL}"></picture></p>\n<p>Hola</p>', '<p>Hola</p>'),
+    (f'<p>Hola</p>\n<p><img src="{URL}"><br />\nPie</p>', '<p>Hola</p>\n<p>Pie</p>'),
+    (f'<p>Antes <img src="{URL}"> después</p>', '<p>Antes  después</p>'),
+    (f'<p><img src="{URL}"></p>\n<p><img src="{URL}"></p>', f'<p><img src="{URL}"></p>'),
+    (f'<p><img src="/static/b.jpg"></p>\n<p><img src="{URL}"></p>', None),
+    (f'<p><a href="/x"><img src="{URL}"></a></p>', None),
+    ('<p>Sin imágenes</p>', None),
+])
+def test_remove_featured_image(html: str, expected: str | None) -> None:
+    assert remove_featured_image(html, URL) == expected
+
+
+def test_remove_featured_image_without_featured() -> None:
+    assert remove_featured_image(f'<img src="{URL}">', None) is None
+
+
+def _content_sent(http: FakeHttpClient, *, omit: bool) -> object:
+    payload = PostPayload(title='T', content_html='completo', excerpt='', tags=[], content_without_featured='sin')
+    result = WordPressClient(http, BASE, 'editora', 'clave').send_post(
+        payload, status='draft', remote_id=None, featured_image=IMAGE, omit_repeated_image=omit)
+    assert result.ok
+    return _post_body(http)['content']
+
+
+def test_repeated_image_is_omitted_only_on_request() -> None:
+    assert _content_sent(_site(), omit=True) == 'sin'
+    assert _content_sent(_site(), omit=False) == 'completo'
+
+
+def test_text_keeps_image_when_upload_fails() -> None:
+    """Si la destacada no llega al destino, quitarla del texto la perdería."""
+    http = _site()
+    http.add('POST', UPLOAD, HttpRequestError('timeout', 'El sitio no ha respondido a tiempo.'))
+    assert _content_sent(http, omit=True) == 'completo'

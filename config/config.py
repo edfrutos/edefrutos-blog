@@ -45,7 +45,7 @@ class Config:
 
     # Application settings
     APP_NAME = 'edefrutos-blog'
-    APP_VERSION = '2.7.0'
+    APP_VERSION = '2.8.0'
     ASSET_VERSION = os.environ.get('ASSET_VERSION', '9')
     # URL pública del sitio (sin barra final) — meta OG/Twitter y crawlers
     SITE_URL = os.environ.get(

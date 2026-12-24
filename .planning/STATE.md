@@ -28,8 +28,8 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 ## Current Position
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — archivado 2026-12-20 ([archivo](milestones/v2.2-ROADMAP.md))
-Producción: `e54aeb8` (2.6.0) desplegada el 2026-12-23; vista previa, «Salir», «Nuevo usuario» y «Crear blog con IA» probados por el usuario. Primer envío real a un destino el 2026-12-24 (`redactor.efjdev.com`, WordPress)
-Next: fusionar y desplegar 2.7.0 (imagen destacada en los envíos y fechas en español); después, definir el siguiente milestone
+Producción: `419698b` (2.7.0) desplegada el 2026-12-24, con imagen destacada comprobada en Redactor; vista previa, «Salir», «Nuevo usuario» y «Crear blog con IA» probados por el usuario. Primer envío real a un destino el 2026-12-24 (`redactor.efjdev.com`, WordPress)
+Next: fusionar y desplegar 2.8.0 (no repetir la imagen destacada en los envíos); después, definir el siguiente milestone
 
 ```
 Progress: v2.2 [6/6 phases] ✅ archivado
@@ -79,6 +79,7 @@ Progress: v2.2 [6/6 phases] ✅ archivado
 | 2026-12-22 | [cuentas-usuarios](quick/20261222-cuentas-usuarios/) | Botón «Salir», alta de usuarios desde el panel (con invitación por email) y recuperación/registro visibles en el acceso; versión 2.5.0 |
 | 2026-12-22 | [vista-previa-borradores](quick/20261222-vista-previa-borradores/) | Vista previa de borradores con el diseño publicado y botón «Guardar y ver vista previa»; versión 2.6.0 |
 | 2026-12-24 | [imagen-destacada-y-fechas](quick/20261224-imagen-destacada-y-fechas/) | La imagen destacada viaja en los envíos a WordPress sin duplicarse; meses en español; versión 2.7.0 |
+| 2026-12-24 | [no-repetir-destacada](quick/20261224-no-repetir-destacada/) | Casilla al enviar para no repetir en el texto la imagen destacada; versión 2.8.0 |
 
 ## Session Continuity
 
