@@ -23,7 +23,12 @@
         <div><dt>Título</dt><dd>{{ payload.title }}</dd></div>
         <div><dt>Extracto</dt><dd>{{ payload.excerpt or '—' }}</dd></div>
         <div><dt>Etiquetas</dt><dd>{{ payload.tags | join(', ') if payload.tags else '—' }}</dd></div>
-        <div><dt>Contenido</dt><dd>HTML renderizado igual que en el blog; las imágenes se enlazan a este blog con URL absoluta.</dd></div>
+        <div><dt>Imagen destacada</dt><dd>
+            {%- if not post.featured_image_url %}— (se conserva la que tenga el destino)
+            {%- elif post.featured_image_url.startswith('/') %}Se sube a la biblioteca de medios del destino y sustituye a la que tenga la entrada allí.
+            {%- else %}Está en otro sitio web: no se envía, asígnala a mano en el destino.
+            {%- endif %}</dd></div>
+        <div><dt>Contenido</dt><dd>HTML renderizado igual que en el blog; las imágenes del texto se enlazan a este blog con URL absoluta.</dd></div>
     </dl>
 </section>
 

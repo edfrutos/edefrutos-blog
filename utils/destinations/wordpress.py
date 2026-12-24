@@ -12,8 +12,9 @@ import json
 import re
 from dataclasses import dataclass, field
 from typing import Literal, cast
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
+from utils.destinations.featured_image import FeaturedImage
 from utils.destinations.http import HttpClient, HttpRequestError, HttpResponse
 from utils.destinations.payload import PostPayload
 
@@ -214,12 +215,15 @@ class WordPressClient:
 
     # ── Envío de entradas (fase 47) ──────────────────────────────────────────
 
-    def send_post(self, payload: PostPayload, *, status: str, remote_id: int | None) -> SendResult:
+    def send_post(
+        self, payload: PostPayload, *, status: str, remote_id: int | None,
+        featured_image: FeaturedImage | None = None,
+    ) -> SendResult:
         """Crea la entrada remota o, si ya se envió (``remote_id``), la actualiza.
 
         Al actualizar no se envía ``status``: no se despublica ni publica algo que el
         autor haya cambiado a mano en el destino. Si la entrada remota ya no existe, se
-        crea de nuevo y se avisa.
+        crea de nuevo y se avisa. Sin ``featured_image`` no se toca la que tenga el destino.
         """
         try:
             warnings: list[str] = []
@@ -230,6 +234,10 @@ class WordPressClient:
                 'excerpt': payload.excerpt,
                 'tags': tag_ids,
             }
+            if featured_image is not None:
+                media_id = self._resolve_media(featured_image, warnings)
+                if media_id is not None:
+                    data['featured_media'] = media_id
             if remote_id is not None:
                 response = self._post_json(f'/wp-json/wp/v2/posts/{remote_id}', data)
                 if response.status in (404, 410):
@@ -273,6 +281,44 @@ class WordPressClient:
                 warnings=warnings,
             )
         return SendResult('unexpected', f'Respuesta inesperada del destino ({response.status}).', warnings=warnings)
+
+    def _resolve_media(self, image: FeaturedImage, warnings: list[str]) -> int | None:
+        """ID de la imagen en la biblioteca del destino; la sube si no está. Un fallo solo avisa."""
+        try:
+            media_id = self._find_media(image.slug)
+            if media_id is not None:
+                return media_id
+            query = urlencode({'slug': image.slug, 'title': image.alt_text, 'alt_text': image.alt_text})
+            response = self._http.request(
+                'POST',
+                f'{self._base_url}/wp-json/wp/v2/media?{query}',
+                headers={
+                    **self._headers,
+                    'Content-Type': image.mime_type,
+                    'Content-Disposition': f'attachment; filename="{image.slug}.{image.extension}"',
+                },
+                body=image.data,
+            )
+        except HttpRequestError as exc:
+            warnings.append(f'No se ha podido subir la imagen destacada: {exc.message}')
+            return None
+        body = _as_dict(response.json())
+        if response.status == 201 and body is not None and isinstance(body.get('id'), int):
+            return cast(int, body['id'])
+        detail = _remote_message(response) or f'respuesta {response.status}'
+        warnings.append(f'No se ha podido subir la imagen destacada: {detail.rstrip(".")}.')
+        return None
+
+    def _find_media(self, slug: str) -> int | None:
+        response = self._get(f'/wp-json/wp/v2/media?slug={slug}')
+        items = response.json()
+        if response.status != 200 or not isinstance(items, list):
+            return None
+        for item in cast(list[object], items):
+            media = _as_dict(item)
+            if media is not None and media.get('slug') == slug and isinstance(media.get('id'), int):
+                return cast(int, media['id'])
+        return None
 
     def _resolve_tags(self, names: list[str], warnings: list[str]) -> list[int]:
         """IDs de las etiquetas en el destino; crea las que falten si el usuario puede."""

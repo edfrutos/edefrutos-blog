@@ -19,6 +19,7 @@ from models.post import Post
 from models.post_send import SEND_ERROR, SEND_OK, PostSend, last_remote_id
 from utils.destinations.app import get_cipher_status, get_http_client
 from utils.destinations.crypto import CredentialError
+from utils.destinations.featured_image import FeaturedImageError, load_featured_image
 from utils.destinations.forms import DEFAULT_STATUSES
 from utils.destinations.payload import build_post_payload
 from utils.destinations.wordpress import SendResult, WordPressClient
@@ -110,12 +111,22 @@ def post_send_submit(post_id: int) -> ResponseReturnValue:
         flash(f'{destination.name}: {exc.message}', 'error')
         return back
 
+    featured_image = None
+    image_warning: str | None = None
+    try:
+        featured_image = load_featured_image(post)
+    except FeaturedImageError as exc:
+        image_warning = exc.message
+
     client = WordPressClient(get_http_client(), destination.base_url, destination.username, app_password)
     result = client.send_post(
         build_post_payload(post),
         status=destination.default_status,
         remote_id=last_remote_id(post.id, destination.id),
+        featured_image=featured_image,
     )
+    if result.ok and image_warning:
+        result.warnings.append(image_warning)
     send = _record(post, destination, result)
     logger.info(
         'post_sent', post_id=post.id, destination_id=destination.id, code=result.code,

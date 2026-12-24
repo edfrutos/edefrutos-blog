@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: Contenido asistido por IA y envío a sitios externos
 status: milestone_complete
-last_updated: "2026-12-20T00:00:00Z"
-last_activity: 2026-12-20 — v2.2 desplegado en producción
+last_updated: "2026-12-24T00:00:00Z"
+last_activity: 2026-12-24 — imagen destacada en los envíos y fechas en español (2.7.0)
 progress:
   total_phases: 0
   completed_phases: 6
@@ -15,7 +15,7 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-12-20 — v2.2 desplegado en producción
+**Last updated:** 2026-12-24 — 2.6.0 en producción; 2.7.0 pendiente de desplegar
 
 ## Project Reference
 
@@ -28,8 +28,8 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 ## Current Position
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — archivado 2026-12-20 ([archivo](milestones/v2.2-ROADMAP.md))
-Producción: `02c51b8` (2.5.0) desplegada el 2026-12-22. Comprobado antes con `5a96a65` (2.2.0) desplegada el 2026-12-20; `/admin` redirige a https y `/contacto` da 429 al cuarto envío, también con un `X-Forwarded-For` falso. Clave de Anthropic filtrada: borrada (confirmado por el usuario)
-Next: fusionar y desplegar 2.6.0 (vista previa); probar «Crear blog con IA», «Salir» y «Nuevo usuario» en producción
+Producción: `e54aeb8` (2.6.0) desplegada el 2026-12-23; vista previa, «Salir», «Nuevo usuario» y «Crear blog con IA» probados por el usuario. Primer envío real a un destino el 2026-12-24 (`redactor.efjdev.com`, WordPress)
+Next: fusionar y desplegar 2.7.0 (imagen destacada en los envíos y fechas en español); después, definir el siguiente milestone
 
 ```
 Progress: v2.2 [6/6 phases] ✅ archivado
@@ -78,6 +78,7 @@ Progress: v2.2 [6/6 phases] ✅ archivado
 | 2026-12-20 | [logo-favicon](quick/20261220-logo-favicon/) | Logo y favicon (plumilla con `#` calada), app instalable e imagen social por defecto; versión 2.4.0 |
 | 2026-12-22 | [cuentas-usuarios](quick/20261222-cuentas-usuarios/) | Botón «Salir», alta de usuarios desde el panel (con invitación por email) y recuperación/registro visibles en el acceso; versión 2.5.0 |
 | 2026-12-22 | [vista-previa-borradores](quick/20261222-vista-previa-borradores/) | Vista previa de borradores con el diseño publicado y botón «Guardar y ver vista previa»; versión 2.6.0 |
+| 2026-12-24 | [imagen-destacada-y-fechas](quick/20261224-imagen-destacada-y-fechas/) | La imagen destacada viaja en los envíos a WordPress sin duplicarse; meses en español; versión 2.7.0 |
 
 ## Session Continuity
 
