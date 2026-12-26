@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v2.2
 milestone_name: Contenido asistido por IA y envío a sitios externos
 status: milestone_complete
-last_updated: "2026-12-24T00:00:00Z"
-last_activity: 2026-12-24 — imagen destacada en los envíos y fechas en español (2.7.0)
+last_updated: "2026-12-26T00:00:00Z"
+last_activity: 2026-12-26 — 2.8.0 en producción (no repetir la imagen destacada en los envíos)
 progress:
   total_phases: 0
   completed_phases: 6
@@ -15,7 +15,7 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-12-24 — 2.6.0 en producción; 2.7.0 pendiente de desplegar
+**Last updated:** 2026-12-26 — 2.8.0 en producción; nada pendiente de desplegar
 
 ## Project Reference
 
@@ -28,8 +28,8 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 ## Current Position
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — archivado 2026-12-20 ([archivo](milestones/v2.2-ROADMAP.md))
-Producción: `419698b` (2.7.0) desplegada el 2026-12-24, con imagen destacada comprobada en Redactor; vista previa, «Salir», «Nuevo usuario» y «Crear blog con IA» probados por el usuario. Primer envío real a un destino el 2026-12-24 (`redactor.efjdev.com`, WordPress)
-Next: fusionar y desplegar 2.8.0 (no repetir la imagen destacada en los envíos); después, definir el siguiente milestone
+Producción: `d4a2471` (2.8.0) desplegada, comprobada el 2026-12-26: la imagen destacada llega a Redactor y sale una sola vez; vista previa, «Salir», «Nuevo usuario» y «Crear blog con IA» probados por el usuario. Primer envío real a un destino el 2026-12-24 (`redactor.efjdev.com`, WordPress)
+Next: definir el siguiente milestone
 
 ```
 Progress: v2.2 [6/6 phases] ✅ archivado
