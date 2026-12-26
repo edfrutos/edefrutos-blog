@@ -109,7 +109,7 @@
 </main>
 
 <footer role="contentinfo">
-    <p>Blog personal · Flask + SQLite · <a href="{{ url_for('health') }}">health</a></p>
+    <p>Blog personal · Flask + SQLite{% if current_user.is_authenticated and current_user.is_admin %} · <a href="{{ url_for('health') }}">health</a>{% endif %}</p>
 </footer>
 
 <div id="infoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">

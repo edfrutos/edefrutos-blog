@@ -237,9 +237,9 @@ los logs. Variables opcionales: `AI_TIMEOUT` (segundos por intento, 120), `AI_MA
 `AI_FALLBACKS` (`true`: si el modelo rechaza, el servidor reintenta en otro modelo),
 `AI_MAX_TOKENS_TEXT` (64000), `AI_MAX_TOKENS_STRUCTURED` (16000) y
 `AI_RATE_LIMIT_PER_HOUR` (20 peticiones de IA por administrador y hora). Un valor no válido
-desactiva la IA con un aviso en el log; nunca impide arrancar. Para comprobarlo:
-`curl -s https://blog.efjdefrutos.com/health | python3 -m json.tool` muestra
-`ai.configured` y, si está desactivada, `ai.reason` (`missing_key`, `disabled`,
+desactiva la IA con un aviso en el log; nunca impide arrancar. Para comprobarlo, abre
+`/health` en el navegador con sesión de administrador (sin ella solo salen estado, BD y
+versión): muestra `ai.configured` y, si está desactivada, `ai.reason` (`missing_key`, `disabled`,
 `invalid_effort`…). Cada llamada deja un evento `ai.call` en el log con modelo, tokens,
 duración y `request_id`, sin el texto de la petición ni de la respuesta.
 
@@ -256,8 +256,8 @@ python3 -c "from cryptography.fernet import Fernet; print('DESTINATION_SECRET_KE
 WordPress (Admin → Destinos). Guárdala con el resto de secretos: si se pierde o se cambia,
 las contraseñas guardadas dejan de poder leerse y hay que volver a introducirlas en cada
 destino. Las peticiones salientes solo van a `https://` en el puerto 443, a IPs públicas, sin
-seguir redirecciones y con un timeout de `DESTINATION_HTTP_TIMEOUT` segundos (10). `/health`
-muestra `destinations.configured`. Al enviar una entrada (Editar → «Enviar a…»), el HTML
+seguir redirecciones y con un timeout de `DESTINATION_HTTP_TIMEOUT` segundos (10). `/health`,
+con sesión de administrador, muestra `destinations.configured`. Al enviar una entrada (Editar → «Enviar a…»), el HTML
 lleva las imágenes y enlaces internos con URL absoluta a `SITE_URL`, así que el blog debe ser
 público y `SITE_URL` correcto.
 

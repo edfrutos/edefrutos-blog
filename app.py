@@ -27,6 +27,7 @@ from utils.ai import ai_status, get_ai_settings, init_ai
 from utils.destinations.app import destinations_status, get_cipher_status, init_destinations
 from utils.logging_config import get_request_id, setup_logging
 from utils.rate_limit import init_rate_limit_backend
+from utils.security_headers import init_security_headers
 from utils.sentry_config import bind_sentry_request_context, capture_error, init_sentry
 
 logger = structlog.get_logger(__name__)
@@ -55,6 +56,7 @@ def create_app(config_name: str | None = None) -> Flask:
     init_destinations(app)
     init_sentry(app)
     init_rate_limit_backend(app)
+    init_security_headers(app)
     RequestID(app)
 
     @app.after_request
@@ -66,7 +68,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
     # Extensiones
     init_db(app)
-    CORS(app)
+    CORS(app, resources={r'/api/*': {'origins': '*'}})
 
     # Flask-Mail
     mail = Mail(app)
@@ -151,7 +153,7 @@ def create_app(config_name: str | None = None) -> Flask:
     from views.main import main_bp
     from views.api import api_bp
     from views.auth import auth_bp
-    from views.admin import admin_bp
+    from views.admin import admin_bp, admin_required
 
     # API JSON/CORS: endpoints programáticos sin formularios HTML del CMS
     csrf.exempt(api_bp)
@@ -224,29 +226,34 @@ def create_app(config_name: str | None = None) -> Flask:
     # Endpoints de sistema (compatibilidad con versión anterior)
     @app.route('/health')
     def health() -> ResponseReturnValue:
+        """Estado del servicio; la configuración solo se detalla a un administrador."""
         try:
             db.session.execute(db.text('SELECT 1'))
             db_status = 'healthy'
         except Exception as e:
-            return jsonify({'status': 'unhealthy', 'database': str(e),
+            logger.error('health_database_error', error=str(e))
+            return jsonify({'status': 'unhealthy', 'database': 'unhealthy',
                             'timestamp': datetime.now().isoformat()}), 503
 
         from utils.mail import mail_config_status
         email_status = mail_config_status(smtp_probe=False)
         overall = 'healthy' if email_status.get('configured') else 'degraded'
-        # La IA es opcional: informa de su estado sin alterar `status`.
-        ai_settings = get_ai_settings()
-        return jsonify({
+        payload: dict[str, Any] = {
             'status': overall,
             'database': db_status,
-            'email': email_status,
-            'ai': ai_status(ai_settings) if ai_settings else {'configured': False},
-            'destinations': destinations_status(get_cipher_status()),
             'version': app.config['APP_VERSION'],
             'timestamp': datetime.now().isoformat(),
-        }), 200
+        }
+        if current_user.is_authenticated and current_user.is_admin:
+            # La IA es opcional: informa de su estado sin alterar `status`.
+            ai_settings = get_ai_settings()
+            payload['email'] = email_status
+            payload['ai'] = ai_status(ai_settings) if ai_settings else {'configured': False}
+            payload['destinations'] = destinations_status(get_cipher_status())
+        return jsonify(payload), 200
 
     @app.route('/health/email')
+    @admin_required
     def health_email() -> ResponseReturnValue:
         """Comprueba configuración y, opcionalmente, login SMTP (?probe=1)."""
         from utils.mail import mail_config_status
@@ -275,6 +282,7 @@ def create_app(config_name: str | None = None) -> Flask:
         }), 200
 
     @app.route('/metrics')
+    @admin_required
     def metrics() -> ResponseReturnValue:
         return jsonify({
             'app': {'name': app.config['APP_NAME'], 'version': app.config['APP_VERSION']},
@@ -283,6 +291,7 @@ def create_app(config_name: str | None = None) -> Flask:
         })
 
     @app.route('/info')
+    @admin_required
     def info() -> ResponseReturnValue:
         import importlib.metadata
         try:

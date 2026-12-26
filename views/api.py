@@ -4,7 +4,6 @@ from typing import Any
 from flask import Blueprint, jsonify, request
 from flask.typing import ResponseReturnValue
 from models.post import Post
-from models.user import User
 
 api_bp = Blueprint('api', __name__)
 
@@ -16,7 +15,6 @@ def status() -> ResponseReturnValue:
         'message': 'Blog CMS API funcionando correctamente',
         'timestamp': datetime.now().isoformat(),
         'posts_published': Post.query.filter_by(is_published=True).count(),
-        'users_total': User.query.count(),
     })
 
 

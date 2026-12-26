@@ -123,7 +123,7 @@ def test_to_dict(app, admin_user, db_session):
         data = post.to_dict()
         assert 'content' not in data
         assert data['title'] == 'Dict'
-        assert data['author'] is not None
+        assert set(data['author']) == {'full_name'}  # API pública: sin usuario, rol ni accesos
         assert data['tags'] == ['news']
 
         with_content = post.to_dict(include_content=True)
@@ -141,6 +141,8 @@ def test_increment_views(app, admin_user, db_session):
         db.session.add(post)
         db.session.commit()
         assert post.view_count == 0
+        updated_at = post.updated_at
 
         post.increment_views()
         assert post.view_count == 1
+        assert post.updated_at == updated_at  # leer no es modificar
