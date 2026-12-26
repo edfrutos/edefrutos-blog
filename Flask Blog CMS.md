@@ -375,7 +375,7 @@ ADMIN_EMAIL=tu_cuenta@gmail.com   # Destinatario del formulario /contacto
 
 **Obtener App Password:** [Cuenta Google → Seguridad](https://myaccount.google.com/security) → Verificación en 2 pasos activada → [Contraseñas de aplicaciones](https://myaccount.google.com/apppasswords) → crear una para «flask-blog».
 
-**Comprobar configuración:**
+**Comprobar configuración** (con sesión de administrador; sin ella, `/health` solo indica estado, BD y versión):
 
 | URL | Qué valida |
 |-----|------------|
@@ -401,13 +401,14 @@ Los envíos (contacto, recuperación de contraseña, aprobaciones) se procesan e
 | `/auth/login` | Inicio de sesión (usuario o email + contraseña) |
 | `/auth/forgot-password` | Solicitar recuperación de contraseña por email |
 | `/contacto` | Formulario de contacto público |
-| `/health/email` | Estado de configuración SMTP (añadir `?probe=1` para probar login) |
 
 ### Panel de administración (solo admins)
 
 | URL | Descripción |
 |---|---|
 | `/admin/` | Dashboard de posts |
+| `/health/email` | Estado de configuración SMTP (añadir `?probe=1` para probar login) |
+| `/metrics`, `/info` | Versión y datos técnicos |
 | `/admin/post/new` | Crear nuevo post con editor EasyMDE |
 | `/admin/post/<id>/edit` | Editar post existente |
 | `/admin/users` | Lista de usuarios con filtros y acciones |
@@ -819,15 +820,11 @@ chmod +x start.sh run_flask.sh
 # Estado de salud (para Docker health check y monitoreo)
 curl http://localhost:5003/health
 
-# Métricas básicas
-curl http://localhost:5003/metrics
-
 # Estado de la API
 curl http://localhost:5003/api/status
-
-# Info técnica del sistema
-curl http://localhost:5003/info
 ```
+
+`/metrics`, `/info` y `/health/email` requieren sesión de administrador: ábrelos en el navegador.
 
 ---
 

@@ -15,7 +15,7 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-12-26 — 2.8.0 en producción; nada pendiente de desplegar
+**Last updated:** 2026-12-26 — 2.8.0 en producción; 2.8.1 pendiente de desplegar
 
 ## Project Reference
 
@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — archivado 2026-12-20 ([archivo](milestones/v2.2-ROADMAP.md))
 Producción: `d4a2471` (2.8.0) desplegada, comprobada el 2026-12-26: la imagen destacada llega a Redactor y sale una sola vez; vista previa, «Salir», «Nuevo usuario» y «Crear blog con IA» probados por el usuario. Primer envío real a un destino el 2026-12-24 (`redactor.efjdev.com`, WordPress)
-Next: definir el siguiente milestone
+Next: fusionar y desplegar 2.8.1; copias de seguridad de producción (a 2026-12-26 no hay ninguna); después 2.9.0 (buscador, páginas por etiqueta y RSS)
 
 ```
 Progress: v2.2 [6/6 phases] ✅ archivado
@@ -80,6 +80,7 @@ Progress: v2.2 [6/6 phases] ✅ archivado
 | 2026-12-22 | [vista-previa-borradores](quick/20261222-vista-previa-borradores/) | Vista previa de borradores con el diseño publicado y botón «Guardar y ver vista previa»; versión 2.6.0 |
 | 2026-12-24 | [imagen-destacada-y-fechas](quick/20261224-imagen-destacada-y-fechas/) | La imagen destacada viaja en los envíos a WordPress sin duplicarse; meses en español; versión 2.7.0 |
 | 2026-12-24 | [no-repetir-destacada](quick/20261224-no-repetir-destacada/) | Casilla al enviar para no repetir en el texto la imagen destacada; versión 2.8.0 |
+| 2026-12-26 | [privacidad-api-fechas-cabeceras](quick/20261226-privacidad-api-fechas-cabeceras/) | La API pública no enseña datos de la cuenta, las visitas no cambian la fecha de modificación y cabeceras de seguridad; versión 2.8.1 |
 
 ## Session Continuity
 

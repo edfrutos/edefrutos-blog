@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 if TYPE_CHECKING:
     from models.post_send import PostSend
     from models.user import User
-from sqlalchemy import String, Text, ForeignKey
+from sqlalchemy import String, Text, ForeignKey, update
 from utils.markdown_helpers import extract_first_markdown_image_url, resolve_public_media_url
 from . import db
 
@@ -106,8 +106,12 @@ class Post(db.Model):
         self._manual_featured_image_url = value
     
     def increment_views(self) -> None:
-        """Incrementar contador de vistas"""
-        self.view_count += 1
+        """Suma una vista sin tocar ``updated_at``: leer no es modificar la entrada."""
+        db.session.execute(
+            update(Post)
+            .where(Post.id == self.id)
+            .values(view_count=Post.view_count + 1, updated_at=Post.updated_at)
+        )
         db.session.commit()
     
     def to_dict(self, include_content: bool = False) -> dict[str, Any]:
@@ -125,7 +129,8 @@ class Post(db.Model):
             'created_at': self.created_at.isoformat(),
             'updated_at': self.updated_at.isoformat(),
             'published_at': self.published_at.isoformat() if self.published_at else None,
-            'author': self.author.to_dict() if self.author else None
+            # Es una API pública: ni usuario, ni rol, ni último acceso
+            'author': {'full_name': self.author.full_name} if self.author else None
         }
         if include_content:
             data['content'] = self.content
