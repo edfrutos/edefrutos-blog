@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% from 'macros/ui.html' import empty_state, search_form %}
+
+{% block title %}{{ 'Buscar: ' ~ query if query else 'Buscar' }} · {{ site_meta_title() }}{% endblock %}
+
+{% block meta %}
+<meta name="robots" content="noindex, follow">
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Buscar</h1>
+{{ search_form(query) }}
+
+{% if query %}
+{% if posts.total %}
+<p class="text-muted listing-summary">
+    {{ posts.total }} artículo{{ 's' if posts.total != 1 else '' }} con «{{ query }}» ·
+    <a href="{{ url_for('main.blog') }}">Ver todos</a>
+</p>
+{% set list_endpoint = 'main.search' %}
+{% set list_args = {'q': query} %}
+{% include '_post_list.html' %}
+{% else %}
+<div class="card">
+    {{ empty_state('Sin resultados', 'No hay artículos con «' ~ query ~ '». Prueba con menos palabras o con otras.') }}
+    <p class="text-center mt-2">
+        <a href="{{ url_for('main.blog') }}" class="btn btn-outline">Ver todos los artículos</a>
+    </p>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

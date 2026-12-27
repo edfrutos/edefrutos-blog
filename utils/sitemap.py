@@ -11,6 +11,7 @@ from sqlalchemy import func
 
 from models import db
 from models.post import Post
+from utils.post_search import published_tags
 from utils.url_helpers import absolute_url
 
 SITEMAP_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
@@ -62,6 +63,14 @@ def collect_sitemap_urls() -> list[SitemapEntry]:
             SitemapEntry(
                 loc=absolute_url(url_for('main.post_detail', slug=post.slug)),
                 lastmod=format_lastmod(post.updated_at),
+            )
+        )
+
+    for tag in published_tags().values():
+        entries.append(
+            SitemapEntry(
+                loc=absolute_url(url_for('main.tag_posts', slug=tag.slug)),
+                lastmod=format_lastmod(tag.updated_at),
             )
         )
 

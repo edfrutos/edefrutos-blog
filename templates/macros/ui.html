@@ -21,3 +21,24 @@
   <p class="empty-state__body">{{ body }}</p>
 </div>
 {% endmacro %}
+
+{#- Etiquetas de una entrada; con link=False (vista previa) no enlazan, porque la
+    página de la etiqueta solo existe si hay alguna entrada publicada con ella. -#}
+{% macro tag_badges(tags, link=True) %}
+{%- for tag in tags %}
+{%- set slug = tag_slug(tag) %}
+{% if link and slug -%}
+<a class="badge badge-info" href="{{ url_for('main.tag_posts', slug=slug) }}">{{ tag }}</a>
+{%- else -%}
+<span class="badge badge-info">{{ tag }}</span>
+{%- endif %}
+{%- endfor %}
+{% endmacro %}
+
+{% macro search_form(query='') %}
+<form class="search-form" role="search" method="get" action="{{ url_for('main.search') }}">
+  <label for="search-q" class="visually-hidden">Buscar artículos</label>
+  <input type="search" id="search-q" name="q" value="{{ query }}" maxlength="100" placeholder="Buscar artículos" required>
+  <button type="submit" class="btn btn-outline">Buscar</button>
+</form>
+{% endmacro %}
