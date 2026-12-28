@@ -1,8 +1,10 @@
-# edefrutos-blog — Guía rápida
+# PublicaBlog — Guía rápida
+
+> Escribe una vez, publica en tu blog y envíalo a tus otros sitios.
 
 Blog personal con gestor de contenidos: las entradas se escriben en **Markdown**, se publican desde un panel de administración y los nuevos usuarios necesitan la aprobación de un administrador para entrar.
 
-Esta guía sirve para ponerlo en marcha en pocos minutos. La documentación completa (configuración, tests, API, estructura del código) está en **[Flask Blog CMS.md](Flask%20Blog%20CMS.md)** y el despliegue en servidor en **[DEPLOY.md](DEPLOY.md)**.
+Esta guía sirve para ponerlo en marcha en pocos minutos. La documentación completa (configuración, tests, API, estructura del código) está en **[PublicaBlog.md](PublicaBlog.md)** y el despliegue en servidor en **[DEPLOY.md](DEPLOY.md)**.
 
 ## Qué incluye
 
@@ -36,7 +38,7 @@ docker build -t flask-blog .
 IMAGE=flask-blog ./run_flask.sh
 ```
 
-Los datos se guardan en el volumen Docker `edefrutos-blog-data` y se conservan entre reinicios.
+Los datos se guardan en el volumen Docker `edefrutos-blog-data` (conserva el nombre anterior de la aplicación) y se conservan entre reinicios.
 
 | Acción | Comando |
 |---|---|
@@ -68,7 +70,7 @@ Abre `http://localhost:5003`. Con `FLASK_ENV=development` (el valor de `.env.exa
 3. Crea una entrada desde **`/admin/post/new`** y pulsa **Publicar**: aparecerá en **`/blog`**.
 4. Para crear otro administrador: `python create_admin.py` (o, con Docker, `docker exec -it edefrutos-blog python create_admin.py`).
 
-Para que funcionen los emails (aprobación de usuarios, recuperación de contraseña, contacto) configura `MAIL_USERNAME`, `MAIL_PASSWORD` y `MAIL_DEFAULT_SENDER` en `.env`. Con Gmail hace falta una *contraseña de aplicación*; los pasos están en [Flask Blog CMS.md](Flask%20Blog%20CMS.md#3-configurar-email-con-gmail-app-password).
+Para que funcionen los emails (aprobación de usuarios, recuperación de contraseña, contacto) configura `MAIL_USERNAME`, `MAIL_PASSWORD` y `MAIL_DEFAULT_SENDER` en `.env`. Con Gmail hace falta una *contraseña de aplicación*; los pasos están en [PublicaBlog.md](PublicaBlog.md#3-configurar-email-con-gmail-app-password).
 
 ## Direcciones útiles
 

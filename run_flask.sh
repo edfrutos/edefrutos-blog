@@ -10,7 +10,8 @@
 #   ANTHROPIC_API_KEY, AI_PROVIDER, AI_MODEL, AI_EFFORT  activan la IA en el contenedor.
 #
 # Los datos (SQLite en /app/instance) se guardan en el volumen edefrutos-blog-data,
-# así que sobreviven a cada reinicio del contenedor.
+# así que sobreviven a cada reinicio del contenedor. Conserva el nombre anterior de la
+# aplicación a propósito: con otro, las instalaciones existentes arrancarían vacías.
 
 set -euo pipefail
 
@@ -52,7 +53,7 @@ echo "⏳ Esperando a que responda /health..."
 for _ in $(seq 1 30); do
     if curl -fs "http://localhost:$PORT/health" >/dev/null 2>&1; then
         echo ""
-        echo "✅ edefrutos-blog listo en: http://localhost:$PORT"
+        echo "✅ PublicaBlog listo en: http://localhost:$PORT"
         echo "📊 API Status:    http://localhost:$PORT/api/status"
         echo "❤️  Health Check: http://localhost:$PORT/health"
         echo "ℹ️  Información:  http://localhost:$PORT/info"

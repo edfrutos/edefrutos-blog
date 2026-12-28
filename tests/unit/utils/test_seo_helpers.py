@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from models import db
 from models.post import Post
+from config.config import Config
 from utils.seo_helpers import (
     Breadcrumb,
     blog_breadcrumb_json_ld,
@@ -123,14 +124,14 @@ def test_post_social_image_url_prefers_og_companion(app, admin_user, db_session)
 
 def test_site_meta_title_default(app):
     with app.app_context():
-        assert site_meta_title() == 'EdeFrutos Blog'
+        assert site_meta_title() == 'PublicaBlog'
 
 
 def test_site_meta_description_truncates(app):
     with app.app_context():
         desc = site_meta_description()
         assert len(desc) <= 160
-        assert 'Artículos' in desc
+        assert desc == Config.APP_TAGLINE
 
 
 def test_site_listing_og_url_uses_blog(app):
@@ -187,8 +188,8 @@ def test_site_listing_json_ld_graph(app):
         assert website['@type'] == 'WebSite'
         assert website['@id'] == 'https://test.example.com/blog#website'
         assert website['url'] == 'https://test.example.com/blog'
-        assert website['name'] == 'EdeFrutos Blog'
-        assert 'Artículos' in website['description']
+        assert website['name'] == 'PublicaBlog'
+        assert website['description'] == Config.APP_TAGLINE
         assert website['image'] == (
             'https://test.example.com/static/images/og-default.jpg'
         )

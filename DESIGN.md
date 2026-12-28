@@ -1,5 +1,5 @@
 ---
-name: EdeFrutos Blog
+name: PublicaBlog
 description: Blog personal sobrio; contenido Markdown primero, admin como herramienta fiable.
 colors:
   primary: "#2f4f6f"
@@ -90,7 +90,7 @@ components:
     padding: "28px"
 ---
 
-# Design System: EdeFrutos Blog
+# Design System: PublicaBlog
 
 ## Overview
 

@@ -1,4 +1,6 @@
-# Flask Blog CMS
+# PublicaBlog
+
+> Escribe una vez, publica en tu blog y envíalo a tus otros sitios.
 
 Blog personal con panel de administración, autenticación, recuperación de contraseña por email y exportación a WordPress. Construido con Flask, SQLite y Docker.
 

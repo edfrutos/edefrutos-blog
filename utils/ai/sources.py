@@ -23,7 +23,7 @@ SOURCE_TITLE_MAX = 300
 _MIN_MAIN_TEXT = 200  # caracteres para preferir <article>/<main> al <body> entero
 
 _REQUEST_HEADERS = {
-    'User-Agent': 'Mozilla/5.0 (compatible; edefrutos-blog/1.0; lectura de referencia)',
+    'User-Agent': 'Mozilla/5.0 (compatible; PublicaBlog/1.0; lectura de referencia)',
     'Accept': 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.1',
     'Accept-Language': 'es-ES,es;q=0.9,en;q=0.7',
 }

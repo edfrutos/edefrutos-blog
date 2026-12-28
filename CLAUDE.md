@@ -1,7 +1,7 @@
 <!-- GSD:project-start source:PROJECT.md -->
 ## Project
 
-**Flask Blog CMS**
+**PublicaBlog** (antes Flask Blog CMS) — Escribe una vez, publica en tu blog y envíalo a tus otros sitios.
 
 Blog personal con CMS integrado donde las entradas se escriben en Markdown y se renderizan en HTML. Incluye panel de administración completo, sistema de autenticación con aprobación de usuarios, y capacidades de exportación a WordPress. El proyecto busca una base de código confiable y mantenible para seguir creciendo.
 

@@ -13,4 +13,4 @@ def test_home_redirects_to_blog_brand_visible(page: Page) -> None:
     expect(page).to_have_url(re.compile(r'/blog'))
     brand = page.locator('a.brand')
     expect(brand).to_be_visible()
-    expect(brand).to_contain_text('EdeFrutos Blog')
+    expect(brand).to_contain_text('PublicaBlog')

@@ -110,7 +110,7 @@
 </main>
 
 <footer role="contentinfo">
-    <p>Blog personal · Flask + SQLite · <a href="{{ url_for('main.feed') }}">RSS</a>{% if current_user.is_authenticated and current_user.is_admin %} · <a href="{{ url_for('health') }}">health</a>{% endif %}</p>
+    <p>Blog personal · Flask + SQLite · <a href="{{ url_for('main.feed') }}">RSS</a>{% if current_user.is_authenticated and current_user.is_admin %} · <span title="{{ config.APP_TAGLINE }}">{{ config.APP_NAME }} {{ config.APP_VERSION }}</span> · <a href="{{ url_for('health') }}">health</a>{% endif %}</p>
 </footer>
 
 <div id="infoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
