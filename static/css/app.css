@@ -425,6 +425,7 @@ input[type="text"],
 input[type="number"],
 input[type="email"],
 input[type="password"],
+input[type="search"],
 textarea,
 select {
     width: 100%;
@@ -496,6 +497,11 @@ tr:hover td { background: var(--light); }
 .badge-success { background: var(--success-bg); color: var(--success-text); }
 .badge-warning { background: var(--warning-bg); color: var(--warning-text); }
 .badge-info    { background: var(--info-bg); color: var(--info-text); }
+
+/* Etiqueta que enlaza a su página: 24px de alto como mínimo (WCAG 2.5.8) */
+a.badge { min-height: 24px; text-decoration: none; }
+a.badge:hover { text-decoration: underline; text-underline-offset: 2px; }
+a.badge:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* Mismo ancho que la cabecera del artículo y que la vista previa del editor */
 .post-content { line-height: 1.8; }
@@ -1800,6 +1806,22 @@ pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
     white-space: pre-line;
     overflow-wrap: anywhere;
 }
+
+/* Buscador y listados filtrados */
+.search-form {
+    display: flex;
+    gap: var(--space-sm);
+    max-width: 32rem;
+    margin-bottom: var(--space-lg);
+}
+
+.search-form input { flex: 1; min-width: 0; min-height: 44px; }
+
+.page-title + .search-form { margin-top: var(--space-md); }
+
+.listing-summary { margin: var(--space-xs) 0 var(--space-lg); overflow-wrap: anywhere; }
+
+.listing-summary a { color: var(--primary); }
 
 /* Admin: crear blog con IA */
 .blog-plan__heading {

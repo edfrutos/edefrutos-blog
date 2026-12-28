@@ -171,6 +171,24 @@ def blog_breadcrumb_json_ld(page: int) -> dict[str, Any]:
     return breadcrumb_list_json_ld(items)
 
 
+def tag_canonical_url(slug: str, page: int) -> str:
+    """URL canónica absoluta de una página de /etiqueta/<slug>."""
+    if page > 1:
+        return absolute_url(url_for('main.tag_posts', slug=slug, page=page))
+    return absolute_url(url_for('main.tag_posts', slug=slug))
+
+
+def tag_breadcrumb_json_ld(name: str, slug: str, page: int) -> dict[str, Any]:
+    """BreadcrumbList de una etiqueta: Inicio > etiqueta (> Página N)."""
+    items = [
+        Breadcrumb('Inicio', site_listing_og_url()),
+        Breadcrumb(name, tag_canonical_url(slug, 1)),
+    ]
+    if page > 1:
+        items.append(Breadcrumb(f'Página {page}', tag_canonical_url(slug, page)))
+    return breadcrumb_list_json_ld(items)
+
+
 def post_breadcrumb_json_ld(post: Post) -> dict[str, Any]:
     """BreadcrumbList del detalle de post: Inicio > título del post."""
     canonical = absolute_url(url_for('main.post_detail', slug=post.slug))

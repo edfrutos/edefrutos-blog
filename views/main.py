@@ -1,17 +1,22 @@
 from typing import Any, cast
 
-from flask import Blueprint, flash, current_app, jsonify, render_template, request, redirect, url_for, Response
+from flask import Blueprint, abort, flash, current_app, jsonify, render_template, request, redirect, url_for, Response
 from flask.typing import ResponseReturnValue
+from flask_sqlalchemy.pagination import Pagination
 
 from forms.contact import ContactForm
 from models.post import Post
+from utils.feed import collect_feed_posts, render_feed_xml
 from utils.mail import enqueue_contact_email_to_admin
+from utils.post_search import SEARCH_QUERY_MAX, published_tags, search_post_ids, tag_slug
 from utils.rate_limit import rate_limited
 from utils.robots import render_robots_txt
 from utils.seo_helpers import site_meta_description, site_meta_title
 from utils.sitemap import collect_sitemap_urls, render_sitemap_xml
 
 main_bp = Blueprint('main', __name__)
+
+POSTS_PER_PAGE = 5
 
 
 def _form_str(value: str | None) -> str:
@@ -25,6 +30,16 @@ def _cfg_str(key: str) -> str | None:
     return str(raw)
 
 
+def _paginate_published(post_ids: list[int] | None = None) -> Pagination:
+    """Página pedida de las entradas publicadas (todas o solo ``post_ids``), recientes primero."""
+    page = request.args.get('page', 1, type=int)
+    query = Post.query.filter_by(is_published=True)
+    if post_ids is not None:
+        query = query.filter(Post.id.in_(post_ids))
+    return query.order_by(Post.published_at.desc()) \
+                .paginate(page=page, per_page=POSTS_PER_PAGE, error_out=False)
+
+
 @main_bp.route('/')
 def index() -> ResponseReturnValue:
     """Redirige a la página principal del blog."""
@@ -34,14 +49,30 @@ def index() -> ResponseReturnValue:
 @main_bp.route('/blog')
 def blog() -> ResponseReturnValue:
     """Listado público de posts con paginación."""
-    page = request.args.get('page', 1, type=int)
-    per_page = 5
-
-    posts = Post.query.filter_by(is_published=True) \
-                      .order_by(Post.published_at.desc()) \
-                      .paginate(page=page, per_page=per_page, error_out=False)
-
+    posts = _paginate_published()
     return render_template('blog.html', posts=posts)
+
+
+@main_bp.route('/buscar')
+def search() -> ResponseReturnValue:
+    """Buscador público de entradas publicadas."""
+    query = _form_str(request.args.get('q'))[:SEARCH_QUERY_MAX].strip()
+    posts = _paginate_published(search_post_ids(query))
+    return render_template('search.html', query=query, posts=posts)
+
+
+@main_bp.route('/etiqueta/<slug>')
+def tag_posts(slug: str) -> ResponseReturnValue:
+    """Entradas publicadas con una etiqueta."""
+    tags = published_tags()
+    tag = tags.get(slug)
+    if tag is None:
+        normalized = tag_slug(slug)
+        if normalized in tags:  # «/etiqueta/Diseño» → «/etiqueta/diseno»
+            return redirect(url_for('main.tag_posts', slug=normalized), code=301)
+        abort(404)
+    posts = _paginate_published(tag.post_ids)
+    return render_template('tag.html', tag=tag, posts=posts)
 
 
 @main_bp.route('/contacto', methods=['GET', 'POST'])
@@ -88,6 +119,14 @@ def sitemap() -> ResponseReturnValue:
     """Sitemap XML para crawlers."""
     body = render_sitemap_xml(collect_sitemap_urls())
     return Response(body, mimetype='application/xml')
+
+
+@main_bp.route('/feed.xml')
+def feed() -> ResponseReturnValue:
+    """Canal RSS; con ETag, para que los lectores no lo descarguen si no ha cambiado."""
+    response = Response(render_feed_xml(collect_feed_posts()), mimetype='application/rss+xml')
+    response.add_etag()
+    return response.make_conditional(request)
 
 
 @main_bp.route('/robots.txt')

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% from 'macros/seo.html' import canonical_links %}
+
+{% set tag_title = 'Artículos sobre ' ~ tag.name %}
+{% set tag_url = tag_canonical_url(tag.slug, posts.page) %}
+
+{% block title %}{{ tag_title }} · {{ site_meta_title() }}{% endblock %}
+
+{% block canonical %}{{ canonical_links(tag_url) }}{% endblock %}
+
+{% block meta %}
+{% set tag_description = tag_title ~ ' en ' ~ site_meta_title() ~ '.' %}
+{% set tag_image = default_og_image_url() %}
+<meta name="description" content="{{ tag_description }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ tag_title }}">
+<meta property="og:description" content="{{ tag_description }}">
+<meta property="og:url" content="{{ tag_url }}">
+<meta property="og:image" content="{{ tag_image }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ tag_title }}">
+<meta name="twitter:description" content="{{ tag_description }}">
+<meta name="twitter:image" content="{{ tag_image }}">
+{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">{{ tag_breadcrumb_json_ld(tag.name, tag.slug, posts.page) | tojson }}</script>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ tag_title }}</h1>
+<p class="text-muted listing-summary">
+    {{ posts.total }} artículo{{ 's' if posts.total != 1 else '' }} ·
+    <a href="{{ url_for('main.blog') }}">Ver todos</a>
+</p>
+
+{% set list_endpoint = 'main.tag_posts' %}
+{% set list_args = {'slug': tag.slug} %}
+{% include '_post_list.html' %}
+{% endblock %}

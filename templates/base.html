@@ -7,6 +7,7 @@
     {% block canonical %}{% endblock %}
     {% block meta %}{% endblock %}
     {% block structured_data %}{% endblock %}
+    <link rel="alternate" type="application/rss+xml" title="{{ site_meta_title() }}" href="{{ absolute_url(url_for('main.feed')) }}">
     <link rel="icon" href="{{ url_for('main.favicon') }}" sizes="48x48">
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg', v=config.ASSET_VERSION) }}" type="image/svg+xml" sizes="any">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/apple-touch-icon.png', v=config.ASSET_VERSION) }}">
@@ -24,7 +25,7 @@
     <ul class="nav-links" id="navMenu">
         <li>
             <a href="{{ url_for('main.blog') }}"
-               {% if request.endpoint in ['main.blog', 'main.index', 'main.post_detail'] %}class="active" aria-current="page"{% endif %}>Inicio</a>
+               {% if request.endpoint in ['main.blog', 'main.index', 'main.post_detail', 'main.tag_posts', 'main.search'] %}class="active" aria-current="page"{% endif %}>Inicio</a>
         </li>
         <li>
             <a href="{{ url_for('main.contact') }}"
@@ -109,7 +110,7 @@
 </main>
 
 <footer role="contentinfo">
-    <p>Blog personal · Flask + SQLite{% if current_user.is_authenticated and current_user.is_admin %} · <a href="{{ url_for('health') }}">health</a>{% endif %}</p>
+    <p>Blog personal · Flask + SQLite · <a href="{{ url_for('main.feed') }}">RSS</a>{% if current_user.is_authenticated and current_user.is_admin %} · <a href="{{ url_for('health') }}">health</a>{% endif %}</p>
 </footer>
 
 <div id="infoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">

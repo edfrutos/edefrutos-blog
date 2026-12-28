@@ -1,0 +1,70 @@
+{#- Tarjetas y paginación de un listado público.
+    Espera: posts (paginado), list_endpoint y list_args (parámetros de la URL de cada página). -#}
+{% from 'macros/images.html' import responsive_image %}
+{% from 'macros/ui.html' import tag_badges %}
+{% for post in posts.items %}
+<article class="card mb-2">
+    <div class="post-card-content">
+        {% if post.featured_image_url %}
+        {{ responsive_image(post.featured_image_url, alt=post.title) }}
+        {% else %}
+        <div class="post-card-placeholder" role="img" aria-label="Sin imagen destacada">Sin imagen</div>
+        {% endif %}
+
+        <div class="post-card-text">
+            <div class="flex items-center justify-between post-card__meta-row">
+                <div class="flex flex-wrap gap-2 items-center">
+                    {% if post.is_featured %}
+                    <span class="badge badge-warning">Destacado</span>
+                    {% endif %}
+                    {{ tag_badges(post.tag_list) }}
+                </div>
+                <span class="text-muted post-card__meta-secondary">
+                    {{ post.published_at | short_date }}
+                    · {{ post.view_count }} vista{{ 's' if post.view_count != 1 else '' }}
+                </span>
+            </div>
+
+            <h2 class="post-title">
+                <a href="{{ url_for('main.post_detail', slug=post.slug) }}">{{ post.title }}</a>
+            </h2>
+
+            {% if post.summary %}
+            <p class="text-muted post-card__summary">{{ post.summary }}</p>
+            {% endif %}
+
+            <div class="flex items-center justify-between">
+                <span class="post-card__author">
+                    Por {{ post.author.full_name if post.author else 'Autor desconocido' }}
+                </span>
+                <a href="{{ url_for('main.post_detail', slug=post.slug) }}"
+                   class="btn btn-outline btn-sm">Leer</a>
+            </div>
+        </div>
+    </div>
+</article>
+{% endfor %}
+
+{% if posts.pages > 1 %}
+<div class="pagination">
+    {% if posts.has_prev %}
+    <a href="{{ url_for(list_endpoint, page=posts.prev_num, **list_args) }}">Anterior</a>
+    {% endif %}
+
+    {% for p in posts.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if p %}
+            {% if p == posts.page %}
+            <span class="current">{{ p }}</span>
+            {% else %}
+            <a href="{{ url_for(list_endpoint, page=p, **list_args) }}">{{ p }}</a>
+            {% endif %}
+        {% else %}
+        <span>…</span>
+        {% endif %}
+    {% endfor %}
+
+    {% if posts.has_next %}
+    <a href="{{ url_for(list_endpoint, page=posts.next_num, **list_args) }}">Siguiente</a>
+    {% endif %}
+</div>
+{% endif %}

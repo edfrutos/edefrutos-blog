@@ -114,7 +114,10 @@ def create_app(config_name: str | None = None) -> Flask:
         site_listing_og_url,
         site_meta_description,
         site_meta_title,
+        tag_breadcrumb_json_ld,
+        tag_canonical_url,
     )
+    from utils.post_search import tag_slug
 
     from utils.site_settings import site_intro
 
@@ -135,6 +138,9 @@ def create_app(config_name: str | None = None) -> Flask:
         blog_canonical_url,
         blog_breadcrumb_json_ld,
         post_breadcrumb_json_ld,
+        tag_canonical_url,
+        tag_breadcrumb_json_ld,
+        tag_slug,
     ):
         app.add_template_global(template_helper)
 

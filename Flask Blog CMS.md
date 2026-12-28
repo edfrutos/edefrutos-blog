@@ -394,6 +394,9 @@ Los envíos (contacto, recuperación de contraseña, aprobaciones) se procesan e
 | URL | Descripción |
 |---|---|
 | `/blog` | Listado de posts publicados con paginación |
+| `/buscar?q=<texto>` | Buscador por título, resumen, etiquetas y texto (sin distinguir tildes ni mayúsculas) |
+| `/etiqueta/<slug>` | Posts publicados con una etiqueta |
+| `/feed.xml` | Canal RSS con el texto completo de los 20 últimos posts |
 | `/sitemap.xml` | Sitemap XML dinámico para buscadores |
 | `/robots.txt` | Directivas para crawlers e índice del sitemap |
 | `/post/<slug>` | Post individual (Markdown renderizado a HTML) |
