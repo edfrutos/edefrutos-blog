@@ -4,7 +4,7 @@ milestone: v2.2
 milestone_name: Contenido asistido por IA y envío a sitios externos
 status: milestone_complete
 last_updated: "2026-12-26T00:00:00Z"
-last_activity: 2026-12-27 — 2.8.1 en producción (API sin datos de cuenta, fechas reales y cabeceras de seguridad)
+last_activity: 2026-12-28 — 2.9.0 en producción (buscador, páginas por etiqueta y RSS)
 progress:
   total_phases: 0
   completed_phases: 6
@@ -15,7 +15,7 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-12-27 — 2.8.1 en producción; 2.9.0 pendiente de desplegar
+**Last updated:** 2026-12-28 — 2.9.0 en producción
 
 ## Project Reference
 
@@ -28,8 +28,8 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 ## Current Position
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — archivado 2026-12-20 ([archivo](milestones/v2.2-ROADMAP.md))
-Producción: `368efc3` (2.8.1) desplegada y comprobada el 2026-12-27: `/health` público sin detalles, páginas técnicas tras el login, API sin datos de cuenta, cabeceras presentes y una visita ya no cambia la fecha de modificación (vuelta atrás: `d4a2471`, 2.8.0). En la 2.8.0, comprobada el 2026-12-26, la imagen destacada llega a Redactor y sale una sola vez; vista previa, «Salir», «Nuevo usuario» y «Crear blog con IA» probados por el usuario. Primer envío real a un destino el 2026-12-24 (`redactor.efjdev.com`, WordPress)
-Next: fusionar y desplegar 2.9.0. Copias: desde el 2026-12-27, en un bucket de S3, con la base de datos y las imágenes (confirmado por el usuario)
+Producción: `46b9a8c` (2.9.0) desplegada y comprobada el 2026-12-28: buscador sin distinguir tildes, páginas por etiqueta, sitemap y RSS válido con ETag (vuelta atrás: `368efc3`, 2.8.1). En la 2.8.1, comprobada el 2026-12-27: `/health` público sin detalles, páginas técnicas tras el login, API sin datos de cuenta, cabeceras presentes y una visita ya no cambia la fecha de modificación. En la 2.8.0, comprobada el 2026-12-26, la imagen destacada llega a Redactor y sale una sola vez; vista previa, «Salir», «Nuevo usuario» y «Crear blog con IA» probados por el usuario. Primer envío real a un destino el 2026-12-24 (`redactor.efjdev.com`, WordPress)
+Next: sin definir; ideas propuestas: entradas relacionadas, programar publicación, casilla recordada por destino y avisos de envíos desactualizados. Copias: desde el 2026-12-27, en un bucket de S3, con la base de datos y las imágenes (confirmado por el usuario)
 
 ```
 Progress: v2.2 [6/6 phases] ✅ archivado
