@@ -4,7 +4,7 @@ milestone: v2.2
 milestone_name: Contenido asistido por IA y envío a sitios externos
 status: milestone_complete
 last_updated: "2026-12-26T00:00:00Z"
-last_activity: 2026-12-28 — 2.10.0 en producción (avisos de cambios sin reenviar y casilla por destino)
+last_activity: 2026-12-28 — 2.11.0 en producción (la aplicación pasa a llamarse PublicaBlog)
 progress:
   total_phases: 0
   completed_phases: 6
@@ -15,7 +15,7 @@ progress:
 
 # Project State
 
-**Last updated:** 2026-12-28 — 2.10.0 en producción
+**Last updated:** 2026-12-28 — 2.11.0 en producción
 
 ## Project Reference
 
@@ -28,8 +28,8 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 ## Current Position
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — archivado 2026-12-20 ([archivo](milestones/v2.2-ROADMAP.md))
-Producción: `98f2517` (2.10.0) desplegada el 2026-12-28; parte pública comprobada, avisos y casilla del panel pendientes de confirmar por el usuario (vuelta atrás: `46b9a8c`, 2.9.0, deshaciendo antes la migración; ver «Volver de 2.10.0 a 2.9.0» en `DEPLOY.md`). En la 2.9.0, comprobada el 2026-12-28: buscador sin distinguir tildes, páginas por etiqueta, sitemap y RSS válido con ETag. En la 2.8.1, comprobada el 2026-12-27: `/health` público sin detalles, páginas técnicas tras el login, API sin datos de cuenta, cabeceras presentes y una visita ya no cambia la fecha de modificación. En la 2.8.0, comprobada el 2026-12-26, la imagen destacada llega a Redactor y sale una sola vez; vista previa, «Salir», «Nuevo usuario» y «Crear blog con IA» probados por el usuario. Primer envío real a un destino el 2026-12-24 (`redactor.efjdev.com`, WordPress)
-Next: fusionar y desplegar 2.11.0 (la app pasa a llamarse PublicaBlog; lleva migración: copia antes); después, decidir si se renombran el repositorio y la imagen de Docker Hub. Confirmar en el panel los avisos y la casilla de la 2.10.0. Ideas sin decidir: programar publicación, entradas relacionadas. Copias: desde el 2026-12-27, en un bucket de S3, con la base de datos y las imágenes (confirmado por el usuario)
+Producción: `8642151` (2.11.0) desplegada el 2026-12-28; parte pública comprobada, y el blog conserva el nombre «EdeFrutos Blog» (vuelta atrás: `98f2517`, 2.10.0, deshaciendo antes la migración; ver «Volver de 2.11.0 a 2.10.0» en `DEPLOY.md`). De la 2.10.0, desplegada el mismo día, faltan por confirmar en el panel los avisos y la casilla. En la 2.9.0, comprobada el 2026-12-28: buscador sin distinguir tildes, páginas por etiqueta, sitemap y RSS válido con ETag. En la 2.8.1, comprobada el 2026-12-27: `/health` público sin detalles, páginas técnicas tras el login, API sin datos de cuenta, cabeceras presentes y una visita ya no cambia la fecha de modificación. En la 2.8.0, comprobada el 2026-12-26, la imagen destacada llega a Redactor y sale una sola vez; vista previa, «Salir», «Nuevo usuario» y «Crear blog con IA» probados por el usuario. Primer envío real a un destino el 2026-12-24 (`redactor.efjdev.com`, WordPress)
+Next: renombrar a `publicablog` el repositorio y la imagen de Docker Hub (decidido por el usuario el 2026-12-28, en un paso aparte; antes, comprobar dominio y marca). Confirmar en el panel los avisos y la casilla de la 2.10.0. Ideas sin decidir: programar publicación, entradas relacionadas. Copias: desde el 2026-12-27, en un bucket de S3, con la base de datos y las imágenes (confirmado por el usuario)
 
 ```
 Progress: v2.2 [6/6 phases] ✅ archivado
