@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Generator
+from datetime import datetime, timedelta
 
 import pytest
 from cryptography.fernet import Fernet
@@ -22,6 +23,7 @@ from utils.destinations.app import get_cipher_status, init_destinations, set_htt
 from utils.destinations.fake import FakeHttpClient
 from utils.destinations.featured_image import load_featured_image
 from utils.destinations.http import HttpRequestError
+from utils.destinations.sync import SendState, outdated_message
 
 BASE = 'https://wp.example.com'
 POSTS = f'{BASE}/wp-json/wp/v2/posts'
@@ -341,3 +343,107 @@ def test_repeated_featured_image_checkbox(
     assert body['featured_media'] == 77
     assert ('<img' in body['content']) is not omit
     assert '<p>Texto.</p>' in body['content']
+    # La elección se recuerda para la próxima vez
+    checked = 'name="omit_repeated_image" checked' in admin.get(page_url).get_data(as_text=True)
+    assert checked is omit
+
+
+def test_choice_is_kept_when_the_checkbox_is_not_offered(
+    send_app: Flask, admin: FlaskClient, ids: tuple[int, int]
+) -> None:
+    post_id, destination_id = ids
+    set_http_client(send_app, _wordpress())
+    _send(admin, post_id, destination_id)  # entrada sin imagen: el formulario no trae la casilla
+    with send_app.app_context():
+        destination = db.session.get(Destination, destination_id)
+        assert destination is not None and destination.omit_repeated_image is True
+
+
+# ── Envíos desactualizados ───────────────────────────────────────────────────
+
+def _edit(admin: FlaskClient, post_id: int, content: str) -> None:
+    response = admin.post(f'/admin/post/{post_id}/edit', data={
+        'title': 'Para enviar', 'content': content, 'summary': 'Resumen', 'tags': 'flask', 'action': 'publish',
+    })
+    assert response.status_code == 302
+
+
+ORIGINAL = 'Texto con [enlace](/blog).'
+
+
+def test_outdated_notice_appears_and_disappears(send_app: Flask, admin: FlaskClient, ids: tuple[int, int]) -> None:
+    post_id, destination_id = ids
+    set_http_client(send_app, _wordpress())
+    pages = ('/admin/', f'/admin/post/{post_id}/edit')
+    send_page = f'/admin/post/{post_id}/send'
+    notice = 'Hay cambios sin enviar a WP.'
+
+    _edit(admin, post_id, 'Aún sin enviar')
+    assert all(notice not in admin.get(url).get_data(as_text=True) for url in pages)
+
+    _edit(admin, post_id, ORIGINAL)
+    _send(admin, post_id, destination_id)
+    _edit(admin, post_id, ORIGINAL)  # guardar sin cambios no avisa
+    admin.get('/post/para-enviar')  # ni una visita
+    admin.post(f'/admin/post/{post_id}/toggle')  # ni despublicar
+    assert all(notice not in admin.get(url).get_data(as_text=True) for url in pages)
+    assert 'Al día' in admin.get(send_page).get_data(as_text=True)
+
+    _edit(admin, post_id, 'Texto nuevo')
+    assert all(notice in admin.get(url).get_data(as_text=True) for url in pages)
+    assert 'Hay cambios sin enviar</span>' in admin.get(send_page).get_data(as_text=True)
+
+    _send(admin, post_id, destination_id)
+    assert all(notice not in admin.get(url).get_data(as_text=True) for url in pages)
+
+
+def test_failed_resend_keeps_the_notice(send_app: Flask, admin: FlaskClient, ids: tuple[int, int]) -> None:
+    post_id, destination_id = ids
+    http = _wordpress()
+    set_http_client(send_app, http)
+    _send(admin, post_id, destination_id)
+    _edit(admin, post_id, 'Texto nuevo')
+    http.add('POST', f'{POSTS}/42', HttpRequestError('network', 'No se ha podido conectar.'))
+    _send(admin, post_id, destination_id)
+    assert 'Hay cambios sin enviar a WP.' in admin.get('/admin/').get_data(as_text=True)
+
+
+def test_inactive_destination_has_no_notice(send_app: Flask, admin: FlaskClient, ids: tuple[int, int]) -> None:
+    post_id, destination_id = ids
+    set_http_client(send_app, _wordpress())
+    _send(admin, post_id, destination_id)
+    _edit(admin, post_id, 'Texto nuevo')
+    with send_app.app_context():
+        destination = db.session.get(Destination, destination_id)
+        assert destination is not None
+        destination.is_active = False
+        db.session.commit()
+    assert 'cambios sin enviar' not in admin.get('/admin/').get_data(as_text=True)
+
+
+@pytest.mark.parametrize(('minutes', 'expected'), [(5, True), (-5, False)])
+def test_sends_without_hash_compare_dates(
+    send_app: Flask, admin: FlaskClient, ids: tuple[int, int], minutes: int, expected: bool
+) -> None:
+    post_id, destination_id = ids
+    set_http_client(send_app, _wordpress())
+    _send(admin, post_id, destination_id)
+    with send_app.app_context():
+        send = db.session.query(PostSend).one()
+        post = db.session.get(Post, post_id)
+        assert post is not None
+        send.content_hash = None
+        post.updated_at = send.created_at + timedelta(minutes=minutes)
+        db.session.commit()
+    html = admin.get('/admin/').get_data(as_text=True)
+    assert ('Puede que haya cambios sin enviar a WP.' in html) is expected
+
+
+def test_outdated_message_joins_names() -> None:
+    now = datetime(2026, 12, 28)
+    states = [SendState(1, 'A', now, 'yes'), SendState(2, 'B', now, 'yes'), SendState(3, 'C', now, 'yes'),
+              SendState(4, 'D', now, 'maybe'), SendState(5, 'E', now, 'none')]
+    assert outdated_message(states) == (
+        'Hay cambios sin enviar a A, B y C. Puede que haya cambios sin enviar a D.'
+    )
+    assert outdated_message(states[4:]) is None

@@ -28,6 +28,7 @@ from utils.ai.drafts import (
 )
 from utils.ai.sources import SourceError, SourcePage, fetch_source_page
 from utils.destinations.app import get_http_client
+from utils.destinations.sync import outdated_message, send_states
 from utils.rate_limit import rate_limited
 from utils.image_helpers import optimize_image_variants_for_upload
 from utils.og_image import sync_post_og_image, write_og_companion_from_jpeg_bytes
@@ -106,6 +107,7 @@ def _render_post_form(post: Post | None) -> str:
         'admin/post_form.html',
         post=post,
         assist_actions=ASSIST_ACTIONS,
+        outdated_message=outdated_message(send_states([post]).get(post.id, [])) if post else None,
         ai_disabled_message=ai_disabled_message(),
     )
 
@@ -121,6 +123,8 @@ def dashboard() -> ResponseReturnValue:
     return render_template('admin/dashboard.html',
                            posts=posts,
                            published=published,
+                           outdated={post_id: outdated_message(states)
+                                     for post_id, states in send_states(posts).items()},
                            pending_users=pending_users,
                            ai_disabled_message=ai_disabled_message())
 
