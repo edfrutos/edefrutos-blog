@@ -70,7 +70,7 @@ def generate_wxr(
     # ── Cabecera del canal ───────────────────────────────────────────────────
     lines.append(f'  <title>{_esc(site_title)}</title>')
     lines.append(f'  <link>{_esc(site_url)}</link>')
-    lines.append('  <description>Exportación WXR generada por Flask Blog</description>')
+    lines.append('  <description>Exportación WXR generada por PublicaBlog</description>')
     lines.append(f'  <pubDate>{_rfc822(datetime.now(timezone.utc))}</pubDate>')
     lines.append('  <language>es-ES</language>')
     lines.append('  <wp:wxr_version>1.2</wp:wxr_version>')

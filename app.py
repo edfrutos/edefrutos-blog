@@ -395,5 +395,5 @@ app = create_app()
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5003))
     host = os.environ.get('HOST', '0.0.0.0')
-    print(f"🚀 Blog CMS arrancando en http://{host}:{port}")
+    print(f"🚀 PublicaBlog arrancando en http://{host}:{port}")
     app.run(host=host, port=port, debug=cast(bool, app.config['DEBUG']))

@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}Información Técnica - edefrutos-blog{% endblock %}
+{% block title %}Información Técnica - {{ config.APP_NAME }}{% endblock %}
 
 {% block content %}
 <div class="text-center" style="margin-bottom: 30px;">
     <h2 style="color: var(--dark);">🛠️ Información Técnica del Sistema</h2>
+    <p><strong>{{ config.APP_NAME }}</strong> — {{ config.APP_TAGLINE }}</p>
     <p class="timestamp">Detalles completos de la configuración actual</p>
 </div>
 

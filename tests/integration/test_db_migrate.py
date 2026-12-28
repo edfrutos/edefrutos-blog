@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
+import pytest
 from flask import Flask
 from flask_migrate import upgrade
 
@@ -11,6 +12,8 @@ from app import _init_database, create_app
 from config.config import DevelopmentConfig
 from models import db, init_db
 from models.user import User
+
+OLD_DESCRIPTION = "Artículos, tutoriales y notas sobre desarrollo, sistemas y tecnología."
 
 
 def test_greenfield_upgrade_creates_users_and_posts(tmp_path):
@@ -253,3 +256,49 @@ def test_send_sync_migration_keeps_existing_rows(tmp_path):
         assert query("SELECT name FROM destinations") == [("WP",)]
         assert query("SELECT remote_id FROM post_sends") == [(42,)]
         assert "omit_repeated_image" not in {row[1] for row in query("PRAGMA table_info(destinations)")}
+
+
+@pytest.mark.parametrize(
+    ("has_user", "saved", "expected"),
+    [
+        (False, None, []),
+        (True, None, [("EdeFrutos Blog", OLD_DESCRIPTION, None)]),
+        (True, ("Mi blog", None, "Hola"), [("Mi blog", OLD_DESCRIPTION, "Hola")]),
+        (True, (None, "La mía", None), [("EdeFrutos Blog", "La mía", None)]),
+    ],
+)
+def test_publicablog_migration_keeps_texts_of_existing_blogs(tmp_path, has_user, saved, expected):
+    """l52publicablog01 guarda los textos de siempre solo si el blog ya estaba en uso."""
+    from flask_migrate import downgrade
+
+    db_file = tmp_path / "rename.db"
+    app = Flask(__name__)
+    app.config.from_object(DevelopmentConfig)
+    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_file.as_posix()}"
+    init_db(app)
+
+    def query(sql: str, params: tuple = ()) -> list[tuple]:
+        conn = sqlite3.connect(db_file)
+        rows = conn.execute(sql, params).fetchall()
+        conn.commit()
+        conn.close()
+        return rows
+
+    texts = "SELECT name, description, intro FROM site_settings"
+    with app.app_context():
+        upgrade(revision="k51sendsync01")
+        if has_user:
+            query(
+                "INSERT INTO users (username, email, password_hash, created_at, updated_at)"
+                " VALUES ('ana', 'ana@example.com', 'x', '2026-12-01', '2026-12-01')"
+            )
+        if saved:
+            query(
+                "INSERT INTO site_settings (id, name, description, intro, updated_at)"
+                " VALUES (1, ?, ?, ?, '2026-12-01')",
+                saved,
+            )
+        upgrade()
+        assert query(texts) == expected
+        downgrade(revision="k51sendsync01")
+        assert query(texts) == expected

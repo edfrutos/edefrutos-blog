@@ -44,8 +44,9 @@ class Config:
     MAIL_ASCII_ATTACHMENTS = False
 
     # Application settings
-    APP_NAME = 'edefrutos-blog'
-    APP_VERSION = '2.10.0'
+    APP_NAME = 'PublicaBlog'
+    APP_TAGLINE = 'Escribe una vez, publica en tu blog y envíalo a tus otros sitios.'
+    APP_VERSION = '2.11.0'
     ASSET_VERSION = os.environ.get('ASSET_VERSION', '11')
     # URL pública del sitio (sin barra final) — meta OG/Twitter y crawlers
     SITE_URL = os.environ.get(

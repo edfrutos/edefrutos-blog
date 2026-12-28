@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 from flask import current_app, url_for
 
+from config.config import Config
 from utils.image_helpers import public_url_to_uploads_relative
 from utils.og_image import og_url_for_jpeg
 from utils.site_settings import get_site_identity
@@ -17,10 +18,9 @@ if TYPE_CHECKING:
     from models.post import Post
 
 META_DESCRIPTION_MAX = 160
-SITE_META_TITLE = 'EdeFrutos Blog'
-SITE_META_DESCRIPTION = (
-    'Artículos, tutoriales y notas sobre desarrollo, sistemas y tecnología.'
-)
+# Textos de un blog recién instalado, hasta que se guarden otros en «Ajustes del blog»
+SITE_META_TITLE = Config.APP_NAME
+SITE_META_DESCRIPTION = Config.APP_TAGLINE
 
 
 def truncate_meta_description(text: str, max_len: int = META_DESCRIPTION_MAX) -> str:

@@ -7,7 +7,7 @@
 
 ## 1. Visión general del proyecto
 
-**edefrutos-blog v2.1.0** es un blog personal CMS completo construido con Flask. Incluye editor Markdown enriquecido, gestión de usuarios con aprobación, subida de imágenes, avatares de perfil y exportación a WordPress.
+**PublicaBlog** (antes edefrutos-blog) es un blog personal CMS completo construido con Flask. Incluye editor Markdown enriquecido, gestión de usuarios con aprobación, subida de imágenes, avatares de perfil y exportación a WordPress.
 
 - **Repositorio**: `https://github.com/edfrutos/edefrutos-blog`
 - **Puerto local**: `5003`

@@ -12,7 +12,7 @@ api_bp = Blueprint('api', __name__)
 def status() -> ResponseReturnValue:
     return jsonify({
         'status': 'running',
-        'message': 'Blog CMS API funcionando correctamente',
+        'message': 'PublicaBlog API funcionando correctamente',
         'timestamp': datetime.now().isoformat(),
         'posts_published': Post.query.filter_by(is_published=True).count(),
     })

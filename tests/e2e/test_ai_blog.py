@@ -41,7 +41,7 @@ def test_blog_plan_review_and_generate(logged_in_page: Page, fake_ai: FakeProvid
     page = logged_in_page
     marker = f'E2E-{uuid.uuid4().hex[:8]}'
     _propose(page, fake_ai, marker)
-    expect(page.locator('a.brand')).to_contain_text('EdeFrutos Blog')  # aún no ha cambiado nada
+    expect(page.locator('a.brand')).to_contain_text('PublicaBlog')  # aún no ha cambiado nada
 
     page.get_by_role('button', name='Guardar textos en el blog').click()
     expect(page.get_by_text(f'El blog se llama ahora «Blog {marker}»')).to_have_count(1)

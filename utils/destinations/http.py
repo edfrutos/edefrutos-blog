@@ -19,7 +19,7 @@ from utils.destinations.net import Resolver, UnsafeURLError, resolve_public_ips,
 
 DEFAULT_TIMEOUT = 10.0
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
-USER_AGENT = 'edefrutos-blog-destinations/1.0'
+USER_AGENT = 'PublicaBlog-destinations/1.0'
 
 ErrorKind = Literal['timeout', 'network', 'tls', 'unsafe', 'too_large']
 

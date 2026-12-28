@@ -92,11 +92,11 @@ def test_blog_listing_emits_open_graph_and_twitter_tags(app, admin_user, db_sess
     html = client.get('/blog').data.decode()
 
     assert 'property="og:type" content="website"' in html
-    assert 'property="og:title" content="EdeFrutos Blog"' in html
+    assert 'property="og:title" content="PublicaBlog"' in html
     assert 'property="og:url" content="https://test.example.com/blog"' in html
     assert 'property="og:image" content="https://test.example.com/static/images/og-default.jpg"' in html
     assert 'name="twitter:card" content="summary_large_image"' in html
-    assert 'name="twitter:title" content="EdeFrutos Blog"' in html
+    assert 'name="twitter:title" content="PublicaBlog"' in html
     assert 'name="twitter:image" content="https://test.example.com/static/images/og-default.jpg"' in html
     assert 'property="og:description"' in html
     assert 'name="twitter:description"' in html
@@ -131,7 +131,7 @@ def test_blog_listing_emits_website_json_ld(app, admin_user, db_session):
 
     assert types == {'WebSite', 'CollectionPage'}
     website = next(n for n in data['@graph'] if n['@type'] == 'WebSite')
-    assert website['name'] == 'EdeFrutos Blog'
+    assert website['name'] == 'PublicaBlog'
     assert website['url'] == 'https://test.example.com/blog'
     assert website['image'] == 'https://test.example.com/static/images/og-default.jpg'
     assert 'description' in website

@@ -1,4 +1,4 @@
-# Design System: EdeFrutos Blog (UI Pro Max + DESIGN.md)
+# Design System: PublicaBlog (UI Pro Max + DESIGN.md)
 
 **Generated:** 2026-05-26 via ui-ux-pro-max  
 **Override:** Tokens visuales de `DESIGN.md` / `static/css/app.css` prevalecen sobre sugerencias genéricas del buscador (no Caveat, no pink CTA).

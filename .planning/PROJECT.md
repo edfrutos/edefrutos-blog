@@ -1,4 +1,4 @@
-# Flask Blog CMS
+# PublicaBlog (antes Flask Blog CMS)
 
 ## What This Is
 

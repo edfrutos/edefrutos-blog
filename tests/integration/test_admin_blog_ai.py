@@ -17,6 +17,7 @@ from models import db
 from models.post import AI_GENERATED, Post
 from models.user import User
 from tests.integration.test_admin_ai_draft import _events, _login, _make_app, _post_count
+from config.config import Config
 from utils.ai import AIRateLimitError
 from utils.ai.blog_plan import BlogPlan, BlogPlanEntry
 from utils.ai.fake import FakeProvider
@@ -200,13 +201,14 @@ def test_settings_change_public_site_and_can_be_reset(admin: FlaskClient) -> Non
     assert '<title>Verde en casa</title>' in html
     assert 'property="og:description" content="Huertos urbanos"' in html
     assert 'Bienvenida &lt;b&gt;aquí&lt;/b&gt;' in html
-    assert 'EdeFrutos Blog' not in html
+    assert 'PublicaBlog' not in admin.application.test_client().get('/blog').get_data(as_text=True)
+    assert Config.APP_TAGLINE in html  # el nombre de la aplicación, solo en el pie del admin
     assert 'blog-intro' not in admin.get('/blog?page=2').get_data(as_text=True)
     assert 'value="Verde en casa"' in admin.get(SETTINGS).get_data(as_text=True)
 
     admin.post(SETTINGS, data={'name': ' ', 'description': '', 'intro': ''})
     html = admin.get('/blog').get_data(as_text=True)
-    assert '<title>EdeFrutos Blog</title>' in html and 'blog-intro' not in html
+    assert '<title>PublicaBlog</title>' in html and 'blog-intro' not in html
 
 
 def test_settings_json_and_validation(admin: FlaskClient) -> None:
