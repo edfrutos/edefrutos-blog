@@ -307,6 +307,19 @@ flask db upgrade   # solo migraciones futuras
 
 > Si el schema difiere del baseline, genera una migración incremental con `flask db migrate -m "descripción"` antes de `upgrade`.
 
+### Volver de 2.10.0 a 2.9.0
+
+2.10.0 añade dos columnas (`post_sends.content_hash` y `destinations.omit_repeated_image`). La 2.9.0
+no conoce esa migración y **no arranca** con la base de datos ya actualizada. Deshazla con el
+contenedor 2.10.0 todavía en marcha y cambia de imagen justo después (si la 2.10.0 se reinicia, la
+vuelve a aplicar):
+
+```bash
+flask --app app db downgrade j49sitesettings01
+```
+
+No se pierden entradas, destinos ni envíos; solo las huellas y la casilla recordada.
+
 ### Volver de 2.3.0 a 2.2.0
 
 2.3.0 añade la tabla `site_settings`. La 2.2.0 no conoce esa migración y **no arranca** con la base

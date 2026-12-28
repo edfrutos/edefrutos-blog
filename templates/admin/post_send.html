@@ -43,6 +43,7 @@
             {% set remote_id = remote_ids.get(destination.id) %}
             <label class="form-check">
                 <input type="radio" name="destination_id" value="{{ destination.id }}" required
+                       data-omit-repeated-image="{{ '1' if destination.omit_repeated_image else '0' }}"
                        {{ 'checked' if loop.first and destinations | length == 1 }}>
                 <span>
                     <strong>{{ destination.name }}</strong>
@@ -54,19 +55,33 @@
                         se creará como «{{ statuses.get(destination.default_status, destination.default_status) | lower }}»
                         {% endif %}
                     </span>
+                    {% set state = send_states.get(destination.id) %}
+                    {% if state %}
+                    <span class="form-check__hint">
+                        {% if state.changes == 'yes' %}
+                        <span class="badge badge-warning">Hay cambios sin enviar</span>
+                        {% elif state.changes == 'maybe' %}
+                        <span class="badge badge-warning">Puede haber cambios sin enviar</span>
+                        {% else %}
+                        <span class="badge badge-success">Al día</span>
+                        {% endif %}
+                        Último envío: {{ state.sent_at | short_date }}
+                    </span>
+                    {% endif %}
                 </span>
             </label>
             {% endfor %}
         </fieldset>
 
-        {% if payload.content_without_featured is not none and post.featured_image_url.startswith('/') %}
+        {% if can_omit_image %}
         <label class="form-check send-form__confirm">
-            <input type="checkbox" name="omit_repeated_image" checked>
+            <input type="checkbox" name="omit_repeated_image"{{ ' checked' if omit_checked }}>
             <span>
                 <strong>No repetir la imagen destacada en el texto</strong>
                 <span class="form-check__hint">
                     La primera imagen del texto es también la destacada, y muchos temas de WordPress ya la muestran
-                    junto al título. Desmárcalo si el tema de este sitio no la muestra. Tu blog no cambia.
+                    junto al título. Desmárcalo si el tema de este sitio no la muestra. Se recuerda para cada
+                    destino. Tu blog no cambia.
                 </span>
             </span>
         </label>
@@ -130,5 +145,7 @@
     <p class="text-muted">Esta entrada aún no se ha enviado a ningún destino.</p>
     {% endif %}
 </section>
+
+<script src="{{ url_for('static', filename='js/admin-send.js', v=config.ASSET_VERSION) }}" defer></script>
 
 {% endblock %}

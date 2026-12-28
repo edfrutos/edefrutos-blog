@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — archivado 2026-12-20 ([archivo](milestones/v2.2-ROADMAP.md))
 Producción: `46b9a8c` (2.9.0) desplegada y comprobada el 2026-12-28: buscador sin distinguir tildes, páginas por etiqueta, sitemap y RSS válido con ETag (vuelta atrás: `368efc3`, 2.8.1). En la 2.8.1, comprobada el 2026-12-27: `/health` público sin detalles, páginas técnicas tras el login, API sin datos de cuenta, cabeceras presentes y una visita ya no cambia la fecha de modificación. En la 2.8.0, comprobada el 2026-12-26, la imagen destacada llega a Redactor y sale una sola vez; vista previa, «Salir», «Nuevo usuario» y «Crear blog con IA» probados por el usuario. Primer envío real a un destino el 2026-12-24 (`redactor.efjdev.com`, WordPress)
-Next: sin definir; ideas propuestas: entradas relacionadas, programar publicación, casilla recordada por destino y avisos de envíos desactualizados. Copias: desde el 2026-12-27, en un bucket de S3, con la base de datos y las imágenes (confirmado por el usuario)
+Next: fusionar y desplegar 2.10.0 (lleva migración: copia antes). Otras ideas: programar publicación, entradas relacionadas. Copias: desde el 2026-12-27, en un bucket de S3, con la base de datos y las imágenes (confirmado por el usuario)
 
 ```
 Progress: v2.2 [6/6 phases] ✅ archivado
@@ -82,6 +82,7 @@ Progress: v2.2 [6/6 phases] ✅ archivado
 | 2026-12-24 | [no-repetir-destacada](quick/20261224-no-repetir-destacada/) | Casilla al enviar para no repetir en el texto la imagen destacada; versión 2.8.0 |
 | 2026-12-26 | [privacidad-api-fechas-cabeceras](quick/20261226-privacidad-api-fechas-cabeceras/) | La API pública no enseña datos de la cuenta, las visitas no cambian la fecha de modificación y cabeceras de seguridad; versión 2.8.1 |
 | 2026-12-27 | [buscador-etiquetas-rss](quick/20261227-buscador-etiquetas-rss/) | Buscador sin distinguir tildes, páginas por etiqueta y RSS con el texto completo; versión 2.9.0 |
+| 2026-12-28 | [avisos-envio-casilla-destino](quick/20261228-avisos-envio-casilla-destino/) | Aviso de cambios sin reenviar a cada destino y casilla de la imagen repetida recordada por destino; versión 2.10.0 |
 
 ## Session Continuity
 

@@ -31,6 +31,10 @@
         {% elif post.ai_assistance == 'assisted' %}
         <span class="badge badge-ai" title="Escrita con ayuda de la IA">IA asistida</span>
         {% endif %}
+        {% if outdated.get(post.id) %}
+        <a class="badge badge-warning" href="{{ url_for('admin.post_send', post_id=post.id) }}"
+           title="{{ outdated[post.id] }}">Sin reenviar<span class="visually-hidden">: {{ outdated[post.id] }}</span></a>
+        {% endif %}
     </td>
     <td>{{ post.view_count }}</td>
     <td class="admin-table__date">

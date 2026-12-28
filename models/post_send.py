@@ -38,6 +38,8 @@ class PostSend(db.Model):
     remote_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True, default=None)
     remote_status: Mapped[Optional[str]] = mapped_column(String(20), nullable=True, default=None)
     sent_by: Mapped[Optional[str]] = mapped_column(String(80), nullable=True, default=None)
+    # Huella de lo enviado (utils.destinations.sync); nula en envíos anteriores a la 2.10.0
+    content_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, default=None)
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc), nullable=False)
 
     post: Mapped[Post] = relationship(back_populates='sends')
@@ -56,6 +58,7 @@ class PostSend(db.Model):
         remote_url: str | None = None,
         remote_status: str | None = None,
         sent_by: str | None = None,
+        content_hash: str | None = None,
     ) -> None:
         super().__init__()
         self.post_id = post_id
@@ -68,6 +71,7 @@ class PostSend(db.Model):
         self.remote_url = remote_url
         self.remote_status = remote_status
         self.sent_by = sent_by
+        self.content_hash = content_hash
 
     def __repr__(self) -> str:
         return f'<PostSend post={self.post_id} destination={self.destination_id} {self.status}>'

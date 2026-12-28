@@ -7,6 +7,7 @@ from playwright.sync_api import Page, expect
 
 from models import db
 from models.destination import Destination
+from models.post import Post
 from utils.destinations.app import get_cipher_status, set_http_client
 from utils.destinations.fake import FakeHttpClient
 
@@ -50,3 +51,28 @@ def test_send_and_resend_post(logged_in_page: Page, e2e_app) -> None:
     expect(page.get_by_text('Entrada actualizada en el destino (#77).').first).to_be_visible()
     expect(page.locator('table').get_by_text('Actualizada', exact=True)).to_be_visible()
     expect(page.locator('table').get_by_text('Creada', exact=True)).to_be_visible()
+
+
+def test_checkbox_follows_the_chosen_destination(logged_in_page: Page, e2e_app) -> None:
+    page = logged_in_page
+    suffix = uuid.uuid4().hex[:6]
+    with e2e_app.app_context():
+        cipher = get_cipher_status().cipher
+        assert cipher is not None
+        for name, omit in (('Con', True), ('Sin', False)):
+            destination = Destination(name=f'{name}-{suffix}', base_url=BASE, username='editora',
+                                      credential_encrypted=cipher.encrypt('clave app'))
+            destination.omit_repeated_image = omit
+            db.session.add(destination)
+        post = Post(title=f'Casilla {suffix}', slug=f'casilla-{suffix}', user_id=1,
+                    content='![Icono](/static/images/apple-touch-icon.png)\n\nTexto.')
+        db.session.add(post)
+        db.session.commit()
+        post_id = post.id
+
+    page.goto(f'/admin/post/{post_id}/send')
+    box = page.get_by_label('No repetir la imagen destacada en el texto')
+    page.get_by_label(f'Sin-{suffix}').check()
+    expect(box).not_to_be_checked()
+    page.get_by_label(f'Con-{suffix}').check()
+    expect(box).to_be_checked()

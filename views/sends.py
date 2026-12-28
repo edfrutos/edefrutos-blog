@@ -21,7 +21,8 @@ from utils.destinations.app import get_cipher_status, get_http_client
 from utils.destinations.crypto import CredentialError
 from utils.destinations.featured_image import FeaturedImageError, load_featured_image
 from utils.destinations.forms import DEFAULT_STATUSES
-from utils.destinations.payload import build_post_payload
+from utils.destinations.payload import PostPayload, build_post_payload
+from utils.destinations.sync import post_content_hash, send_states
 from utils.destinations.wordpress import SendResult, WordPressClient
 from views.admin import admin_bp, admin_required, current_admin
 
@@ -45,16 +46,26 @@ def _history(post_id: int) -> list[PostSend]:
     )
 
 
+def _can_omit_image(post: Post, payload: PostPayload) -> bool:
+    """La casilla solo se ofrece si el texto repite una imagen destacada que se puede subir."""
+    return payload.content_without_featured is not None and (post.featured_image_url or '').startswith('/')
+
+
 @admin_bp.route('/post/<int:post_id>/send', methods=['GET'])
 @admin_required
 def post_send(post_id: int) -> ResponseReturnValue:
     post = cast(Post, Post.query.get_or_404(post_id))
     destinations = _active_destinations()
     remote_ids = {d.id: last_remote_id(post.id, d.id) for d in destinations}
+    payload = build_post_payload(post)
+    selected = destinations[0] if len(destinations) == 1 else None
     return render_template(
         'admin/post_send.html',
         post=post,
-        payload=build_post_payload(post),
+        payload=payload,
+        can_omit_image=_can_omit_image(post, payload),
+        omit_checked=selected.omit_repeated_image if selected else True,
+        send_states={state.destination_id: state for state in send_states([post]).get(post.id, [])},
         destinations=destinations,
         remote_ids=remote_ids,
         history=_history(post.id),
@@ -63,7 +74,7 @@ def post_send(post_id: int) -> ResponseReturnValue:
     )
 
 
-def _record(post: Post, destination: Destination, result: SendResult) -> PostSend:
+def _record(post: Post, destination: Destination, result: SendResult, content_hash: str) -> PostSend:
     message = ' '.join([result.message, *result.warnings])
     send = PostSend(
         post_id=post.id,
@@ -76,6 +87,7 @@ def _record(post: Post, destination: Destination, result: SendResult) -> PostSen
         remote_url=result.remote_url,
         remote_status=result.remote_status,
         sent_by=current_admin().username,
+        content_hash=content_hash,
     )
     db.session.add(send)
     db.session.commit()
@@ -118,17 +130,23 @@ def post_send_submit(post_id: int) -> ResponseReturnValue:
     except FeaturedImageError as exc:
         image_warning = exc.message
 
+    payload = build_post_payload(post)
+    content_hash = post_content_hash(post)  # antes de enviar: es la versión que sale
+    omit_repeated_image = request.form.get('omit_repeated_image') == 'on'
+    if _can_omit_image(post, payload):
+        destination.omit_repeated_image = omit_repeated_image
+
     client = WordPressClient(get_http_client(), destination.base_url, destination.username, app_password)
     result = client.send_post(
-        build_post_payload(post),
+        payload,
         status=destination.default_status,
         remote_id=last_remote_id(post.id, destination.id),
         featured_image=featured_image,
-        omit_repeated_image=request.form.get('omit_repeated_image') == 'on',
+        omit_repeated_image=omit_repeated_image,
     )
     if result.ok and image_warning:
         result.warnings.append(image_warning)
-    send = _record(post, destination, result)
+    send = _record(post, destination, result, content_hash)
     logger.info(
         'post_sent', post_id=post.id, destination_id=destination.id, code=result.code,
         action=result.action, remote_id=result.remote_id,

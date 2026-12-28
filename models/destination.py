@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Optional
 
-from sqlalchemy import String, Text
+from sqlalchemy import String, Text, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from . import db
@@ -31,6 +31,10 @@ class Destination(db.Model):
     credential_encrypted: Mapped[str] = mapped_column(Text, nullable=False)
     default_status: Mapped[str] = mapped_column(String(20), nullable=False, default='draft')
     is_active: Mapped[bool] = mapped_column(nullable=False, default=True)
+    # Lo último que se eligió al enviar: no repetir en el texto la imagen destacada
+    omit_repeated_image: Mapped[bool] = mapped_column(
+        nullable=False, default=True, server_default=true()
+    )
 
     # Sin uso: la IA siempre usa la configuración global (retiradas del formulario en v2.2).
     # Se conservan para no borrar columnas en una migración.

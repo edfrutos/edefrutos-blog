@@ -24,6 +24,10 @@
 <div class="flash info" role="status">Borrador generado por IA: revísalo antes de publicar.</div>
 {% endif %}
 
+{% if outdated_message %}
+<div class="flash warning" role="status">{{ outdated_message }} <a href="{{ url_for('admin.post_send', post_id=post.id) }}">Revisar y reenviar</a></div>
+{% endif %}
+
 <form method="POST" id="postForm" class="post-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="ai_assisted" id="aiAssisted" value="0">

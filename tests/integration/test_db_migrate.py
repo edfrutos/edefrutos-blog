@@ -215,3 +215,41 @@ def test_site_settings_migration_upgrade_and_downgrade(tmp_path):
         downgrade(revision="i47postsends01")
         assert "site_settings" not in tables()
         assert "post_sends" in tables()
+
+
+def test_send_sync_migration_keeps_existing_rows(tmp_path):
+    """k51sendsync01 añade sus columnas sin perder destinos ni envíos, y se puede deshacer."""
+    from flask_migrate import downgrade
+
+    db_file = tmp_path / "sync.db"
+    app = Flask(__name__)
+    app.config.from_object(DevelopmentConfig)
+    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_file.as_posix()}"
+    init_db(app)
+
+    def query(sql: str) -> list[tuple]:
+        conn = sqlite3.connect(db_file)
+        rows = conn.execute(sql).fetchall()
+        conn.commit()
+        conn.close()
+        return rows
+
+    with app.app_context():
+        upgrade(revision="j49sitesettings01")
+        query(
+            "INSERT INTO destinations (id, name, base_url, kind, username, credential_encrypted, default_status,"
+            " is_active, created_at, updated_at) VALUES (1, 'WP', 'https://wp.example.com', 'wordpress', 'e', 'x',"
+            " 'draft', 1, '2026-12-01', '2026-12-01')"
+        )
+        query(
+            "INSERT INTO post_sends (id, post_id, destination_id, status, code, message, remote_id, created_at)"
+            " VALUES (1, 1, 1, 'ok', 'ok', '', 42, '2026-12-01')"
+        )
+        upgrade()
+        assert query("SELECT name, omit_repeated_image FROM destinations") == [("WP", 1)]
+        assert query("SELECT remote_id, content_hash FROM post_sends") == [(42, None)]
+        db.session.remove()
+        downgrade(revision="j49sitesettings01")
+        assert query("SELECT name FROM destinations") == [("WP",)]
+        assert query("SELECT remote_id FROM post_sends") == [(42,)]
+        assert "omit_repeated_image" not in {row[1] for row in query("PRAGMA table_info(destinations)")}
