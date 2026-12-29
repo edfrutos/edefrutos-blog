@@ -9,7 +9,7 @@
 
 **PublicaBlog** (antes edefrutos-blog) es un blog personal CMS completo construido con Flask. Incluye editor Markdown enriquecido, gestión de usuarios con aprobación, subida de imágenes, avatares de perfil y exportación a WordPress.
 
-- **Repositorio**: `https://github.com/edfrutos/edefrutos-blog`
+- **Repositorio**: `https://github.com/edfrutos/publicablog`
 - **Puerto local**: `5003`
 - **Entorno objetivo**: macOS (desarrollo) + Plesk/Ubuntu + MariaDB (producción)
 - **Guía de despliegue**: `DEPLOY.md`
@@ -38,7 +38,7 @@
 ## 3. Estructura del proyecto
 
 ```
-edefrutos-blog/
+publicablog/
 ├── app.py                  # Punto de entrada — factory create_app()
 ├── create_admin.py         # Script CLI interactivo para crear admins
 ├── test_functional.py      # Batería de 29 tests funcionales
