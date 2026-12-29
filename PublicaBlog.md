@@ -86,8 +86,8 @@ Cuenta de Gmail con **verificación en dos pasos** activada para generar un App 
 
 ```bash
 # 1. Clonar o descargar el proyecto
-git clone https://github.com/edfrutos/edefrutos-blog
-cd edefrutos-blog
+git clone https://github.com/edfrutos/publicablog
+cd publicablog
 
 # 2. Crear entorno virtual
 python3 -m venv .venv
@@ -105,7 +105,7 @@ pip install -r requirements.txt
 docker build -t flask-blog .
 
 # O usar la imagen publicada en Docker Hub
-docker pull edefrutos/edefrutos-blog:latest
+docker pull edefrutos/publicablog:latest
 ```
 
 ---
@@ -526,7 +526,7 @@ Los posts se pueden guardar como **borrador** o **publicar** directamente desde 
 ## Estructura del proyecto
 
 ```
-edefrutos-blog/
+publicablog/
 ├── app.py                  # Punto de entrada — factory create_app()
 ├── create_admin.py         # Script CLI para crear administradores
 ├── requirements.txt        # Dependencias Python
@@ -699,7 +699,7 @@ docker stop flask-blog && docker rm flask-blog
 docker run -d -p 5003:5000 \
   -e SECRET_KEY=mi-clave-segura \
   -e ADMIN_SEED_PASSWORD=una-contraseña-segura \
-  --name flask-blog edefrutos/edefrutos-blog:latest
+  --name flask-blog edefrutos/publicablog:latest
 ```
 
 > Sin `ADMIN_SEED_PASSWORD` no se crea ningún admin; créalo después con `docker exec -it flask-blog python create_admin.py`. Sirve el contenedor detrás de un proxy HTTPS: con `FLASK_ENV=production` las cookies de sesión solo viajan por HTTPS.
@@ -794,7 +794,7 @@ En producción/Docker, Gunicorn suele escuchar en **5000** dentro del contenedor
 ### Probar la imagen Docker en local
 
 ```bash
-./run_flask.sh                    # imagen de Docker Hub (edefrutos/edefrutos-blog:latest)
+./run_flask.sh                    # imagen de Docker Hub (edefrutos/publicablog:latest)
 IMAGE=flask-blog ./run_flask.sh   # imagen construida con: docker build -t flask-blog .
 ```
 

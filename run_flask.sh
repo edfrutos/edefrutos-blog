@@ -15,7 +15,7 @@
 
 set -euo pipefail
 
-IMAGE="${IMAGE:-edefrutos/edefrutos-blog:latest}"
+IMAGE="${IMAGE:-edefrutos/publicablog:latest}"
 CONTAINER=edefrutos-blog
 VOLUME=edefrutos-blog-data
 FLASK_ENV="${FLASK_ENV:-development}"

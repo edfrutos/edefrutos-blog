@@ -22,12 +22,12 @@ Esta guía sirve para ponerlo en marcha en pocos minutos. La documentación comp
 Solo necesitas **Docker** instalado.
 
 ```bash
-git clone https://github.com/edfrutos/edefrutos-blog
-cd edefrutos-blog
+git clone https://github.com/edfrutos/publicablog
+cd publicablog
 ./run_flask.sh
 ```
 
-El script descarga la imagen `edefrutos/edefrutos-blog:latest`, la arranca en el primer puerto libre desde el **5003** y espera a que responda. Al terminar muestra la dirección, normalmente `http://localhost:5003`.
+El script descarga la imagen `edefrutos/publicablog:latest`, la arranca en el primer puerto libre desde el **5003** y espera a que responda. Al terminar muestra la dirección, normalmente `http://localhost:5003`.
 
 Entra con el usuario **`admin`** y la contraseña **`admin123`**. Ese usuario solo se crea así porque el script arranca en modo `development`; no lo uses en un servidor público.
 
@@ -52,8 +52,8 @@ Los datos se guardan en el volumen Docker `edefrutos-blog-data` (conserva el nom
 Necesitas **Python 3.11 o superior**.
 
 ```bash
-git clone https://github.com/edfrutos/edefrutos-blog
-cd edefrutos-blog
+git clone https://github.com/edfrutos/publicablog
+cd publicablog
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -98,7 +98,7 @@ docker run -d --name edefrutos-blog -p 5003:5000 \
   -e SECRET_KEY='una-clave-larga-y-aleatoria' \
   -e ADMIN_SEED_PASSWORD='una-contraseña-segura' \
   -v edefrutos-blog-data:/app/instance \
-  edefrutos/edefrutos-blog:latest
+  edefrutos/publicablog:latest
 ```
 
 La instalación sin Docker (Plesk + Ubuntu, Gunicorn y Nginx) está en [DEPLOY.md](DEPLOY.md).

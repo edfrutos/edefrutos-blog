@@ -27,7 +27,7 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **IA (v2.2):** borradores y asistente en el editor (`utils/ai/`, Anthropic, desactivable)
 - **Destinos (v2.2):** envío revisado a sitios WordPress (`utils/destinations/`)
 - **Producción:** `https://blog.efjdev.com`, pila Docker en Plesk; `ProxyFix` y 1 worker con 8 hilos
-- **Docker:** imagen `edefrutos/edefrutos-blog` (amd64 + arm64) con `FLASK_ENV=production`, `/app/instance` escribible; `run_flask.sh` la arranca en local en modo development con volumen
+- **Docker:** imagen `edefrutos/publicablog` (hasta la 2.11.0, `edefrutos/edefrutos-blog`) (amd64 + arm64) con `FLASK_ENV=production`, `/app/instance` escribible; `run_flask.sh` la arranca en local en modo development con volumen
 
 ## Current Milestone
 
