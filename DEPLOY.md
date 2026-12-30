@@ -307,6 +307,18 @@ flask db upgrade   # solo migraciones futuras
 
 > Si el schema difiere del baseline, genera una migración incremental con `flask db migrate -m "descripción"` antes de `upgrade`.
 
+### Volver de 2.12.0 a 2.11.0
+
+2.12.0 añade la columna `posts.scheduled_at` (publicación programada). La 2.11.0 no conoce esa
+migración y **no arranca** con la base de datos ya actualizada. Deshazla con el contenedor 2.12.0
+todavía en marcha y cambia de imagen justo después (si la 2.12.0 se reinicia, la vuelve a aplicar):
+
+```bash
+flask --app app db downgrade l52publicablog01
+```
+
+No se pierden entradas; las que estuvieran programadas se quedan como borradores.
+
 ### Volver de 2.11.0 a 2.10.0
 
 2.11.0 cambia el nombre de la aplicación a PublicaBlog y guarda en «Ajustes del blog» los textos que

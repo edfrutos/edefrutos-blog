@@ -521,6 +521,11 @@ Este texto fluye a la derecha de la imagen flotante.
 
 Los posts se pueden guardar como **borrador** o **publicar** directamente desde el formulario.
 
+También se pueden **programar**: elige día y hora en «Publicar más adelante» y pulsa **Programar**. La entrada sigue
+oculta hasta entonces y se publica sola con esa fecha, sin tareas programadas en el servidor (se comprueba en cada
+visita). Las horas son las de `SITE_TIMEZONE` (por defecto, `Europe/Madrid`). Programar no envía la entrada a los
+destinos WordPress: eso se sigue haciendo desde «Enviar a…».
+
 ---
 
 ## Estructura del proyecto

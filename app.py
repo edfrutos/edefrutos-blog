@@ -27,6 +27,7 @@ from utils.ai import ai_status, get_ai_settings, init_ai
 from utils.destinations.app import destinations_status, get_cipher_status, init_destinations
 from utils.logging_config import get_request_id, setup_logging
 from utils.rate_limit import init_rate_limit_backend
+from utils.scheduling import init_scheduling
 from utils.security_headers import init_security_headers
 from utils.sentry_config import bind_sentry_request_context, capture_error, init_sentry
 
@@ -150,9 +151,13 @@ def create_app(config_name: str | None = None) -> Flask:
 
         return Markup(render_post_markdown(text))
 
-    from utils.date_helpers import long_date, month_year, short_date
+    from utils.date_helpers import (
+        input_datetime, long_date, long_datetime, month_year, numeric_date, numeric_datetime, short_date,
+    )
 
-    for date_filter in (long_date, short_date, month_year):
+    for date_filter in (
+        long_date, short_date, month_year, numeric_date, numeric_datetime, long_datetime, input_datetime,
+    ):
         app.add_template_filter(date_filter)
 
     # Blueprints
@@ -172,6 +177,8 @@ def create_app(config_name: str | None = None) -> Flask:
     @app.before_request
     def _sentry_request_context() -> None:
         bind_sentry_request_context()
+
+    init_scheduling(app)
 
     # Inicializar DB y crear usuario admin por defecto
     with app.app_context():

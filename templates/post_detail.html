@@ -38,9 +38,11 @@
 {% if preview %}
 <div class="preview-banner" role="status">
     <p>
-        <strong>{{ 'Vista previa' if post.is_published else 'Borrador: no publicado' }}</strong>
+        <strong>{{ 'Vista previa' if post.is_published else 'Programada: aún no publicada' if post.scheduled_at else 'Borrador: no publicado' }}</strong>
         {% if post.is_published %}
         Es la versión guardada, la misma que ven los lectores.
+        {% elif post.scheduled_at %}
+        Se publicará sola el {{ post.scheduled_at | long_datetime }}. Solo los administradores pueden ver esta página.
         {% else %}
         Así se verá cuando lo publiques. Solo los administradores pueden ver esta página.
         {% endif %}

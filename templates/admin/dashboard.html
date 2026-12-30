@@ -5,8 +5,8 @@
 
 {% block content %}
 
-{% set drafts = posts|length - published %}
-{% set subtitle = published ~ ' publicado' ~ ('s' if published != 1 else '') ~ ' · ' ~ drafts ~ ' borrador' ~ ('es' if drafts != 1 else '') %}
+{% set drafts = posts|length - published - scheduled %}
+{% set subtitle = published ~ ' publicado' ~ ('s' if published != 1 else '') ~ ' · ' ~ drafts ~ ' borrador' ~ ('es' if drafts != 1 else '') ~ (' · ' ~ scheduled ~ ' programado' ~ ('s' if scheduled != 1 else '') if scheduled else '') %}
 
 {% macro post_row(post) %}
 <tr>
@@ -23,6 +23,8 @@
     <td>
         {% if post.is_published %}
         <span class="badge badge-success">Publicado</span>
+        {% elif post.scheduled_at %}
+        <span class="badge badge-info">Programado</span>
         {% else %}
         <span class="badge badge-warning">Borrador</span>
         {% endif %}
@@ -38,7 +40,8 @@
     </td>
     <td>{{ post.view_count }}</td>
     <td class="admin-table__date">
-        {{ post.published_at.strftime('%d/%m/%Y') if post.published_at else post.created_at.strftime('%d/%m/%Y') }}
+        {% if post.scheduled_at %}<span class="visually-hidden">Se publicará el </span>{{ post.scheduled_at | numeric_datetime }}
+        {% else %}{{ (post.published_at or post.created_at) | numeric_date }}{% endif %}
     </td>
     <td>
         <div class="admin-table__actions">
@@ -56,7 +59,7 @@
             <form method="POST" action="{{ url_for('admin.post_toggle', post_id=post.id) }}" class="admin-table__inline-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-warning btn-sm">
-                    {{ 'Despublicar' if post.is_published else 'Publicar' }}
+                    {{ 'Despublicar' if post.is_published else 'Publicar ahora' if post.scheduled_at else 'Publicar' }}
                 </button>
             </form>
             <form method="POST" action="{{ url_for('admin.post_delete', post_id=post.id) }}"

@@ -30,9 +30,9 @@
             {% else %}
             <span class="badge badge-success">Activo</span>
             {% endif %}
-            <div><strong>Registro:</strong> {{ user.created_at.strftime('%d/%m/%Y') }}</div>
+            <div><strong>Registro:</strong> {{ user.created_at | numeric_date }}</div>
             {% if user.last_login %}
-            <div><strong>Último acceso:</strong> {{ user.last_login.strftime('%d/%m/%Y %H:%M') }}</div>
+            <div><strong>Último acceso:</strong> {{ user.last_login | numeric_datetime }}</div>
             {% else %}
             <div><strong>Último acceso:</strong> Nunca ha accedido</div>
             {% endif %}

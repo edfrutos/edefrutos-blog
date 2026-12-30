@@ -27,10 +27,12 @@ from utils.ai.drafts import (
     build_draft_request, parse_draft_form, split_draft, sse_event,
 )
 from utils.ai.sources import SourceError, SourcePage, fetch_source_page
+from utils.date_helpers import long_datetime, site_timezone
 from utils.destinations.app import get_http_client
 from utils.destinations.sync import outdated_message, send_states
 from utils.rate_limit import rate_limited
 from utils.image_helpers import optimize_image_variants_for_upload
+from utils.scheduling import ScheduleError, parse_schedule
 from utils.og_image import sync_post_og_image, write_og_companion_from_jpeg_bytes
 
 admin_bp = Blueprint('admin', __name__)
@@ -101,6 +103,18 @@ def _ai_assisted_in_form() -> bool:
     return request.form.get('ai_assisted') == '1'
 
 
+def _apply_schedule(post: Post) -> bool:
+    """Programa la entrada con la fecha del formulario; si no vale, avisa y la deja como estaba."""
+    try:
+        post.scheduled_at = parse_schedule(request.form.get('scheduled_at', ''))
+    except ScheduleError as exc:
+        kept = (f'Sigue programada para el {long_datetime(post.scheduled_at)}.' if post.scheduled_at
+                else 'Se ha guardado como borrador, sin programar.')
+        flash(f'{exc.message} {kept}', 'error')
+        return False
+    return True
+
+
 def _render_post_form(post: Post | None) -> str:
     """Formulario de entrada con el panel del asistente de IA."""
     return render_template(
@@ -109,6 +123,7 @@ def _render_post_form(post: Post | None) -> str:
         assist_actions=ASSIST_ACTIONS,
         outdated_message=outdated_message(send_states([post]).get(post.id, [])) if post else None,
         ai_disabled_message=ai_disabled_message(),
+        timezone_name=site_timezone().key,
     )
 
 
@@ -119,10 +134,12 @@ def _render_post_form(post: Post | None) -> str:
 def dashboard() -> ResponseReturnValue:
     posts = cast(list[Post], Post.query.order_by(Post.created_at.desc()).all())
     published = sum(1 for p in posts if p.is_published)
+    scheduled = sum(1 for p in posts if p.scheduled_at)
     pending_users = User.query.filter_by(is_approved=False, is_active=True).count()
     return render_template('admin/dashboard.html',
                            posts=posts,
                            published=published,
+                           scheduled=scheduled,
                            outdated={post_id: outdated_message(states)
                                      for post_id, states in send_states(posts).items()},
                            pending_users=pending_users,
@@ -155,6 +172,7 @@ def post_new() -> ResponseReturnValue:
         )
         if action == 'publish':
             post.publish()
+        schedule_ok = _apply_schedule(post) if action == 'schedule' else True
 
         db.session.add(post)
         db.session.commit()
@@ -164,7 +182,12 @@ def post_new() -> ResponseReturnValue:
             logger.warning('og_sync_failed', error=str(e), post_id=post.id)
         if action == 'preview':
             return redirect(url_for('admin.post_preview', post_id=post.id))
-        flash(f'Post "{title}" {"publicado" if post.is_published else "guardado como borrador"}.', 'success')
+        if not schedule_ok:
+            return redirect(url_for('admin.post_edit', post_id=post.id))
+        if post.scheduled_at:
+            flash(f'Post "{title}" programado para el {long_datetime(post.scheduled_at)}.', 'success')
+        else:
+            flash(f'Post "{title}" {"publicado" if post.is_published else "guardado como borrador"}.', 'success')
         return redirect(url_for('admin.dashboard'))
 
     return _render_post_form(None)
@@ -425,8 +448,10 @@ def post_edit(post_id: int) -> ResponseReturnValue:
 
         if action == 'publish' and not post.is_published:
             post.publish()
-        elif action == 'draft' and post.is_published:
-            post.unpublish()
+        elif action == 'draft':
+            post.unpublish()  # también quita la programación
+        # Si se publicó mientras se editaba, «Programar» solo guarda los cambios
+        schedule_ok = _apply_schedule(post) if action == 'schedule' and not post.is_published else True
 
         db.session.commit()
         try:
@@ -435,7 +460,12 @@ def post_edit(post_id: int) -> ResponseReturnValue:
             logger.warning('og_sync_failed', error=str(e), post_id=post.id)
         if action == 'preview':
             return redirect(url_for('admin.post_preview', post_id=post.id))
-        flash(f'Post "{title}" actualizado.', 'success')
+        if not schedule_ok:
+            return redirect(url_for('admin.post_edit', post_id=post.id))
+        if post.scheduled_at:
+            flash(f'Post "{title}" programado para el {long_datetime(post.scheduled_at)}.', 'success')
+        else:
+            flash(f'Post "{title}" actualizado.', 'success')
         return redirect(url_for('admin.dashboard'))
 
     return _render_post_form(post)

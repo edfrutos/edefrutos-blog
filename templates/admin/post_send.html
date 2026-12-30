@@ -120,7 +120,7 @@
             <tbody>
                 {% for send in history %}
                 <tr>
-                    <td class="admin-table__date">{{ send.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td class="admin-table__date">{{ send.created_at | numeric_datetime }}</td>
                     <td>{{ send.destination.name }}</td>
                     <td>
                         {% if send.ok %}
