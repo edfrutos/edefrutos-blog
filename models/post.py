@@ -42,6 +42,8 @@ class Post(db.Model):
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
     published_at: Mapped[Optional[datetime]] = mapped_column(default=None)
+    # Publicación programada, en UTC sin zona; None = sin programar (utils/scheduling.py)
+    scheduled_at: Mapped[Optional[datetime]] = mapped_column(default=None, index=True)
     
     # Foreign Keys
     user_id: Mapped[int] = mapped_column(ForeignKey('users.id'), nullable=False)
@@ -80,11 +82,13 @@ class Post(db.Model):
         """Publicar el post"""
         self.is_published = True
         self.published_at = datetime.now(timezone.utc)
+        self.scheduled_at = None
     
     def unpublish(self) -> None:
         """Despublicar el post"""
         self.is_published = False
         self.published_at = None
+        self.scheduled_at = None
     
     @property
     def tag_list(self) -> list[str]:

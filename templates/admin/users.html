@@ -71,10 +71,10 @@
               {% endif %}
             </td>
             <td class="admin-table__date">
-              {{ user.created_at.strftime('%d/%m/%Y') }}
+              {{ user.created_at | numeric_date }}
             </td>
             <td class="admin-table__date">
-              {{ user.last_login.strftime('%d/%m/%Y %H:%M') if user.last_login else '—' }}
+              {{ user.last_login | numeric_datetime if user.last_login else '—' }}
             </td>
             <td>
               <div class="admin-table__actions">

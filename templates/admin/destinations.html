@@ -54,7 +54,7 @@
             <span class="badge {{ 'badge-success' if destination.last_check_ok else 'badge-warning' }}">
               {{ 'Correcta' if destination.last_check_ok else 'Con error' }}
             </span>
-            <span class="destination-check__detail">{{ destination.last_check_at.strftime('%d/%m/%Y %H:%M') }} — {{ destination.last_check_message }}</span>
+            <span class="destination-check__detail">{{ destination.last_check_at | numeric_datetime }} — {{ destination.last_check_message }}</span>
             {% endif %}
           </td>
           <td>

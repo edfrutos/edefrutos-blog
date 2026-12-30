@@ -426,6 +426,7 @@ input[type="number"],
 input[type="email"],
 input[type="password"],
 input[type="search"],
+input[type="datetime-local"],
 textarea,
 select {
     width: 100%;
@@ -1251,6 +1252,21 @@ pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
     .post-form__actions .btn {
         flex: 1 1 auto;
     }
+}
+
+.post-form__schedule {
+    margin-bottom: 0;
+}
+
+.post-form__schedule-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.post-form__schedule-row input {
+    flex: 0 1 16rem;
+    width: auto;
 }
 
 .post-form__img-help {

@@ -67,7 +67,7 @@ Abre `http://localhost:5003`. Con `FLASK_ENV=development` (el valor de `.env.exa
 
 1. Entra en `/auth/login` con el administrador.
 2. Cambia su contraseña en **`/auth/profile`**.
-3. Crea una entrada desde **`/admin/post/new`** y pulsa **Publicar**: aparecerá en **`/blog`**.
+3. Crea una entrada desde **`/admin/post/new`** y pulsa **Publicar**: aparecerá en **`/blog`**. Para que se publique sola otro día, elige fecha y hora y pulsa **Programar**.
 4. Para crear otro administrador: `python create_admin.py` (o, con Docker, `docker exec -it edefrutos-blog python create_admin.py`).
 
 Para que funcionen los emails (aprobación de usuarios, recuperación de contraseña, contacto) configura `MAIL_USERNAME`, `MAIL_PASSWORD` y `MAIL_DEFAULT_SENDER` en `.env`. Con Gmail hace falta una *contraseña de aplicación*; los pasos están en [PublicaBlog.md](PublicaBlog.md#3-configurar-email-con-gmail-app-password).

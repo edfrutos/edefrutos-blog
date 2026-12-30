@@ -20,6 +20,8 @@ Flask-JWT-Extended>=4.6.0
 # CORS y utilidades
 Flask-CORS>=4.0.0
 python-dotenv>=1.0.0
+# Zonas horarias: la imagen Alpine no las trae (SITE_TIMEZONE)
+tzdata>=2024.1
 
 # Contenido
 Markdown>=3.5.1

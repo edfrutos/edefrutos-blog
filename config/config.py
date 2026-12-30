@@ -46,8 +46,8 @@ class Config:
     # Application settings
     APP_NAME = 'PublicaBlog'
     APP_TAGLINE = 'Escribe una vez, publica en tu blog y envíalo a tus otros sitios.'
-    APP_VERSION = '2.11.0'
-    ASSET_VERSION = os.environ.get('ASSET_VERSION', '11')
+    APP_VERSION = '2.12.0'
+    ASSET_VERSION = os.environ.get('ASSET_VERSION', '12')
     # URL pública del sitio (sin barra final) — meta OG/Twitter y crawlers
     SITE_URL = os.environ.get(
         'SITE_URL', 'http://localhost:5003'
@@ -57,6 +57,8 @@ class Config:
     TRUSTED_PROXY_HOPS = int(os.environ.get('TRUSTED_PROXY_HOPS') or 0)
     DEFAULT_OG_IMAGE = 'images/og-default.jpg'
     DEFAULT_PORT = 5003
+    # Zona horaria de las fechas visibles y de la publicación programada
+    SITE_TIMEZONE = os.environ.get('SITE_TIMEZONE') or 'Europe/Madrid'
 
     # Pagination
     POSTS_PER_PAGE = 10

@@ -24,6 +24,10 @@
 <div class="flash info" role="status">Borrador generado por IA: revísalo antes de publicar.</div>
 {% endif %}
 
+{% if post and post.scheduled_at %}
+<div class="flash info" role="status">Programada: se publicará sola el {{ post.scheduled_at | long_datetime }}.</div>
+{% endif %}
+
 {% if outdated_message %}
 <div class="flash warning" role="status">{{ outdated_message }} <a href="{{ url_for('admin.post_send', post_id=post.id) }}">Revisar y reenviar</a></div>
 {% endif %}
@@ -136,11 +140,30 @@
         </div>
     </section>
 
+    {% if not (post and post.is_published) %}
+    <div class="post-form__section card">
+        <div class="form-group post-form__schedule">
+            <label for="scheduledAt">Publicar más adelante <span class="text-muted">(opcional)</span></label>
+            <div class="post-form__schedule-row">
+                <input type="datetime-local" id="scheduledAt" name="scheduled_at"
+                       value="{{ post.scheduled_at | input_datetime if post else '' }}"
+                       aria-describedby="scheduledAtHint">
+                <button type="submit" name="action" value="schedule" class="btn btn-primary">
+                    {{ 'Guardar programación' if post and post.scheduled_at else 'Programar' }}
+                </button>
+            </div>
+            <p class="form-hint" id="scheduledAtHint">
+                Guarda la entrada y la publica sola ese día a esa hora ({{ timezone_name }}). No la envía a otros sitios.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
     <div class="post-form__section card">
         <div class="post-form__footer">
             <div class="post-form__meta">
                 {% if post %}
-                Última actualización: {{ post.updated_at.strftime('%d/%m/%Y %H:%M') }}
+                Última actualización: {{ post.updated_at | numeric_datetime }}
                 {% else %}
                 El slug se generará automáticamente desde el título.
                 {% endif %}
@@ -153,10 +176,10 @@
                 </button>
                 {% endif %}
                 <button type="submit" name="action" value="draft" class="btn btn-warning">
-                    Guardar borrador
+                    {{ 'Quitar programación y guardar borrador' if post and post.scheduled_at else 'Guardar borrador' }}
                 </button>
                 <button type="submit" name="action" value="publish" class="btn btn-success">
-                    {{ 'Actualizar y publicar' if post and post.is_published else 'Publicar' }}
+                    {{ 'Actualizar y publicar' if post and post.is_published else 'Publicar ahora' if post and post.scheduled_at else 'Publicar' }}
                 </button>
             </div>
         </div>

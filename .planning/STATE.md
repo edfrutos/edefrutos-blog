@@ -29,7 +29,7 @@ See: `.planning/PROJECT.md` (updated 2026-08-14)
 
 Milestone: **v2.2 Contenido asistido por IA y envío a sitios externos** — archivado 2026-12-20 ([archivo](milestones/v2.2-ROADMAP.md))
 Producción: imagen `edefrutos/publicablog:8642151` (2.11.0), copia con la misma huella que `edefrutos/edefrutos-blog:8642151`; cambio de imagen en Plesk indicado por el usuario y web comprobada el 2026-12-30. 2.11.0 desplegada el 2026-12-28; parte pública comprobada, y el blog conserva el nombre «EdeFrutos Blog» (vuelta atrás: `edefrutos/edefrutos-blog:98f2517`, 2.10.0, que solo está en el repositorio de imágenes antiguo, deshaciendo antes la migración; ver «Volver de 2.11.0 a 2.10.0» en `DEPLOY.md`). El panel de la 2.11.0 y los avisos y la casilla de la 2.10.0, confirmados por el usuario. En la 2.9.0, comprobada el 2026-12-28: buscador sin distinguir tildes, páginas por etiqueta, sitemap y RSS válido con ETag. En la 2.8.1, comprobada el 2026-12-27: `/health` público sin detalles, páginas técnicas tras el login, API sin datos de cuenta, cabeceras presentes y una visita ya no cambia la fecha de modificación. En la 2.8.0, comprobada el 2026-12-26, la imagen destacada llega a Redactor y sale una sola vez; vista previa, «Salir», «Nuevo usuario» y «Crear blog con IA» probados por el usuario. Primer envío real a un destino el 2026-12-24 (`redactor.efjdev.com`, WordPress)
-Next: sin tarea en curso. No borrar `edefrutos/edefrutos-blog` de Docker Hub (guarda las versiones anteriores). Sin comprobar: dominio y marca de «PublicaBlog». Ideas sin decidir: programar publicación, entradas relacionadas. Copias: desde el 2026-12-27, en un bucket de S3, con la base de datos y las imágenes (confirmado por el usuario)
+Next: fusionar y desplegar la 2.12.0 (publicación programada; migración `m53schedule01`). No borrar `edefrutos/edefrutos-blog` de Docker Hub (guarda las versiones anteriores). Sin comprobar: dominio y marca de «PublicaBlog». Ideas sin decidir: entradas relacionadas. Copias: desde el 2026-12-27, en un bucket de S3, con la base de datos y las imágenes (confirmado por el usuario)
 
 ```
 Progress: v2.2 [6/6 phases] ✅ archivado
@@ -85,6 +85,7 @@ Progress: v2.2 [6/6 phases] ✅ archivado
 | 2026-12-28 | [avisos-envio-casilla-destino](quick/20261228-avisos-envio-casilla-destino/) | Aviso de cambios sin reenviar a cada destino y casilla de la imagen repetida recordada por destino; versión 2.10.0 |
 | 2026-12-28 | [publicablog](quick/20261228-publicablog/) | La aplicación pasa a llamarse PublicaBlog, con lema; los blogs ya instalados conservan su nombre; versión 2.11.0 |
 | 2026-12-29 | [renombrar-repo-imagen](quick/20261229-renombrar-repo-imagen/) | Repositorio e imagen de Docker Hub pasan a `publicablog`; sin cambios en la aplicación |
+| 2026-12-30 | [programar-publicacion](quick/20261230-programar-publicacion/) | Entradas programadas que se publican solas a su hora, sin tareas en segundo plano, y fechas en la hora del blog; versión 2.12.0 |
 
 ## Session Continuity
 
