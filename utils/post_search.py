@@ -12,11 +12,13 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from sqlalchemy import select
+from sqlalchemy.orm import load_only
 
 from models import db
 from models.post import Post
 
 SEARCH_QUERY_MAX = 100
+RELATED_POSTS_MAX = 3
 
 # Destino de enlaces e imágenes Markdown: no es texto que se lea en la entrada
 _LINK_TARGET_RE = re.compile(r'\]\([^)]*\)')
@@ -99,3 +101,25 @@ def published_tags() -> dict[str, TagSummary]:
                     max(known.updated_at, post.updated_at),
                 )
     return result
+
+
+def _tag_slugs(post_tags: list[str]) -> set[str]:
+    """Slugs de unas etiquetas; así «Diseño» y «diseno» cuentan como la misma."""
+    return {slug for slug in map(tag_slug, post_tags) if slug}
+
+
+def related_posts(post: Post, limit: int = RELATED_POSTS_MAX) -> list[Post]:
+    """Otras entradas publicadas: primero las que comparten más etiquetas; en empate, las recientes."""
+    own_tags = _tag_slugs(post.tag_list)
+    if not own_tags:
+        return []
+    candidates = db.session.scalars(
+        select(Post)
+        .options(load_only(Post.title, Post.slug, Post.summary, Post.tags, Post.published_at))
+        .where(Post.is_published.is_(True), Post.id != post.id, Post.tags.is_not(None))
+        .order_by(Post.published_at.desc(), Post.id.desc())
+    ).all()
+    shared = {other.id: len(own_tags & _tag_slugs(other.tag_list)) for other in candidates}
+    # sorted() es estable: en empate se conserva el orden por fecha de la consulta
+    ranked = sorted(candidates, key=lambda other: shared[other.id], reverse=True)
+    return [other for other in ranked if shared[other.id]][:limit]

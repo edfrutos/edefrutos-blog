@@ -32,6 +32,7 @@ from utils.destinations.app import get_http_client
 from utils.destinations.sync import outdated_message, send_states
 from utils.rate_limit import rate_limited
 from utils.image_helpers import optimize_image_variants_for_upload
+from utils.post_search import related_posts
 from utils.scheduling import ScheduleError, parse_schedule
 from utils.og_image import sync_post_og_image, write_og_companion_from_jpeg_bytes
 
@@ -476,7 +477,9 @@ def post_edit(post_id: int) -> ResponseReturnValue:
 def post_preview(post_id: int) -> ResponseReturnValue:
     """La entrada tal como se verá publicada, también si es un borrador. Solo admins; no suma visitas."""
     post = Post.query.get_or_404(post_id)
-    response = make_response(render_template('post_detail.html', post=post, preview=True))
+    response = make_response(
+        render_template('post_detail.html', post=post, related=related_posts(post), preview=True)
+    )
     response.headers['X-Robots-Tag'] = 'noindex, nofollow'
     response.headers['Cache-Control'] = 'no-store'
     return response

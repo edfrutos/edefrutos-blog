@@ -8,7 +8,7 @@ from forms.contact import ContactForm
 from models.post import Post
 from utils.feed import collect_feed_posts, render_feed_xml
 from utils.mail import enqueue_contact_email_to_admin
-from utils.post_search import SEARCH_QUERY_MAX, published_tags, search_post_ids, tag_slug
+from utils.post_search import SEARCH_QUERY_MAX, published_tags, related_posts, search_post_ids, tag_slug
 from utils.rate_limit import rate_limited
 from utils.robots import render_robots_txt
 from utils.seo_helpers import site_meta_description, site_meta_title
@@ -111,7 +111,7 @@ def post_detail(slug: str) -> ResponseReturnValue:
     """Detalle de un post individual."""
     post = Post.query.filter_by(slug=slug, is_published=True).first_or_404()
     post.increment_views()
-    return render_template('post_detail.html', post=post)
+    return render_template('post_detail.html', post=post, related=related_posts(post))
 
 
 @main_bp.route('/sitemap.xml')

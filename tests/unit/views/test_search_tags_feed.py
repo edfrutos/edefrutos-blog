@@ -180,3 +180,27 @@ def test_pages_advertise_feed(client):
     assert 'type="application/rss+xml"' in html
     assert 'href="https://test.example.com/feed.xml"' in html
     assert '<a href="/feed.xml">RSS</a>' in html
+
+
+# ── Entradas relacionadas ────────────────────────────────────────────────────
+
+def test_post_shows_related_posts(client, admin_user):
+    _post(admin_user, 'uno', tags='Flask')
+    _post(admin_user, 'dos', title='Otra <de> Flask', tags='flask')
+    html = client.get('/post/uno').get_data(as_text=True)
+    assert 'Sigue leyendo' in html
+    assert '<a href="/post/dos">Otra &lt;de&gt; Flask</a>' in html
+
+
+def test_post_without_related_posts_hides_section(client, admin_user):
+    _post(admin_user, 'uno', tags='Flask')
+    _post(admin_user, 'dos', tags='Cocina')
+    assert 'Sigue leyendo' not in client.get('/post/uno').get_data(as_text=True)
+
+
+def test_draft_preview_shows_related_posts(logged_in_client, admin_user):
+    _post(admin_user, 'uno', title='Entrada publicada', tags='Flask')
+    draft = _post(admin_user, 'dos', tags='Flask', publish=False)
+    html = logged_in_client.get(f'/admin/post/{draft}/preview').get_data(as_text=True)
+    assert 'Sigue leyendo' in html
+    assert 'Entrada publicada' in html

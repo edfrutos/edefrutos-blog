@@ -6,7 +6,7 @@ import pytest
 
 from models import db
 from models.post import Post
-from utils.post_search import published_tags, search_post_ids, search_terms, tag_slug
+from utils.post_search import published_tags, related_posts, search_post_ids, search_terms, tag_slug
 
 
 def _post(user_id: int, slug: str, *, publish: bool = True, **kwargs) -> int:
@@ -86,3 +86,33 @@ def test_published_tags_group_spellings_and_skip_drafts(app, admin_user):
     assert set(tags) == {'diseno', 'flask'}
     assert tags['diseno'].name == 'Diseño'
     assert tags['diseno'].post_ids == [new, old]
+
+
+# ── Entradas relacionadas ────────────────────────────────────────────────────
+
+def _related_slugs(post_id: int) -> list[str]:
+    post = db.session.get(Post, post_id)
+    assert post is not None
+    return [other.slug for other in related_posts(post)]
+
+
+def test_related_orders_by_shared_tags_then_recent(app, admin_user):
+    main = _post(admin_user, 'main', tags='Flask, Diseño, Docker')
+    _post(admin_user, 'two', tags='diseno, flask')
+    _post(admin_user, 'old', tags='Docker')
+    _post(admin_user, 'mid', tags='Docker, DOCKER')
+    _post(admin_user, 'new', tags='Flask')
+    _post(admin_user, 'none', tags='Cocina')
+    assert _related_slugs(main) == ['two', 'new', 'mid']
+
+
+def test_related_skips_drafts_and_posts_without_shared_tags(app, admin_user):
+    main = _post(admin_user, 'main', tags='Flask')
+    _post(admin_user, 'draft', tags='Flask', publish=False)
+    _post(admin_user, 'none', tags='Cocina')
+    untagged = _post(admin_user, 'untagged')
+    symbols = _post(admin_user, 'symbols', tags='***')
+    _post(admin_user, 'symbols-2', tags='***')
+    assert _related_slugs(main) == []
+    assert _related_slugs(untagged) == []
+    assert _related_slugs(symbols) == []

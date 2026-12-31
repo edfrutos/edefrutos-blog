@@ -46,8 +46,8 @@ class Config:
     # Application settings
     APP_NAME = 'PublicaBlog'
     APP_TAGLINE = 'Escribe una vez, publica en tu blog y envíalo a tus otros sitios.'
-    APP_VERSION = '2.12.0'
-    ASSET_VERSION = os.environ.get('ASSET_VERSION', '12')
+    APP_VERSION = '2.13.0'
+    ASSET_VERSION = os.environ.get('ASSET_VERSION', '13')
     # URL pública del sitio (sin barra final) — meta OG/Twitter y crawlers
     SITE_URL = os.environ.get(
         'SITE_URL', 'http://localhost:5003'
