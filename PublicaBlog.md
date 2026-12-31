@@ -44,6 +44,7 @@ Aplicación web completa que funciona como blog personal con CMS integrado. Las 
 **Funcionalidades principales:**
 
 - Blog público con paginación, etiquetas y contador de vistas
+- «Sigue leyendo» al final de cada entrada: hasta tres con etiquetas en común
 - Editor Markdown enriquecido (EasyMDE) con vista previa en tiempo real
 - Subida de imágenes al servidor desde el editor (JPG, PNG, GIF, WEBP)
 - Maquetación de imágenes con clases CSS: izquierda, derecha, centrada, ancho completo

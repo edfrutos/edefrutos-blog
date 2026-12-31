@@ -88,6 +88,25 @@
     </div>
 </article>
 
+{% if related %}
+<section class="related-posts" aria-labelledby="related-title">
+    <h2 id="related-title">Sigue leyendo</h2>
+    <ul>
+        {% for other in related %}
+        <li>
+            <a href="{{ url_for('main.post_detail', slug=other.slug) }}">{{ other.title }}</a>
+            {% if other.published_at %}
+            <time datetime="{{ other.published_at.isoformat() }}">{{ other.published_at | short_date }}</time>
+            {% endif %}
+            {% if other.summary %}
+            <p>{{ other.summary }}</p>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
 <div class="flex items-center justify-between mt-3">
     <a href="{{ url_for('main.blog') }}" class="btn btn-outline btn-sm">Volver al blog</a>
     {% if current_user.is_authenticated and current_user.is_admin %}

@@ -300,6 +300,60 @@ nav .nav-links .btn-nav:hover {
     padding-top: 14px;
 }
 
+.related-posts {
+    margin: var(--space-2xl) 0 var(--space-xl);
+}
+
+.related-posts h2 {
+    font-size: var(--font-section-size);
+    color: var(--dark);
+    line-height: 1.3;
+    margin-bottom: var(--space-sm);
+}
+
+.related-posts ul {
+    list-style: none;
+}
+
+.related-posts li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-md);
+    padding: var(--space-md) 0;
+    border-top: 1px solid var(--border);
+}
+
+.related-posts a {
+    color: var(--dark);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.related-posts a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+.related-posts a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+.related-posts time {
+    font-size: 0.82em;
+    color: var(--text-muted);
+}
+
+.related-posts p {
+    flex-basis: 100%;
+    color: var(--text-muted);
+    max-width: var(--prose-max);
+}
+
 .home-hero {
     text-align: center;
     margin-bottom: 40px;

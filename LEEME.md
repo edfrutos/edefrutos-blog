@@ -8,7 +8,7 @@ Esta guía sirve para ponerlo en marcha en pocos minutos. La documentación comp
 
 ## Qué incluye
 
-- Blog público con paginación, buscador, páginas por etiqueta, RSS, contador de visitas, sitemap y formulario de contacto
+- Blog público con paginación, buscador, páginas por etiqueta, entradas relacionadas, RSS, contador de visitas, sitemap y formulario de contacto
 - Editor Markdown (EasyMDE) con vista previa y subida de imágenes
 - Panel de administración de entradas y usuarios
 - Registro con aprobación por un administrador y avisos por email
