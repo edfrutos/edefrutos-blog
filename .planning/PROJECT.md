@@ -2,16 +2,16 @@
 
 ## What This Is
 
-Blog personal con CMS integrado: entradas en Markdown, panel de administración, autenticación con aprobación de usuarios, exportación WordPress, listado con imágenes destacadas, formulario de contacto con CSRF y envío de correo vía Gmail. Imágenes optimizadas en JPEG+WebP+AVIF con entrega progresiva vía `<picture>`. SEO técnico completo: sitemap, robots, canonical, meta OG/Twitter, JSON-LD BlogPosting y WebSite. Schema versionado con Alembic; PostgreSQL validado en CI. La calidad se valida con pytest (unit + integración), Pyright strict, Playwright E2E y jobs CI opt-in (PostgreSQL, benchmarks).
+Blog personal con CMS integrado: entradas en Markdown, panel de administración, cuentas por invitación (registro público opcional), envío a sitios WordPress y exportación, IA opcional, listado con imágenes destacadas, formulario de contacto con CSRF y envío de correo vía Gmail. Imágenes optimizadas en JPEG+WebP+AVIF con entrega progresiva vía `<picture>`. SEO técnico completo: sitemap, robots, canonical, meta OG/Twitter, JSON-LD BlogPosting y WebSite. Schema versionado con Alembic; PostgreSQL validado en CI. La calidad se valida con pytest (unit + integración), Pyright strict, Playwright E2E y jobs CI opt-in (PostgreSQL, benchmarks).
 
 ## Core Value
 
 Código que inspire confianza — type-safe, predecible, fácil de extender. Si el código es confiable, construir nuevas funcionalidades es placentero en lugar de arriesgado.
 
-## Current State (post-v2.2, actualizado 2026-12-20)
+## Current State (post-v2.2, actualizado 2027-01-01)
 
 - **Type safety:** Pyright strict en todo el código aplicación; CI Type Checking 0 errores
-- **Tests:** 569 pytest por defecto; opt-in 12 `e2e`, `postgresql`, `benchmark`, `anthropic_live` — ver `.planning/codebase/TESTING.md`
+- **Tests:** 744 pytest por defecto; opt-in 12 `e2e`, `postgresql`, `benchmark`, `anthropic_live` — ver `.planning/codebase/TESTING.md`
 - **CI:** `tests.yml` y `type-check.yml` en PR y push a `main`; `e2e.yml` en PR; `postgresql.yml` y `benchmarks.yml` manuales; todos admiten `workflow_dispatch`
 - **DB:** Alembic baseline `f20baseline001`; `_init_database()` usa `upgrade()` en dev/prod; SQLite default en tests
 - **PostgreSQL:** Integración opt-in vía `TEST_DATABASE_URL`; DEPLOY apéndices PG + migración SQLite→PG
@@ -28,6 +28,9 @@ Código que inspire confianza — type-safe, predecible, fácil de extender. Si 
 - **Destinos (v2.2):** envío revisado a sitios WordPress (`utils/destinations/`)
 - **Producción:** `https://blog.efjdev.com`, pila Docker en Plesk; `ProxyFix` y 1 worker con 8 hilos
 - **Docker:** imagen `edefrutos/publicablog` (hasta la 2.11.0, `edefrutos/edefrutos-blog`) (amd64 + arm64) con `FLASK_ENV=production`, `/app/instance` escribible; `run_flask.sh` la arranca en local en modo development con volumen
+
+- **Cuentas (2.14.0):** registro público cerrado salvo `REGISTRATION_ENABLED=true`; el panel es solo para administradores
+- **Presentación:** `https://publicablog.com`, desde `landing/` con Cloudflare Pages; licencia MIT
 
 ## Current Milestone
 
@@ -236,4 +239,4 @@ Type hints, UX, email. Ver `milestones/v1.0-ROADMAP.md`.
 </details>
 
 ---
-*Last updated: 2026-08-14 — v2.1 SEO Semantic Enhancements shipped*
+*Last updated: 2027-01-01 — 2.14.0, registro público cerrado*

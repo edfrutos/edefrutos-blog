@@ -47,7 +47,9 @@
 
     <div class="auth-panel__alternatives">
       <a href="{{ url_for('auth.forgot_password') }}" class="btn btn-outline">¿Olvidaste tu contraseña?</a>
+      {% if config.REGISTRATION_ENABLED %}
       <a href="{{ url_for('auth.register') }}" class="btn btn-outline">Crear cuenta nueva</a>
+      {% endif %}
     </div>
   </div>
 </div>

@@ -86,6 +86,10 @@ def register() -> ResponseReturnValue:
     if current_user.is_authenticated:
         return redirect(url_for('main.blog'))
 
+    if not _app_cfg()['REGISTRATION_ENABLED']:
+        flash('El registro está cerrado. Para leer el blog no hace falta una cuenta.', 'info')
+        return redirect(url_for('auth.login'))
+
     if request.method == 'POST':
         username = request.form.get('username', '').strip()
         email = request.form.get('email', '').strip().lower()

@@ -2,7 +2,7 @@
 
 > Escribe una vez, publica en tu blog y envíalo a tus otros sitios.
 
-Blog personal con panel de administración, autenticación, recuperación de contraseña por email y exportación a WordPress. Construido con Flask, SQLite y Docker.
+Blog con su propio panel: las entradas se escriben en Markdown, se publican en tu blog y se pueden enviar a tus sitios WordPress. Con ayuda de IA opcional. Construido con Flask, SQLite y Docker.
 
 ---
 
@@ -39,20 +39,24 @@ Cubre: estructura de directorios, virtualenv, Gunicorn como servicio systemd, Ng
 
 ## Descripción
 
-Aplicación web completa que funciona como blog personal con CMS integrado. Las entradas se escriben en **Markdown** y se renderizan en HTML. El acceso de nuevos usuarios requiere aprobación explícita por parte de un administrador.
+Aplicación web completa que funciona como blog personal con CMS integrado. Las entradas se escriben en **Markdown** y se renderizan en HTML. Leer el blog no requiere cuenta. Las cuentas las crea o invita un administrador; el registro público es opcional y requiere su aprobación.
 
 **Funcionalidades principales:**
 
-- Blog público con paginación, etiquetas y contador de vistas
+- Blog público con paginación, buscador, páginas por etiqueta, RSS, sitemap y contador de vistas
 - «Sigue leyendo» al final de cada entrada: hasta tres con etiquetas en común
 - Editor Markdown enriquecido (EasyMDE) con vista previa en tiempo real
 - Subida de imágenes al servidor desde el editor (JPG, PNG, GIF, WEBP)
 - Maquetación de imágenes con clases CSS: izquierda, derecha, centrada, ancho completo
 - Panel de administración para gestionar posts y usuarios
 - Perfil de usuario con foto de avatar (subida, preview y eliminación)
-- Registro de usuarios con flujo de aprobación por admin
+- Cuentas creadas o invitadas por un administrador; registro público opcional, con aprobación
 - Edición completa de usuarios desde el panel de administración
 - Recuperación de contraseña por email (Gmail App Password)
+- Publicación programada por fecha y hora
+- Envío de entradas a tus sitios WordPress, con aviso cuando hay cambios sin enviar
+- Asistente de IA opcional: borradores, correcciones y plan inicial del blog; nada se publica sin revisarlo
+- Formulario de contacto con protección contra el correo basura
 - Exportación de posts a formato WXR para importar en WordPress
 - API REST pública para listar y consultar posts
 - Health check y métricas del sistema
@@ -403,7 +407,7 @@ Los envíos (contacto, recuperación de contraseña, aprobaciones) se procesan e
 | `/sitemap.xml` | Sitemap XML dinámico para buscadores |
 | `/robots.txt` | Directivas para crawlers e índice del sitemap |
 | `/post/<slug>` | Post individual (Markdown renderizado a HTML) |
-| `/auth/register` | Formulario de registro (queda pendiente de aprobación) |
+| `/auth/register` | Formulario de registro, solo con `REGISTRATION_ENABLED=true` (la cuenta queda pendiente de aprobación) |
 | `/auth/login` | Inicio de sesión (usuario o email + contraseña) |
 | `/auth/forgot-password` | Solicitar recuperación de contraseña por email |
 | `/contacto` | Formulario de contacto público |
@@ -417,6 +421,13 @@ Los envíos (contacto, recuperación de contraseña, aprobaciones) se procesan e
 | `/metrics`, `/info` | Versión y datos técnicos |
 | `/admin/post/new` | Crear nuevo post con editor EasyMDE |
 | `/admin/post/<id>/edit` | Editar post existente |
+| `/admin/post/<id>/preview` | Vista previa, también de borradores |
+| `/admin/post/<id>/send` | Enviar a un destino WordPress |
+| `/admin/post/ai` | Crear un borrador con IA |
+| `/admin/destinations` | Sitios WordPress: alta, edición y prueba de conexión |
+| `/admin/blog/settings` | Nombre y textos del blog |
+| `/admin/blog/ai` | Crear blog con IA |
+| `/admin/users/new` | Crear una cuenta o invitar por correo |
 | `/admin/users` | Lista de usuarios con filtros y acciones |
 | `/admin/users/<id>/edit` | Edición completa de un usuario |
 | `/admin/export` | Exportar posts a WordPress (WXR) |
@@ -431,6 +442,9 @@ Los envíos (contacto, recuperación de contraseña, aprobaciones) se procesan e
 
 ### Flujo de registro de usuarios
 
+El registro público viene cerrado: las cuentas se crean o se invitan en `/admin/users/new`. Para abrirlo, define
+`REGISTRATION_ENABLED=true` en el entorno y reinicia. Con él abierto:
+
 ```
 Usuario se registra en /auth/register
         ↓
@@ -444,6 +458,24 @@ Usuario recibe email con el resultado
         ↓
 Si aprobado → puede iniciar sesión
 ```
+
+Cualquier cuenta puede editar su perfil. El panel (entradas, usuarios, destinos y exportación) es solo para
+administradores: no hay un papel intermedio de autor.
+
+### Enviar a WordPress
+
+1. Define `DESTINATION_SECRET_KEY` (cómo generarla, en `.env.example`) y reinicia. Cifra las contraseñas guardadas.
+2. En WordPress, crea una **contraseña de aplicación** en el perfil de tu usuario.
+3. En **Destinos → Nuevo destino**, pon la dirección (solo `https://`), el usuario y esa contraseña, y prueba la conexión.
+4. Abre una entrada, pulsa **Enviar a…** y confirma que la has revisado.
+
+Por defecto llega como borrador. Al reenviarla se actualiza la misma entrada. Las imágenes del texto se enlazan a tu
+blog, así que `SITE_URL` debe ser la dirección pública.
+
+### Ayuda de IA (opcional)
+
+Define `ANTHROPIC_API_KEY` y reinicia. Anthropic cobra aparte por el uso. Sin clave, o con `AI_PROVIDER=none`, el blog
+funciona igual y esas acciones aparecen desactivadas. Lo que propone la IA hay que revisarlo y guardarlo a mano.
 
 ### Recuperación de contraseña
 
@@ -547,58 +579,36 @@ publicablog/
 │   └── config.py           # Clases Config: Development, Production, Testing
 │
 ├── models/
-│   ├── __init__.py         # Inicialización SQLAlchemy + Flask-Migrate
-│   ├── user.py             # Modelo User (auth, aprobación, reset token)
-│   └── post.py             # Modelo Post (Markdown, slug, tags, vistas)
+│   ├── user.py             # Cuentas: acceso, aprobación, avatar, recuperación de contraseña
+│   ├── post.py             # Entradas: Markdown, slug, etiquetas, visitas, programación
+│   ├── destination.py      # Sitios WordPress, con la contraseña cifrada
+│   ├── post_send.py        # Envíos de cada entrada a cada destino
+│   └── site_settings.py    # Ajustes del blog (nombre, textos)
 │
 ├── views/
-│   ├── __init__.py         # Registro de blueprints
-│   ├── main.py             # Rutas públicas: /, /blog, /post/<slug>
-│   ├── auth.py             # Login, logout, registro, reset contraseña
-│   ├── admin.py            # Dashboard, CRUD posts, usuarios, exportación
+│   ├── main.py             # Blog público: listado, buscador, etiquetas, RSS, contacto
+│   ├── auth.py             # Acceso, registro opcional, perfil, contraseña
+│   ├── admin.py            # Entradas, usuarios, imágenes, exportación, IA en el editor
+│   ├── blog_ai.py          # Ajustes del blog y «Crear blog con IA»
+│   ├── destinations.py     # Alta y prueba de destinos WordPress
+│   ├── sends.py            # «Enviar a…»
 │   └── api.py              # API REST pública
 │
 ├── utils/
-│   ├── mail.py             # Helpers de email (aprobación, reset)
-│   ├── wxr.py              # Generador de XML WXR para WordPress
-│   └── logging_config.py   # Configuración de structlog
+│   ├── ai/                 # Proveedor de IA, borradores, asistente y plan del blog
+│   ├── destinations/       # Cliente WordPress, cifrado y comprobación de direcciones
+│   ├── mail.py             # Correos (contacto, invitación, aprobación, contraseña)
+│   ├── post_search.py      # Buscador, etiquetas y entradas relacionadas
+│   ├── scheduling.py       # Publicación programada
+│   ├── image_helpers.py    # JPEG, WebP y AVIF de cada imagen
+│   ├── wxr.py              # Exportación a WordPress
+│   └── …                   # SEO, sitemap, RSS, límites de peticiones, logs, cabeceras
 │
-├── static/
-│   └── uploads/            # Imágenes subidas desde el editor
-│       └── avatars/        # Fotos de perfil de usuarios
-│
-├── pytest.ini              # Configuración pytest
-├── tests/
-│   ├── conftest.py         # Fixtures compartidas (app testing, admin, cliente logueado)
-│   └── integration/
-│       └── test_functional.py  # Batería E2E (31 checks)
-├── test_functional.py      # Wrapper deprecado → pytest
-│
-└── templates/
-    ├── base.html           # Layout base con navbar, avatar y flash messages
-    ├── blog.html           # Listado de posts
-    ├── post_detail.html    # Post individual
-    ├── index.html          # Página raíz (redirige a /blog)
-    ├── info.html           # Info técnica del sistema
-    ├── error.html          # Página de error (403, 404, 500)
-    ├── auth/
-    │   ├── login.html
-    │   ├── register.html
-    │   ├── pending.html        # "Cuenta pendiente de aprobación"
-    │   ├── forgot_password.html
-    │   ├── reset_password.html
-    │   └── profile.html        # Perfil de usuario (datos + avatar)
-    ├── admin/
-    │   ├── dashboard.html      # Lista de posts
-    │   ├── post_form.html      # Crear / editar post (editor EasyMDE)
-    │   ├── users.html          # Gestión de usuarios
-    │   ├── user_edit.html      # Edición completa de un usuario
-    │   └── export.html         # Opciones de exportación WXR
-    └── email/
-        ├── approval_pending.html   # Notificación al admin
-        ├── approved.html           # Notificación al usuario aprobado
-        ├── rejected.html           # Notificación al usuario rechazado
-        └── reset_password.html     # Enlace de recuperación
+├── templates/              # Plantillas Jinja2: público, auth/, admin/, email/ y macros/
+├── static/                 # CSS, JavaScript, iconos y uploads/ (imágenes subidas)
+├── migrations/             # Migraciones Alembic
+├── tests/                  # unit/, integration/, e2e/ (Playwright) y benchmarks/
+└── landing/                # Página de publicablog.com, independiente de la aplicación
 ```
 
 ---
@@ -727,6 +737,25 @@ docker run -d -p 5003:5000 \
 | `MAIL_USERNAME` | — | Cuenta de Gmail |
 | `MAIL_PASSWORD` | — | App Password de Google |
 | `MAIL_DEFAULT_SENDER` | = `MAIL_USERNAME` | Dirección remitente |
+| `MAIL_USE_TLS` / `MAIL_USE_SSL` | `true` / `false` | Para SMTPS en el 465: `false` / `true` |
+| `ADMIN_EMAIL` | = `MAIL_USERNAME` | Quién recibe el formulario de contacto |
+| `SITE_URL` | `http://localhost:5003` | Dirección pública, sin barra final |
+| `SITE_TIMEZONE` | `Europe/Madrid` | Hora de las fechas y de la publicación programada |
+| `REGISTRATION_ENABLED` | `false` | Abre el registro público (con aprobación) |
+| `TRUSTED_PROXY_HOPS` | `1` en producción, `0` en el resto | Proxies inversos de confianza delante de la aplicación |
+| `JWT_SECRET_KEY` | *(inseguro)* | **Cambiar siempre en producción** |
+| `DESTINATION_SECRET_KEY` | — | Cifra las contraseñas de los destinos; sin ella quedan desactivados |
+| `DESTINATION_HTTP_TIMEOUT` | `10` | Segundos por petición a un destino |
+| `ANTHROPIC_API_KEY` | — | Activa la IA |
+| `AI_PROVIDER` | `anthropic` | `none` la desactiva |
+| `AI_MODEL`, `AI_EFFORT` | `claude-opus-5-5`, `medium` | Modelo y esfuerzo |
+| `AI_TIMEOUT`, `AI_MAX_RETRIES` | `120`, `2` | Segundos por intento y reintentos |
+| `AI_FALLBACKS` | `true` | Reintenta en otro modelo si el principal rechaza |
+| `AI_MAX_TOKENS_TEXT`, `AI_MAX_TOKENS_STRUCTURED` | `64000`, `16000` | Tamaño máximo de las respuestas |
+| `AI_RATE_LIMIT_PER_HOUR` | `20` | Peticiones de IA por administrador y hora |
+| `REDIS_URL` | — | Límites de peticiones compartidos entre procesos |
+| `SENTRY_DSN`, `SENTRY_ENVIRONMENT` | — | Aviso de errores en Sentry |
+| `LOG_LEVEL` | `INFO` | Detalle de los logs |
 
 ### Detalles de la imagen Docker
 

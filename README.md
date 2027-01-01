@@ -4,7 +4,11 @@
 
 > Escribe una vez, publica en tu blog y envíalo a tus otros sitios.
 
-Blog personal con panel de administración, autenticación, recuperación de contraseña por email y exportación a WordPress. Construido con Flask, SQLite y Docker.
+Blog con su propio panel: las entradas se escriben en Markdown, se publican en tu blog y se pueden enviar a tus sitios WordPress. Con ayuda de IA opcional. Construido con Flask, SQLite y Docker.
+
+- Presentación: [publicablog.com](https://publicablog.com)
+- Un blog hecho con PublicaBlog: [blog.efjdev.com](https://blog.efjdev.com/blog)
+- Para probarlo en pocos minutos: [LEEME.md](LEEME.md)
 
 La documentación completa (instalación, configuración, uso y despliegue) está en **[PublicaBlog.md](PublicaBlog.md)**.
 

@@ -6,7 +6,7 @@ product
 
 ## Users
 
-**Primary:** Autor y administrador del blog. Eres quien escribe en Markdown, sube imágenes, aprueba usuarios, exporta a WordPress y mantiene el despliegue. Usas el panel admin con frecuencia; el blog público es la vitrina de tu trabajo, no el centro de tu flujo diario.
+**Primary:** Autor y administrador del blog. Eres quien escribe en Markdown, sube imágenes, invita usuarios, envía entradas a otros sitios WordPress y mantiene el despliegue. Usas el panel admin con frecuencia; el blog público es la vitrina de tu trabajo, no el centro de tu flujo diario.
 
 **Secondary:** Lectores que llegan desde buscadores o redes sociales para leer posts. Contexto: móvil o desktop, sesiones cortas, alta tolerancia a abandonar si la lectura no es clara.
 
