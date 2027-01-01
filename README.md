@@ -7,3 +7,5 @@
 Blog personal con panel de administración, autenticación, recuperación de contraseña por email y exportación a WordPress. Construido con Flask, SQLite y Docker.
 
 La documentación completa (instalación, configuración, uso y despliegue) está en **[PublicaBlog.md](PublicaBlog.md)**.
+
+Licencia [MIT](LICENSE).
