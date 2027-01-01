@@ -57,6 +57,7 @@ static/uploads/
 .claude/
 .github/
 capturas/
+landing/
 tests/
 typings/
 .mypy_cache/
