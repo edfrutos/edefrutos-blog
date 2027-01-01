@@ -83,10 +83,12 @@
                 <a href="{{ url_for('auth.logout') }}" class="btn-nav">Salir</a>
             </li>
         {% else %}
+            {% if config.REGISTRATION_ENABLED %}
             <li>
                 <a href="{{ url_for('auth.register') }}"
                    {% if request.endpoint == 'auth.register' %}class="active" aria-current="page"{% endif %}>Registrarse</a>
             </li>
+            {% endif %}
             <li>
                 <a href="{{ url_for('auth.login') }}"
                    {% if request.endpoint == 'auth.login' %}class="active btn-nav" aria-current="page"{% else %}class="btn-nav"{% endif %}>Entrar</a>

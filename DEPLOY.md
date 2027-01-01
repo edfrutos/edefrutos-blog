@@ -228,6 +228,10 @@ SITE_URL=https://blog.efjdefrutos.com
 # AI_MODEL=claude-opus-5-5
 # AI_EFFORT=medium
 
+# Registro público de cuentas. Cerrado si no se define: solo entran las cuentas
+# que crea o invita un administrador.
+# REGISTRATION_ENABLED=true
+
 # Destinos externos (WordPress). Sin clave, quedan desactivados.
 # DESTINATION_SECRET_KEY=<generada abajo>
 ```
@@ -306,6 +310,11 @@ flask db upgrade   # solo migraciones futuras
 ```
 
 > Si el schema difiere del baseline, genera una migración incremental con `flask db migrate -m "descripción"` antes de `upgrade`.
+
+### Volver de 2.14.0 o 2.13.0 a 2.12.0
+
+Ninguna de las dos cambia la base de datos: basta con volver a la imagen anterior. Antes de la 2.14.0 el registro
+público está siempre abierto.
 
 ### Volver de 2.12.0 a 2.11.0
 

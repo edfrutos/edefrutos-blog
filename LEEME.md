@@ -2,7 +2,7 @@
 
 > Escribe una vez, publica en tu blog y envíalo a tus otros sitios.
 
-Blog personal con gestor de contenidos: las entradas se escriben en **Markdown**, se publican desde un panel de administración y los nuevos usuarios necesitan la aprobación de un administrador para entrar.
+Blog personal con gestor de contenidos: las entradas se escriben en **Markdown**, se publican desde un panel de administración y solo entran las cuentas que crea, invita o aprueba un administrador. Leer el blog no requiere cuenta.
 
 Esta guía sirve para ponerlo en marcha en pocos minutos. La documentación completa (configuración, tests, API, estructura del código) está en **[PublicaBlog.md](PublicaBlog.md)** y el despliegue en servidor en **[DEPLOY.md](DEPLOY.md)**.
 
@@ -11,10 +11,12 @@ Esta guía sirve para ponerlo en marcha en pocos minutos. La documentación comp
 - Blog público con paginación, buscador, páginas por etiqueta, entradas relacionadas, RSS, contador de visitas, sitemap y formulario de contacto
 - Editor Markdown (EasyMDE) con vista previa y subida de imágenes
 - Panel de administración de entradas y usuarios
-- Registro con aprobación por un administrador y avisos por email
+- Cuentas por invitación; registro público opcional (`REGISTRATION_ENABLED=true`), con aprobación y avisos por email
 - Recuperación de contraseña por email
 - Perfil de usuario con foto de avatar
-- Exportación de entradas a WordPress (WXR)
+- Publicación programada
+- Envío de entradas a tus sitios WordPress y exportación completa (WXR)
+- Asistente de IA opcional, desactivado sin clave
 - API REST de solo lectura para las entradas publicadas
 
 ## Opción 1 — Probarlo con Docker (lo más rápido)
@@ -78,9 +80,10 @@ Para que funcionen los emails (aprobación de usuarios, recuperación de contras
 |---|---|
 | `/blog` | Entradas publicadas |
 | `/admin/` | Panel de administración |
-| `/admin/users` | Aprobar, rechazar y editar usuarios |
+| `/admin/users` | Invitar, aprobar y editar usuarios |
+| `/admin/destinations` | Sitios WordPress a los que enviar entradas |
 | `/admin/export` | Exportar a WordPress |
-| `/auth/register` | Registro (queda pendiente de aprobación) |
+| `/auth/register` | Registro, si está abierto (queda pendiente de aprobación) |
 | `/contacto` | Formulario de contacto |
 | `/health` | Comprobación de que la aplicación responde |
 | `/api/posts` | Entradas publicadas en JSON |
@@ -125,3 +128,7 @@ Es el Receptor AirPlay de macOS (`ControlCenter`). No afecta: el blog se publica
 ```bash
 chmod +x run_flask.sh start.sh
 ```
+
+## Licencia
+
+[MIT](LICENSE).

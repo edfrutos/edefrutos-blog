@@ -46,7 +46,7 @@ class Config:
     # Application settings
     APP_NAME = 'PublicaBlog'
     APP_TAGLINE = 'Escribe una vez, publica en tu blog y envíalo a tus otros sitios.'
-    APP_VERSION = '2.13.0'
+    APP_VERSION = '2.14.0'
     ASSET_VERSION = os.environ.get('ASSET_VERSION', '13')
     # URL pública del sitio (sin barra final) — meta OG/Twitter y crawlers
     SITE_URL = os.environ.get(
@@ -59,6 +59,11 @@ class Config:
     DEFAULT_PORT = 5003
     # Zona horaria de las fechas visibles y de la publicación programada
     SITE_TIMEZONE = os.environ.get('SITE_TIMEZONE') or 'Europe/Madrid'
+
+    # Alta pública de cuentas. Cerrada, solo entran las que crea o invita un administrador.
+    REGISTRATION_ENABLED = os.environ.get(
+        'REGISTRATION_ENABLED', 'false'
+    ).lower() in ['true', 'on', '1']
 
     # Pagination
     POSTS_PER_PAGE = 10
@@ -130,6 +135,7 @@ class TestingConfig(Config):
     ADMIN_EMAIL = 'contact-admin@localhost'
     SITE_URL = 'https://test.example.com'
     TRUSTED_PROXY_HOPS = 0
+    REGISTRATION_ENABLED = False
     # Ningún test llama a la IA real: los que la necesitan usan FakeProvider
     AI_PROVIDER = 'none'
     ANTHROPIC_API_KEY = None

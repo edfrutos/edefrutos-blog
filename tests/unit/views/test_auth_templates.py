@@ -20,6 +20,7 @@ DECORATIVE_EMOJIS = ('👁', '🙈', '⏳')
 
 @pytest.mark.parametrize('path', AUTH_PATHS)
 def test_auth_pages_have_no_inline_styles(app, path: str) -> None:
+    app.config['REGISTRATION_ENABLED'] = True
     client = app.test_client()
     response = client.get(path)
     assert response.status_code == 200
