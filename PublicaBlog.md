@@ -841,4 +841,6 @@ curl http://localhost:5003/api/status
 
 ## Licencia
 
-MIT — libre para uso personal y comercial.
+[MIT](LICENSE) — libre para uso personal y comercial, conservando el aviso de autoría.
+
+La fuente de la página de presentación (`landing/schibsted-grotesk.woff2`) tiene su propia licencia: [SIL Open Font License 1.1](landing/OFL.txt).
