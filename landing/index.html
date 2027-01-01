@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PublicaBlog: escribe una vez, publica en tu blog y en tus otros sitios</title>
+<meta name="claude:search" content="Página de presentación de PublicaBlog, un gestor de blogs en español. Se puede escribir en Markdown en la portada y ver el resultado en un blog y en un WordPress de ejemplo. Incluye capturas del producto, funciones, preguntas frecuentes y contacto.">
+<meta name="description" content="PublicaBlog es un blog con su propio panel: escribes en Markdown, publicas o programas, y envías la misma entrada a tus sitios WordPress.">
+<link rel="canonical" href="https://publicablog.com/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="PublicaBlog">
+<meta property="og:description" content="Escribe una vez, publica en tu blog y envíalo a tus otros sitios.">
+<meta property="og:url" content="https://publicablog.com/">
+<meta property="og:image" content="https://publicablog.com/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2b4d6f">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Schibsted Grotesk"; src: url("schibsted-grotesk.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+
+:root {
+    color-scheme: light;
+    --steel: #2b4d6f;
+    --steel-deep: #1b3148;
+    --steel-pale: #d5e1ec;
+    --brass: #e9bf66;
+    --ink: #17222e;
+    --muted: #53606e;
+    --line: #cfd6dd;
+    --gutter: clamp(16px, 4vw, 48px);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 "Schibsted Grotesk", system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
+h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); font-weight: 700; }
+a { color: inherit; text-underline-offset: 0.2em; }
+img { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 16px; z-index: 2; padding: 10px 16px; background: #fff; color: var(--ink); }
+.button { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 24px; border-radius: 8px; background: var(--brass); color: var(--ink); font-weight: 700; text-decoration: none; }
+.button:hover { background: #f4d184; }
+
+/* ── Cabecera y portada ─────────────────────────────────── */
+.hero { background: var(--steel); color: #fff; padding-bottom: clamp(40px, 6vw, 72px); }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding-block: 16px; }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 1.25rem; font-weight: 700; text-decoration: none; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.top nav a:hover { text-decoration: underline; }
+.pitch { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 20px 56px; align-items: end; padding-block: clamp(20px, 3vw, 36px) 32px; }
+h1 { font-size: clamp(2.2rem, 4.4vw, 3.3rem); font-weight: 800; }
+.pitch p { color: var(--steel-pale); margin-bottom: 20px; }
+
+/* ── Demostración ───────────────────────────────────────── */
+.demo { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.sheet { display: flex; flex-direction: column; height: 470px; border-radius: 10px; overflow: hidden; background: #fff; color: var(--ink); }
+.sheet > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 6px 18px; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+.sheet strong { font-weight: 700; }
+.state { padding: 2px 10px; border-radius: 99px; background: #dff1ea; color: #065f46; font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+.state.pending { background: #fdecc8; color: #7c3a06; }
+.write { background: var(--steel-deep); color: #fff; }
+.write > header { border-color: #3c5672; }
+.write textarea { flex: 1; width: 100%; padding: 18px; border: 0; resize: none; background: transparent; color: #eef4f9; font: 16px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.write textarea:focus-visible { outline-offset: -3px; }
+.out { flex: 1; overflow: auto; padding: 20px 22px; font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
+.out > * + * { margin-top: 0.8em; }
+.out h3 { font-size: 1.6rem; }
+.out h4 { margin-bottom: 0; font-size: 1.15rem; line-height: 1.3; }
+.out ul { padding-left: 1.2em; }
+.wp .out { font-family: Georgia, "Times New Roman", serif; }
+.wp .out h3, .wp .out h4 { font-weight: 400; letter-spacing: 0; }
+.wp .out h3 { font-size: 1.8rem; text-align: center; }
+.send { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; border-top: 1px solid var(--line); font-size: 0.88rem; color: var(--muted); }
+.send button { min-height: 44px; padding: 8px 20px; border: 0; border-radius: 8px; background: var(--steel); color: #fff; font: 600 1rem "Schibsted Grotesk", system-ui, sans-serif; cursor: pointer; }
+.send button:hover { background: var(--steel-deep); }
+.send button:disabled { background: #e3e8ed; color: var(--muted); cursor: default; }
+.demo-note { margin-top: 14px; font-size: 0.9rem; color: var(--steel-pale); }
+
+/* ── Recorrido ──────────────────────────────────────────── */
+.tour { padding-block: clamp(56px, 8vw, 104px); }
+.step { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 20px 56px; align-items: center; margin-top: clamp(40px, 6vw, 72px); }
+.step h3 { font-size: 1.5rem; margin-bottom: 12px; }
+.step p { color: var(--muted); max-width: 42ch; }
+.step p + p { margin-top: 12px; }
+.step figure { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+
+/* ── Qué incluye ────────────────────────────────────────── */
+.includes { background: var(--steel-deep); color: #fff; padding-block: clamp(56px, 7vw, 92px); }
+.includes .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px 56px; }
+.includes dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; }
+.includes dt { font-weight: 700; font-size: 1.1rem; }
+.includes dd { margin-top: 4px; color: var(--steel-pale); }
+
+/* ── Preguntas y contacto ───────────────────────────────── */
+.faq { padding-block: clamp(56px, 8vw, 100px); }
+.faq .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 24px 56px; }
+details { border-bottom: 1px solid var(--line); }
+summary { padding: 16px 0; font-weight: 600; font-size: 1.1rem; cursor: pointer; }
+details p { padding-bottom: 20px; color: var(--muted); max-width: 62ch; }
+.contact { background: var(--brass); padding-block: clamp(48px, 7vw, 84px); }
+.contact .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 56px; }
+.contact p { margin-top: 12px; max-width: 52ch; }
+.contact .button { background: var(--ink); color: #fff; }
+.contact .button:hover { background: var(--steel-deep); }
+.contact :focus-visible { outline-color: var(--ink); }
+footer { padding-block: 28px; font-size: 0.92rem; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+
+@media (max-width: 960px) {
+    .demo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .write { grid-column: 1 / -1; height: 300px; }
+    .sheet:not(.write) { height: 400px; }
+    .pitch, .step, .includes .wrap, .faq .wrap { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+    .demo, .includes dl { grid-template-columns: minmax(0, 1fr); }
+    .sheet:not(.write) { height: 360px; }
+    .includes dl { gap: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<div class="hero">
+    <header class="wrap top">
+        <a class="brand" href="#"><img src="logo.svg" alt="" width="40" height="40">PublicaBlog</a>
+        <nav aria-label="Principal">
+            <a href="#recorrido">Cómo funciona</a>
+            <a href="#incluye">Qué incluye</a>
+            <a href="#preguntas">Preguntas</a>
+            <a href="#contacto">Contacto</a>
+        </nav>
+    </header>
+
+    <main id="contenido" class="wrap">
+        <div class="pitch">
+            <h1>Escribe una vez, publica en tu blog y envíalo a tus otros sitios</h1>
+            <div>
+                <p>PublicaBlog es un blog con su propio panel. La entrada que escribes aquí también puede llegar a tus sitios WordPress, sin copiar y pegar.</p>
+                <a class="button" href="https://blog.efjdev.com/contacto">Escríbeme</a>
+            </div>
+        </div>
+
+        <section aria-label="Demostración">
+            <div class="demo">
+                <div class="sheet write">
+                    <header><label for="texto"><strong>Tu entrada</strong></label><span>Cambia el texto</span></header>
+                    <textarea id="texto" spellcheck="false"># Qué llevé a los Picos de Europa
+
+Tres días andando y esto es lo que **volvería a meter** en la mochila.
+
+## Lo imprescindible
+
+- Botas ya usadas
+- Un chubasquero ligero
+- Mapa en papel
+
+## Lo que sobró
+
+Un libro de *quinientas páginas*.</textarea>
+                </div>
+                <div class="sheet">
+                    <header><strong>Tu blog</strong><span class="state">Publicado</span></header>
+                    <div class="out" id="blog" tabindex="0" role="region" aria-label="La entrada en tu blog"></div>
+                </div>
+                <div class="sheet wp">
+                    <header><strong>Tu WordPress</strong><span class="state" id="estado" role="status">Al día</span></header>
+                    <div class="out" id="wp" tabindex="0" role="region" aria-label="La entrada en tu WordPress"></div>
+                    <div class="send"><span>Tú decides cuándo</span><button type="button" id="enviar" disabled>Enviar</button></div>
+                </div>
+            </div>
+            <p class="demo-note">Demostración simplificada: funciona en tu navegador y no envía nada a ningún sitio.</p>
+        </section>
+    </main>
+</div>
+
+<section class="tour" id="recorrido">
+    <div class="wrap">
+        <h2>De la idea a todos tus sitios</h2>
+
+        <div class="step">
+            <div>
+                <h3>Escribe</h3>
+                <p>El editor usa Markdown y tiene botones para dar formato, subir imágenes y ver el resultado mientras escribes.</p>
+                <p>Antes de publicar puedes abrir la vista previa, con el mismo diseño que verán tus lectores.</p>
+            </div>
+            <figure><img src="editor.webp" width="1288" height="734" alt="Editor de PublicaBlog con una entrada escrita en Markdown y la barra de formato"></figure>
+        </div>
+
+        <div class="step">
+            <div>
+                <h3>Publica ahora o prográmala</h3>
+                <p>Elige día y hora, y la entrada aparecerá sola en el blog. Desde el panel ves qué está publicado, qué es un borrador y qué está programado.</p>
+            </div>
+            <figure><img src="panel.webp" loading="lazy" width="1288" height="593" alt="Panel con una entrada programada y dos publicadas, con sus etiquetas, visitas y fechas"></figure>
+        </div>
+
+        <div class="step">
+            <div>
+                <h3>Envíala a tus otros sitios</h3>
+                <p>Conecta tus WordPress y elige a cuál va cada entrada. Por defecto llega como borrador, para que la revises allí.</p>
+                <p>Si después la cambias, el panel te avisa. Al reenviarla se actualiza la misma entrada, no se crea otra.</p>
+            </div>
+            <figure><img src="enviar.webp" loading="lazy" width="1288" height="546" alt="Pantalla de envío con dos destinos WordPress y una casilla para confirmar que la entrada está revisada"></figure>
+        </div>
+    </div>
+</section>
+
+<section class="includes" id="incluye">
+    <div class="wrap">
+        <h2>Lo que viene con el blog</h2>
+        <dl>
+            <div><dt>Para quien lee</dt><dd>Buscador, páginas por etiqueta, entradas relacionadas y RSS.</dd></div>
+            <div><dt>Para que te encuentren</dt><dd>Mapa del sitio, datos para buscadores e imagen al compartir en redes.</dd></div>
+            <div><dt>Para escribir con ayuda</dt><dd>Un asistente de IA opcional propone borradores y correcciones. Nada se publica sin que tú lo apruebes.</dd></div>
+            <div><dt>Para trabajar en equipo</dt><dd>Cuentas de usuario que un administrador invita o aprueba.</dd></div>
+            <div><dt>Para que te escriban</dt><dd>Formulario de contacto protegido contra el correo basura.</dd></div>
+            <div><dt>Para no quedarte atado</dt><dd>Se instala en tu servidor y exporta las entradas en el formato de WordPress.</dd></div>
+        </dl>
+    </div>
+</section>
+
+<section class="faq" id="preguntas">
+    <div class="wrap">
+        <h2>Preguntas</h2>
+        <div>
+            <details open><summary>¿Necesito tener un WordPress?</summary><p>No. PublicaBlog es un blog completo por sí solo. WordPress solo hace falta si quieres enviar allí tus entradas.</p></details>
+            <details><summary>¿Qué es Markdown?</summary><p>Una forma de dar formato con signos sencillos: dos asteriscos para la negrita o una almohadilla para un título. El editor tiene botones que los ponen por ti.</p></details>
+            <details><summary>¿Dónde se instala?</summary><p>En un servidor con Docker. Las entradas y las imágenes se guardan allí.</p></details>
+            <details><summary>¿Tengo que usar la IA?</summary><p>No. Viene desactivada y el blog funciona igual sin ella. Para activarla se usa una clave propia de Anthropic, que cobra aparte por su uso.</p></details>
+            <details><summary>¿Puedo ver un blog hecho con PublicaBlog?</summary><p>Sí: <a href="https://blog.efjdev.com/blog">blog.efjdev.com</a>.</p></details>
+        </div>
+    </div>
+</section>
+
+<section class="contact" id="contacto">
+    <div class="wrap">
+        <div>
+            <h2>¿Te encaja? Cuéntame tu caso</h2>
+            <p>Dime qué publicas y en qué sitios, y te respondo por correo.</p>
+        </div>
+        <a class="button" href="https://blog.efjdev.com/contacto">Escríbeme</a>
+    </div>
+</section>
+
+<footer>
+    <div class="wrap"><span>PublicaBlog, de EDF Developer</span><span>Esta página no usa cookies</span></div>
+</footer>
+
+<script>
+{
+    const text = document.getElementById('texto');
+    const blog = document.getElementById('blog');
+    const wp = document.getElementById('wp');
+    const state = document.getElementById('estado');
+    const send = document.getElementById('enviar');
+    let sent = '';
+
+    // Negrita y cursiva con nodos de texto: lo escrito nunca se interpreta como HTML
+    const inline = (parent, line) => {
+        for (const part of line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/)) {
+            const mark = /^(\*\*?)(.+?)\1$/.exec(part);
+            if (!mark) { parent.append(part); continue; }
+            const node = document.createElement(mark[1] === '**' ? 'strong' : 'em');
+            node.textContent = mark[2];
+            parent.append(node);
+        }
+    };
+
+    const render = (target, markdown) => {
+        const nodes = [];
+        let open = null;
+        for (const raw of markdown.split('\n')) {
+            const line = raw.trim();
+            const heading = /^(#{1,6})\s+(.+)$/.exec(line);
+            const item = /^[-*]\s+(.+)$/.exec(line);
+            if (!line) { open = null; continue; }
+            if (heading) {
+                const node = document.createElement(heading[1].length === 1 ? 'h3' : 'h4');
+                inline(node, heading[2]);
+                nodes.push(node);
+                open = null;
+            } else if (item) {
+                if (open?.tagName !== 'UL') nodes.push(open = document.createElement('ul'));
+                const node = document.createElement('li');
+                inline(node, item[1]);
+                open.append(node);
+            } else if (open?.tagName === 'P') {
+                open.append(document.createElement('br'));
+                inline(open, line);
+            } else {
+                nodes.push(open = document.createElement('p'));
+                inline(open, line);
+            }
+        }
+        target.replaceChildren(...nodes);
+    };
+
+    const refresh = () => {
+        const pending = text.value !== sent;
+        const label = pending ? 'Cambios sin enviar' : 'Al día';
+        if (state.textContent !== label) state.textContent = label;
+        state.classList.toggle('pending', pending);
+        send.disabled = !pending;
+    };
+    const publish = () => { sent = text.value; render(wp, sent); refresh(); };
+
+    text.addEventListener('input', () => { render(blog, text.value); refresh(); });
+    send.addEventListener('click', publish);
+    render(blog, text.value);
+    publish();
+}
+</script>
+</body>
+</html>
